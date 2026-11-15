@@ -1143,6 +1143,7 @@ npm test
 | `herramientas/calcular-prototipos.mjs` | Calcula prototipos de imagen de los logos (CLIP sobre el dataset CC BY de General Blockchain) con su sesgo; escribe `herramientas/prototipos-logos.json` (25 KB). Apagados en las etiquetas: medidos, no ayudan. |
 | `herramientas/medir-prototipos.mjs` | La medición que lo dijo: aciertos, "seguros" y probabilidad de la marca correcta con las frases solas y con prototipos a varios pesos. |
 | `herramientas/bajar-fotos-commons.mjs` | Baja fotos libres de carros en Colombia de Wikimedia Commons para medir (con autor y licencia en un CSV, a `pruebas/datos-externos/commons-colombia/`, fuera de git). Commons responde 429 si se le pide rápido; con una petición por segundo y espera al 429 bajó 44 fotos el 16-oct. |
+| `herramientas/credito-fotos.mjs` | La regla de los créditos de los modelos: a qué sitios puede enlazar una foto (su página de Wikimedia Commons o el archivo de la NHTSA) y qué tiene que decir el crédito para que la pantalla no afirme algo falso. La corren las pruebas, y la puede llamar la herramienta de carros en lote antes de meter un carro. |
 | `herramientas/medir-cadena.mjs` | La medición que vale: repite en el PC lo que hace el teléfono con una sola foto (las tres pasadas de la placa, el logo encima, el barrido, cuál queda, la placa leída) sobre las 46 fotos, con las mismas constantes de `js/logo.js`. `--sin-barrido` da la cadena de antes del 17-oct. |
 | `herramientas/medir-barrido.mjs`, `medir-barrido-fino.mjs`, `medir-barrido-acuerdo.mjs` | Cómo se eligió el barrido: cuatro rejillas por dos criterios (probabilidad del mejor logo o "menos fondo"), con y sin fondo al decidir; luego franjas, pasos y refinados para el costo; y las reglas para frenar los "seguros" equivocados (de ahí los 2 de 3). Escriben su detalle en `pruebas/datos-externos/`. |
 | `herramientas/medir-placa-pasadas.mjs` | Qué encuentran las pasadas extra de la placa en las fotos reales, con una hoja de contactos de cada hallazgo para mirarlo. Dijo que encontraban llantas y carretera, y así se cerraron. |
@@ -1579,6 +1580,20 @@ Edge sin ventana, con la app de verdad (`pruebas/datos-externos/diseno-escaneo/p
   Ahora vuelve entera al cerrar la ficha, por donde se cierre.
 
 ## Créditos
+
+**De dónde puede salir la foto de un modelo** (`herramientas/credito-fotos.mjs`, con `pruebas/credito-fotos.test.js`). Cada foto
+de un crédito enlaza a su página de Wikimedia Commons o, desde el 14-nov-2026, al archivo de la base de pruebas de la NHTSA
+(`https://nrd-static.nhtsa.dot.gov/photos/vehdb/...`), porque esas fotos casi nunca están en Commons. A ningún otro sitio.
+
+- Una foto del archivo de la NHTSA solo vale si el crédito nombra a la NHTSA como autora y enlaza a sus términos: su permiso
+  es ser obra del gobierno de EE. UU., y nadie más lo puede dar.
+- La fuente que la pantalla muestra entre paréntesis tiene que nombrar el sitio al que de verdad llevan los enlaces. Sin esa
+  regla, un carro con fotos de la NHTSA podía salir diciendo «(Wikimedia Commons)» sin que nada fallara.
+- El nombre de la licencia sale una sola vez en el crédito. Las dos pantallas (el diálogo de Escanear y la pestaña Vehículos)
+  parten el texto por ese nombre para ponerle su enlace: repetido, el «No es un modelo oficial…» desaparece.
+- El enlace es el de la foto: no vale uno con `..`, con `?` o con `#`, que se queda en el mismo sitio y lleva a otra página.
+- La regla va en `herramientas/` y no en `js/`: la app no la usa al andar, y así no cambia la precarga ni el sello.
+- Sigue abierta, para el abogado, la duda de que las fotos de la NHTSA las toma un contratista.
 
 **El modelo de la Chevrolet Captiva LT 2020** (`modelos/chevrolet-captiva-2020-v2.glb`; la primera versión, `modelos/chevrolet-captiva-2020.glb`, se queda hasta el 16-nov: un teléfono que no ha tocado «Actualizar» desde el 6-nov todavía la pide, y la del 9-nov salió el mismo día que la pestaña Vehículos) está hecho con siete fotos de
 **Autosdeprimera**, de Wikimedia Commons, con licencia

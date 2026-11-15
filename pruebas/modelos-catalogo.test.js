@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import * as THREE from 'three';
 import { IDBFactory } from 'fake-indexeddb';
 import { archivosApp } from '../herramientas/sellar-version.mjs';
+import { problemasDelCredito } from '../herramientas/credito-fotos.mjs';
 import { normalizarCarroceria } from '../js/carrocerias.js';
 import { entradaDe, entradaExacta } from '../js/catalogo.js';
 import { ALTURA_DE_LA_MIRA, LENTE, VISTAS, distanciaQueEncuadra } from '../js/encuadre.js';
@@ -66,7 +67,9 @@ test('cada entrada de la tabla está completa, su línea existe en el catálogo 
     assert.ok(m.corto && m.nombre);
     assert.ok(m.credito.autor && m.credito.licencia && m.credito.enlaceLicencia.startsWith('https://') && m.credito.cambios);
     assert.ok(m.credito.fotos.length > 0);
-    for (const f of m.credito.fotos) assert.match(f.enlace, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+    // Cada foto enlaza a su página de Commons o, desde el 14-nov-2026, al archivo de la NHTSA, y la fuente que muestra la
+    // pantalla nombra el sitio al que de verdad llevan los enlaces: herramientas/credito-fotos.mjs.
+    assert.deepEqual(problemasDelCredito(m.credito), [], m.nombre);
   }
 });
 
