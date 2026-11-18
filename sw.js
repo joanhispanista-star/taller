@@ -31,7 +31,7 @@
 // navegador seguiría mostrando el viejo y nadie entendería por qué.
 
 /* SELLO-INICIO: lo escribe `npm run sellar` (herramientas/sellar-version.mjs). No editar a mano. */
-const VERSION = '8d06843ce70a';
+const VERSION = '5de497d93399';
 const VERSION_MOTOR = 'a4950633eb87';
 const ARCHIVOS = [
   "./",

@@ -3,8 +3,11 @@
 // modelos-catalogo.js, que agrega estos al final de la suya.
 //
 // Lo que estos carros son, dicho claro: la forma sale de las siluetas de 2 a 8 fotos libres de un carro de esa línea, la foto se
-// pega encima, y las piezas las propone la app y las corrige una persona sobre las fotos. De lado y de tres cuartos se ven como
-// el carro; de frente y desde arriba, menos que la Captiva v2 (capó, techo y baúl van pintados del color de la lata).
+// pega encima, y las piezas las propone la app y las corrige una persona sobre las fotos. Los espejos no salen de las siluetas
+// (ninguna foto los talla bien): son una caja de puntas redondas donde una persona los marcó en la foto de lado (sin marca,
+// donde los tiene el carro de referencia). De lado y de
+// tres cuartos se ven como el carro; de frente y desde arriba, menos que la Captiva v2 (capó, techo y baúl van pintados del
+// color de la lata, con la luz que los rodea en las fotos).
 export const MODELOS_DEL_LOTE = [
   {
     "marca": "Renault",
@@ -12,12 +15,12 @@ export const MODELOS_DEL_LOTE = [
     "nombre": "Renault Logan II Intens 2020",
     "corto": "el Logan",
     "archivo": "modelos/renault-logan-ii-2020-v2.glb",
-    "megas": 4.45,
+    "megas": 4.43,
     "piezas": 17,
     "miniatura": "vehiculos/renault-logan-ii-2020-v2.jpg",
-    "sha256": "af8ebab05fb24b90f26c1e68d69a845b66befe7d93a604ff6ccc199b788ad0b5",
+    "sha256": "90837ce69efd95ddb010569784888fba4d836805e83e92a1bad43e9fce78cf42",
     "aviso": "Los de antes de 2020 tienen otra trompa.",
-    "colorFoto": 6710117,
+    "colorFoto": 6512223,
     "credito": {
       "autor": "Autosdeprimera",
       "licencia": "CC BY 3.0",
@@ -51,12 +54,12 @@ export const MODELOS_DEL_LOTE = [
     "nombre": "Chevrolet Spark GT 1LS 2014",
     "corto": "la Spark",
     "archivo": "modelos/chevrolet-spark-gt-2014-v2.glb",
-    "megas": 3.49,
+    "megas": 3.48,
     "piezas": 17,
     "miniatura": "vehiculos/chevrolet-spark-gt-2014-v2.jpg",
-    "sha256": "1118015b116ebb29ca5428dd19dfc7ab483ae3461283d54c9dc3dd8c8a1d526d",
+    "sha256": "52f0a13975616d9cdd791553be39169fadc08fbbb194450c0cdd77eee185b296",
     "aviso": "Hecho con fotos de una Spark de Estados Unidos (2014): la trompa de la colombiana puede cambiar en detalles.",
-    "colorFoto": 9536863,
+    "colorFoto": 9536607,
     "credito": {
       "autor": "NHTSA (National Highway Traffic Safety Administration, EE. UU.)",
       "licencia": "Dominio público (obra del gobierno de EE. UU.)",
