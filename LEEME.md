@@ -402,7 +402,7 @@ se veía mal estaba en la vista con que abre: el capó y el parabrisas. `modelos
   del techo con su sombra y la costura de la parrilla. Los vidrios de los lados se probaron más grises y borrados, con más brillo: quedaban empañados, peor que en la primera versión, y se devolvieron a como estaban, con apenas brillo.
 - **Las puertas, un poco más hondas.** De la pintura media de una puerta para abajo, la sombra de la lata se hunde (`HONDO`, `m05_color.py`): el color de la ficha se multiplica por encima de la pintura de la foto, y lo oscuro quedaba 4 a 5 puntos de L por encima de la foto, y se veía de color pastel. El color de la mediana sigue siendo el pedido.
 - **El anillo del dedo, en un carro de catálogo.** Con el centro del toque en una lata, el anillo de las piezas delgadas (`toque.js`) baja de 12 a 4 px: le quitaba a la puerta delantera hasta un 34 % de lo que se ve, hacia el estribo y el espejo. En el vidrio o en el aire sigue en 12. En un escaneo, en el genérico y en "por dentro", que es el genérico, no cambia nada: **eso, y el valor de 4 px, los tiene que decidir Joan con su dedo**.
-- **El archivo de la primera versión se queda una publicación más.** Esta versión de la app ya no pide `modelos/chevrolet-captiva-2020.glb`, pero un teléfono con la anterior lo sigue pidiendo hasta que acepte la actualización, y sin él vería la carrocería de referencia (razonado, no corrido). **Se puede borrar en la publicación siguiente**, con su renglón de `modelos/CREDITOS.txt`. El teléfono que ya bajó el nuevo bota el viejo de su caché solo. El cupo de memoria (`taller-cupo-de-modelos`) va por nombre de archivo: un teléfono al que la primera versión no le cupo lo vuelve a intentar con esta, y baja el escalón si tampoco le cabe.
+- **El archivo de la primera versión se queda una publicación más.** Esta versión de la app ya no pide `modelos/chevrolet-captiva-2020.glb`, pero un teléfono con la anterior lo sigue pidiendo hasta que acepte la actualización, y sin él vería la carrocería de referencia (razonado, no corrido). **Se puede borrar en la publicación siguiente**, con su renglón de `modelos/CREDITOS.txt` (se borró el 18-nov). El teléfono que ya bajó el nuevo bota el viejo de su caché solo. El cupo de memoria (`taller-cupo-de-modelos`) va por nombre de archivo: un teléfono al que la primera versión no le cupo lo vuelve a intentar con esta, y baja el escalón si tampoco le cabe.
 - **Lo que queda flojo.** Medido en Edge con la GPU Iris Xe de este PC; las medidas y las hojas están en `fg-trabajo/captiva/segunda/`.
   - **Nada de esto ha corrido en un iPhone**, y desde este PC no se puede. La cuenta del brillo se hace a cada cuadro, por píxel de carro (en el reflejo del piso, solo las lecturas de la imagen), y cuesta de +19 a +32 % en el pase principal. A tamaño de teléfono las dos versiones dan 90 cuadros, el tope; en un lienzo enorme (3600 x 4000) la primera dio de 1 a 9 cuadros más en 3 de 3 pares. Cuánto da allá no se sabe. Si el paso 4 de `diagnostico.html` baja de unos 24 cuadros en Frente, habría que hacer un escalón que quite `CATALOGO_BRILLO`: no existe todavía.
   - **Tres decisiones de Joan.** El anillo de 4 px, sin probar con un dedo de verdad: se gana la puerta y se pierde perdón, porque un dedo que cae 10 px encima del estribo ahora marca la puerta; quitarlo es una línea en `visor.js`. El pie del pilar: hoy es Techo (son dos condiciones en `m06b_piezas.py`), y quien toca el rincón del capó ve Techo en la orden; puede ser Guardafango. La pintura del capó: con `PINTURA_DEL_CAPO` en 0,44 el plateado queda más cerca de su guardafango (L 88,6 contra 94,7) pero más lejos del color pedido (de 13 a 20 niveles): los dos defectos tiran para lados contrarios.
@@ -445,7 +445,7 @@ eligió el camino A (herramienta chica, para los 5 carros del plan; lo masivo, s
   sale con un paréntesis dentro de otro ("de esos, 3 en 3D de verdad: el Logan y la Spark, y 4..."). Las pruebas que usaban el
   Logan II como ejemplo de "una línea sin modelo" ahora usan el Symbol II.
 - **Pendiente para publicar:** que Joan lo vea y diga; `npm run sellar` otra vez si algo cambia; y el GLB viejo de la Captiva
-  (`chevrolet-captiva-2020.glb`) se puede borrar desde el 16-nov.
+  (`chevrolet-captiva-2020.glb`) se puede borrar desde el 16-nov. **Se borró el 18-nov.**
 
 **El 5 de noviembre, el iPhone de Joan.** Joan tomó la foto en su iPhone y "Abrir en 3D"
 dijo "No se pudo crear el carro: revisa que el teléfono tenga espacio libre", con espacio
@@ -1589,13 +1589,15 @@ de un crédito enlaza a su página de Wikimedia Commons o, desde el 14-nov-2026,
   es ser obra del gobierno de EE. UU., y nadie más lo puede dar.
 - La fuente que la pantalla muestra entre paréntesis tiene que nombrar el sitio al que de verdad llevan los enlaces. Sin esa
   regla, un carro con fotos de la NHTSA podía salir diciendo «(Wikimedia Commons)» sin que nada fallara.
-- El nombre de la licencia sale una sola vez en el crédito. Las dos pantallas (el diálogo de Escanear y la pestaña Vehículos)
-  parten el texto por ese nombre para ponerle su enlace: repetido, el «No es un modelo oficial…» desaparece.
+- El nombre de la licencia sale una sola vez en el crédito: repetido, se lee dos veces y solo una lleva el enlace. Hasta el
+  18-nov era peor: las dos pantallas (el diálogo de Escanear y la pestaña Vehículos) partían el texto por ese nombre y se
+  quedaban con dos pedazos, y el «No es un modelo oficial…» desaparecía. Ahora lo parten donde se arma, con
+  `partesDelCredito` (`js/modelos-catalogo.js`), y no se pierde nada aunque una licencia repetida se cuele.
 - El enlace es el de la foto: no vale uno con `..`, con `?` o con `#`, que se queda en el mismo sitio y lleva a otra página.
 - La regla va en `herramientas/` y no en `js/`: la app no la usa al andar, y así no cambia la precarga ni el sello.
 - Sigue abierta, para el abogado, la duda de que las fotos de la NHTSA las toma un contratista.
 
-**El modelo de la Chevrolet Captiva LT 2020** (`modelos/chevrolet-captiva-2020-v2.glb`; la primera versión, `modelos/chevrolet-captiva-2020.glb`, se queda hasta el 16-nov: un teléfono que no ha tocado «Actualizar» desde el 6-nov todavía la pide, y la del 9-nov salió el mismo día que la pestaña Vehículos) está hecho con siete fotos de
+**El modelo de la Chevrolet Captiva LT 2020** (`modelos/chevrolet-captiva-2020-v2.glb`; la primera versión, `modelos/chevrolet-captiva-2020.glb`, se borró el 18-nov, como estaba previsto desde el 16: la pedía solo un teléfono que no hubiera tocado «Actualizar» desde el 6-nov, y ese ve la carrocería de referencia hasta que actualice) está hecho con siete fotos de
 **Autosdeprimera**, de Wikimedia Commons, con licencia
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se modificaron: recoloreadas y pegadas sobre una forma 3D; capó y techo pintados aparte, y un brillo calculado encima.
 En la app salen en el color que diga la ficha. El crédito también se ve en el diálogo de Escanear, y va al lado del

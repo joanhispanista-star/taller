@@ -10,7 +10,7 @@ import { datosDeEntrada, entradaDe } from './catalogo.js';
 import { CATALOGO } from './catalogo-carros.js';
 import { nombreDeColor } from './color-foto.js';
 import { CLAVE_GUARDADO, normalizarPlaca } from './estado.js';
-import { MODELOS, MODELOS_EN_OBRA, anosDelModelo, colorQueSeVe, datosParaUsarModelo, modeloParecido, modeloQueLeToca, textoDelCredito, textosDeLaTarjeta } from './modelos-catalogo.js';
+import { MODELOS, MODELOS_EN_OBRA, anosDelModelo, colorQueSeVe, datosParaUsarModelo, modeloParecido, modeloQueLeToca, partesDelCredito, textosDeLaTarjeta } from './modelos-catalogo.js';
 import { etiquetaDeSemana, historial, indicadores, nominaSemanal, pesos, semanaDe } from './tablero.js';
 import { asegurarCarroDeMuestra, cargarDemo, carroDeMuestra, estadoDemo, ofertaDeLaDemo, quitarLaDemostracion } from './demo.js';
 import { porQueNoSeVeria } from './enlace-prueba.js';
@@ -137,10 +137,10 @@ const conPuntos = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 function creditoDe(modelo) {
   const c = modelo.credito;
   const enlace = (texto, href) => Object.assign(elemento('a', '', texto), { href, target: '_blank', rel: 'noopener' });
-  const [antes, despues] = textoDelCredito(modelo).split(c.licencia);
+  const { antes, licencia, despues } = partesDelCredito(modelo);
   const caja = elemento('div', 'ayuda credito-modelo');
   const parrafo = elemento('span');
-  parrafo.append(antes, enlace(c.licencia, c.enlaceLicencia), despues);
+  parrafo.append(antes, enlace(licencia, c.enlaceLicencia), despues);
   const fotos = elemento('details');
   const lista = elemento('ul');
   lista.append(...c.fotos.map((f) => {

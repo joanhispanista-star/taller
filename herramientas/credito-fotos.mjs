@@ -42,12 +42,13 @@ export function problemasDelCredito(credito) {
     if (typeof c[campo] !== 'string' || !c[campo].trim()) problemas.push('falta ' + que);
   }
   if (typeof c.enlaceLicencia !== 'string' || !c.enlaceLicencia.startsWith('https://')) problemas.push('el enlace de la licencia no es https');
-  // Las dos pantallas (el diálogo de Escanear y la pestaña Vehículos) parten el texto del crédito por el nombre de la licencia,
-  // para ponerle su enlace, y se quedan con dos pedazos. Si el nombre sale también en otro campo, lo de después se pierde: el
-  // «No es un modelo oficial…» desaparece de la pantalla sin que nada falle.
+  // La licencia, una sola vez. Hasta el 18-nov las dos pantallas (el diálogo de Escanear y la pestaña Vehículos) partían el
+  // texto por su nombre y se quedaban con dos pedazos: nombrada otra vez, se perdía el «No es un modelo oficial…» sin que nada
+  // fallara. Desde entonces parten donde se arma el texto (`partesDelCredito`, js/modelos-catalogo.js) y ya no se pierde nada.
+  // La regla se queda por lo que sí sigue pasando: quien lee ve la licencia dos veces y solo una lleva el enlace.
   if (typeof c.licencia === 'string' && c.licencia.trim()) {
     for (const campo of ['autor', 'fuente', 'cambios', 'marcaDe']) {
-      if (typeof c[campo] === 'string' && c[campo].includes(c.licencia)) problemas.push('la licencia «' + c.licencia + '» sale también en «' + campo + '»: la pantalla perdería el final del crédito');
+      if (typeof c[campo] === 'string' && c[campo].includes(c.licencia)) problemas.push('la licencia «' + c.licencia + '» sale también en «' + campo + '»: se leería dos veces y solo una lleva el enlace');
     }
   }
 

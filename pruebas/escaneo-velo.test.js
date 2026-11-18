@@ -95,14 +95,21 @@ test('marcar una pieza en un escaneo grande no se demora', () => {
   // 250 mil vértices, medio millón de triángulos: un GLB típico de RealityScan.
   const n = 500;
   const escaneo = lamina(n, () => 40);
-  const t0 = performance.now();
-  campoDePieza(escaneo, 'puerta');
-  const primero = performance.now() - t0;
-  const t1 = performance.now();
-  campoDePieza(escaneo, 'puerta');
-  const segundo = performance.now() - t1;
+  // Se mide el procesador que gasta esta prueba, y no el reloj, y vale la mejor de tres. Con el reloj caía cuando el PC estaba
+  // ocupado sin que el código fuera más lento: el 14-nov, con el lote de carros armando (96 % del procesador, medio giga de
+  // memoria libre), dio de 327 a 724 ms, y sola pasaba. El reloj cuenta también lo que la prueba espera su turno, y `npm test`
+  // ya corre los archivos a la vez. Medido el 18-nov en este PC: sola, unos 50 ms de reloj y otros tantos de procesador; con
+  // sus 20 núcleos ocupados, de 131 a 168 de reloj y de 93 a 125 de procesador.
+  const procesador = (hacer) => {
+    const antes = process.cpuUsage();
+    hacer();
+    const gasto = process.cpuUsage(antes);
+    return (gasto.user + gasto.system) / 1000;
+  };
+  const primero = procesador(() => campoDePieza(escaneo, 'puerta'));
+  const segundo = Math.min(...[1, 2, 3].map(() => procesador(() => campoDePieza(escaneo, 'puerta'))));
   // En el PC. En el celular, unas tres veces más: con 150 ms se nota apenas.
-  assert.ok(segundo < 300, `con la soldadura ya hecha: ${segundo.toFixed(0)} ms (el primero, ${primero.toFixed(0)} ms)`);
+  assert.ok(segundo < 300, `con la soldadura ya hecha: ${segundo.toFixed(0)} ms de procesador (el primero, ${primero.toFixed(0)} ms)`);
 });
 
 // Una lámina de n × n vértices con una pieza de unos pocos vértices en el centro.

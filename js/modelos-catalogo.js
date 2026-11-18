@@ -167,8 +167,22 @@ export function colorQueSeVe(carro) {
 // Las fotos son CC BY 3.0: autor, licencia y que se modificaron. Se lee en el diálogo, con su enlace. Y que no es de la marca:
 // "catálogo de Chevrolet", con el corbatín en pantalla, se podía leer como que sí.
 export function textoDelCredito(modelo) {
+  const { antes, licencia, despues } = partesDelCredito(modelo);
+  return antes + licencia + despues;
+}
+
+// El mismo texto en tres pedazos, para las dos pantallas que enlazan la licencia (el diálogo de Escanear y la pestaña
+// Vehículos). Se parte donde se arma, y no buscando el nombre de la licencia en el texto: hasta el 18-nov las pantallas
+// hacían `split(licencia)` y se quedaban con dos pedazos, así que una licencia nombrada otra vez (en los cambios, en la
+// fuente) botaba todo lo de después, con el «No es un modelo oficial…», sin que nada fallara. La regla de
+// herramientas/credito-fotos.mjs ya no deja entrar un crédito así; esto hace que, si alguno se cuela, no se corte.
+export function partesDelCredito(modelo) {
   const c = modelo.credito;
-  return 'Fotos: ' + c.autor + ', ' + c.licencia + ' (' + c.fuente + '). Modificadas: ' + c.cambios + '. No es un modelo oficial: ' + c.marcaDe + ', y ni la marca ni el autor de las fotos tienen relación con esta app.';
+  return {
+    antes: 'Fotos: ' + c.autor + ', ',
+    licencia: c.licencia,
+    despues: ' (' + c.fuente + '). Modificadas: ' + c.cambios + '. No es un modelo oficial: ' + c.marcaDe + ', y ni la marca ni el autor de las fotos tienen relación con esta app.',
+  };
 }
 
 // El crédito de un carro de catálogo, también de uno subido a mano: el del archivo dice "de rojo a café", que es cómo

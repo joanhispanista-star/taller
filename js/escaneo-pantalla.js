@@ -26,7 +26,7 @@
 import { textoDeCatalogo } from './escaneo-catalogo.js';
 import { normalizarCarroceria } from './carrocerias.js';
 import { detalleDelError, mensajeParaLaPantalla } from './garaje.js';
-import { FOTO_COMPLETA, FOTO_LIVIANA, OPCIONES_LIVIANAS, SIN_CUPO, anosDelModelo, bajarCupo, bajarModelo, creditoDeCatalogo, datosParaUsarModelo, fijarCupo, leerModeloGlb, marcarAbriendo, modeloDeLaLinea, modeloDelCatalogo, modeloParecido, modeloQueLeToca, nivelDeCupo, olvidarModelo, quitarMarcaDeAbriendo, revisarIntentoAnterior, textoDeLaLista, textoDelCredito } from './modelos-catalogo.js';
+import { FOTO_COMPLETA, FOTO_LIVIANA, OPCIONES_LIVIANAS, SIN_CUPO, anosDelModelo, bajarCupo, bajarModelo, creditoDeCatalogo, datosParaUsarModelo, fijarCupo, leerModeloGlb, marcarAbriendo, modeloDeLaLinea, modeloDelCatalogo, modeloParecido, modeloQueLeToca, nivelDeCupo, olvidarModelo, partesDelCredito, quitarMarcaDeAbriendo, revisarIntentoAnterior, textoDeLaLista } from './modelos-catalogo.js';
 
 const MESES =['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
@@ -629,8 +629,7 @@ export function crearEscaneoPantalla({ obtenerCarro, mostrar, avisar: avisarEnLa
   function pintarCredito(modelo) {
     const c = modelo.credito;
     const enlace = (texto, href) => Object.assign(document.createElement('a'), { textContent: texto, href, target: '_blank', rel: 'noopener' });
-    const texto = textoDelCredito(modelo);
-    const [antes, despues] = texto.split(c.licencia);
+    const { antes, licencia, despues } = partesDelCredito(modelo);
     const fotos = document.createElement('details');
     const resumen = document.createElement('summary');
     resumen.textContent = c.fotos.length === 1 ? 'La foto' : 'Las ' + c.fotos.length + ' fotos';
@@ -644,7 +643,7 @@ export function crearEscaneoPantalla({ obtenerCarro, mostrar, avisar: avisarEnLa
     );
     fotos.append(resumen, lista);
     const parrafo = document.createElement('span');
-    parrafo.append(antes, enlace(c.licencia, c.enlaceLicencia), despues);
+    parrafo.append(antes, enlace(licencia, c.enlaceLicencia), despues);
     ui.credito.replaceChildren(parrafo, fotos);
   }
 

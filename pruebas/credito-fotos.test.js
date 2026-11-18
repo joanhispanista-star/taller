@@ -3,7 +3,7 @@
 // pantalla no termine diciendo «Wikimedia Commons» de una foto que no está allá, ni «CC BY» de una foto del gobierno de EE. UU.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MODELOS, textoDelCredito } from '../js/modelos-catalogo.js';
+import { MODELOS, partesDelCredito, textoDelCredito } from '../js/modelos-catalogo.js';
 import { fuenteDeLaFoto, problemasDelCredito } from '../herramientas/credito-fotos.mjs';
 
 const FOTO_NHTSA = 'https://nrd-static.nhtsa.dot.gov/photos/vehdb/v10000/v14400/v14437P001.JPG';
@@ -67,7 +67,7 @@ test('un carro hecho solo con fotos de la NHTSA pasa, y la pantalla lo dice sin 
   const texto = textoDelCredito({ credito });
   assert.match(texto, /^Fotos: NHTSA \(National Highway Traffic Safety Administration, EE\. UU\.\), Dominio público \(obra del gobierno de EE\. UU\.\) \(base de pruebas de vehículos de la NHTSA\)\. Modificadas: /);
   assert.doesNotMatch(texto, /Commons/);
-  // Las dos pantallas parten el texto por el nombre de la licencia y se quedan con dos pedazos: nombrada dos veces, se pierde el final.
+  // La licencia sale una sola vez: la de la NHTSA tampoco se repite en el texto que arma la herramienta del lote.
   assert.equal(texto.split(credito.licencia).length, 2);
 });
 
@@ -95,14 +95,32 @@ test('lo que haría mentir a la pantalla no pasa, y dice por qué', () => {
   // Una foto de cualquier otro lado tumba el carro entero, y el mensaje dice cuál.
   unProblema(deLaNhtsa({ fotos: [{ nombre: 'v14437P001.JPG', enlace: FOTO_NHTSA }, { nombre: 'aviso.jpg', enlace: 'https://www.carroya.com/fotos/aviso.jpg' }] }), /«aviso\.jpg» no enlaza .*carroya/);
   unProblema(deLaNhtsa({ fotos: [{ nombre: '', enlace: FOTO_NHTSA }] }), /sin nombre/);
-  // La licencia nombrada dos veces: las pantallas parten el texto por ese nombre y botarían el «No es un modelo oficial…».
+  // La licencia nombrada dos veces: se leería dos veces y solo una lleva el enlace (hasta el 18-nov, además, las pantallas
+  // botaban el «No es un modelo oficial…»; ver la última prueba de este archivo).
   const repetida = deLaNhtsa({ cambios: 'pegadas sobre una forma 3D; siguen en Dominio público (obra del gobierno de EE. UU.)' });
   unProblema(repetida, /sale también en «cambios»/);
-  assert.equal(textoDelCredito({ credito: repetida }).split(repetida.licencia).length, 3, 'por esto se pierde el final');
+  assert.equal(textoDelCredito({ credito: repetida }).split(repetida.licencia).length, 3, 'el nombre sale dos veces en el texto');
   // Y lo que le falta a un crédito a medias.
   unProblema(deLaNhtsa({ cambios: '' }), /qué se les hizo/);
   unProblema(deLaNhtsa({ marcaDe: undefined }), /de quién es la marca/);
   assert.ok(problemasDelCredito(deLaNhtsa({ fotos: [] })).includes('no trae ninguna foto'));
   assert.ok(problemasDelCredito(deLaNhtsa({ enlaceLicencia: 'http://www.nhtsa.gov/about-nhtsa/terms-use' })).includes('el enlace de la licencia no es https'));
   assert.deepEqual(problemasDelCredito(null), ['no hay crédito']);
+});
+
+test('las pantallas enlazan la licencia sin perder nada del crédito, aunque el nombre salga dos veces', () => {
+  // Las dos pantallas pegan «antes», el enlace con el nombre de la licencia y «después». Juntos tienen que dar el texto entero.
+  const entero = (credito) => {
+    const p = partesDelCredito({ credito });
+    assert.equal(p.antes + p.licencia + p.despues, textoDelCredito({ credito }));
+    assert.equal(p.licencia, credito.licencia);
+    return p;
+  };
+  for (const m of MODELOS) entero(m.credito);
+  // El caso que antes se cortaba: la regla no lo deja entrar, pero si se colara, el final sigue ahí y el enlace va donde
+  // se nombra la licencia la primera vez, después del autor.
+  const repetida = deLaNhtsa({ cambios: 'pegadas sobre una forma 3D; siguen en Dominio público (obra del gobierno de EE. UU.)' });
+  const p = entero(repetida);
+  assert.equal(p.antes, 'Fotos: ' + repetida.autor + ', ');
+  assert.match(p.despues, /siguen en Dominio público .*No es un modelo oficial: Mazda es marca de Mazda Motor Corporation, y ni la marca ni el autor de las fotos tienen relación con esta app\.$/);
 });

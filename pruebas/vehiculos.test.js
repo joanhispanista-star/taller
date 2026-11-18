@@ -16,7 +16,7 @@ import { CLAVE_GUARDADO } from '../js/estado.js';
 import { ajustesDelEscaneo } from '../js/escaneo.js';
 import { escaneoDeCatalogo } from '../js/escaneo-catalogo.js';
 import { abrirAlmacen, crearCarro, deserializarCarro, serializarCarro } from '../js/garaje.js';
-import { MODELOS, MODELOS_EN_OBRA, colorQueSeVe, leerModeloGlb, miniaturaDelCarro, modeloQueLeToca, textoDeMegas, textosDeLaTarjeta } from '../js/modelos-catalogo.js';
+import { MODELOS, MODELOS_EN_OBRA, colorQueSeVe, leerModeloGlb, miniaturaDelCarro, modeloQueLeToca, textoDeMegas, textoDelCredito, textosDeLaTarjeta } from '../js/modelos-catalogo.js';
 import { PIEZAS } from '../js/piezas.js';
 import { nombreDeColor } from '../js/color-foto.js';
 import { nominaSemanal, semanaDe } from '../js/tablero.js';
@@ -322,6 +322,15 @@ test('la pestaña Vehículos: una tarjeta por modelo, sin "Los que siguen", y "V
   assert.match(texto, /Abre DEM006, un carro de demostración/);
   assert.match(texto, /CC BY 3\.0/, 'la miniatura sale de fotos CC BY: va con su crédito');
   assert.ok(!/escanead/i.test(texto));
+  // El crédito entero en cada tarjeta, con la licencia enlazada. Hasta el 18-nov la pantalla lo partía con split por el
+  // nombre de la licencia y podía perder el final, el «No es un modelo oficial…», sin que esta prueba lo viera.
+  for (const [i, m] of MODELOS.entries()) {
+    const parrafo = tarjetas[i].buscar((n) => n.className.includes('credito-modelo')).children[0];
+    assert.equal(parrafo.children.map((h) => h.textContent).join(''), textoDelCredito(m), m.nombre);
+    const enlace = parrafo.buscar((n) => n.tagName === 'A');
+    assert.equal(enlace.textContent, m.credito.licencia);
+    assert.equal(enlace.href, m.credito.enlaceLicencia);
+  }
   assert.equal(nodo('vehiculos-en-obra').hidden, true, 'con la tabla vacía no se anuncia nada');
   // Sin prometer un camino que un iPhone no tiene: el escáner de la app pide un Android con ARCore.
   assert.equal(nodo('vehiculos-demas').textContent, 'Las demás líneas del catálogo (' + (CATALOGO.length - MODELOS.length).toLocaleString('es-CO') + ') se ven con la carrocería de referencia. Para un carro exacto hay que escanearlo: con la app, en un Android con ARCore, o con RealityScan subiendo el archivo, que todavía no se ha probado con uno sacado de un celular. En el carro, «Escanear» dice cómo.');
