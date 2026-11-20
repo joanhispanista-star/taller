@@ -642,8 +642,30 @@ fotos (`textura.py`). Lo que aprendió, por si se vuelve a tocar:
 noviembre que lo corrigieron) se probó con videos de otros, en un PC, no con un
 escaneo de RealityScan hecho en el taller ni en un celular de verdad. Importar ese GLB
 usa este mismo código, pero las juntas y la cintura solo se han leído en estos dos
-carros. Y el alto no da con la ficha (Kona 1,46 de 1,55; Moskvitch 1,17 de 1,40): los
-rines salen redondos, así que no está aplastado, y la causa sigue sin aclarar.
+carros. Y el alto no daba con la ficha (Kona 1,46 de 1,55; Moskvitch 1,17 de 1,40).
+
+**El 20 de noviembre se supo por qué, y cómo medir mejor** (lo de la tubería sigue fuera
+de git, en `pruebas/datos-externos/fotogrametria/`):
+
+- Las cámaras del video del Kona iban a 1,39–1,55 m de alto y su techo está a 1,55:
+  ninguna lo vio desde arriba. Y la escala salía del largo de la ficha medido sobre el
+  casco, que se estira en las puntas: al ajustarlo, el carro entero se encoge. En su malla,
+  el largo y la distancia entre ejes concuerdan con la ficha al 0,7 %; el alto queda 3 %
+  corto. El Moskvitch, negro y brillante, además salió en pedazos: ahí fallan las máscaras.
+- Un banco con carros de forma conocida (los tres del catálogo; un video de mentira, solo
+  siluetas, tallado como en `casco.py`): con una sola vuelta al pecho de 100 cuadros, el
+  largo de la Captiva sale 10,6 cm de más. Con 200 cuadros, o con tres vueltas (agachado,
+  al pecho y con el celular arriba de la cabeza), 2,6 cm. De cerca (3,6 m del centro), el
+  doble de error. En el Logan el largo se pasa 4,1 cm de cualquier manera, y en la Spark
+  sale exacto: depende de la forma de las puntas. La distancia entre ejes queda a 2 cm o
+  menos en los tres (un vóxel; 0,8 % en el peor caso).
+- Por eso la escala ya no tiene que salir del largo: `medir_casco.py` mide los ejes de la
+  malla y da el factor para `escalar.py`, y `escala_marcador.py` saca los metros de una
+  hoja A4 con dos marcadores de 12 cm puesta en el piso (0,16 % de error en una prueba con
+  fotos dibujadas con perspectiva, desenfoque y ruido; por el largo, 2,2 %). La hoja sirve
+  también sin ficha y da el piso.
+- Todo eso es con siluetas perfectas. Lo que falta saber es cuánto se equivoca la máscara
+  en un video de verdad: eso solo lo dice un video grabado en el taller o en la oficina.
 
 Las maquetas (holograma, plano técnico, vitrina para el cliente, la base de
 carros) y su simulador están en `pruebas/datos-externos/diseno-escaneo/`
