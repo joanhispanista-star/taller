@@ -412,6 +412,24 @@ se veía mal estaba en la vista con que abre: el capó y el parabrisas. `modelos
   - **A ojo, sin un número.** La cuchilla de la farola, de frente: parecida a la primera versión y no a la de la foto, con el lado de arriba un poco ondulado a 3x. El pliegue en negro casi no se lee (salto de 5 contra 3 de la primera); en blanco y rojo sigue marcado (27 y 24). Las puertas siguen menos hondas que la foto. De cerca, lo de adentro por el parabrisas va borroso y sin paralaje.
   - **Heredado, visto y sin tocar.** La joroba oscura y el trozo gris estirado detrás del espejo, el pilar A en negro con su línea punteada, las barras del techo que desde arriba parecen cinta, la raya fina a lo ancho del techo junto a la antena, la costura clara sobre el stop, el escalón de la banda en las esquinas de arriba del parabrisas, la luneta ondulada y el tercer vidrio con su parche. Fuera de capó, techo y vidrios, la forma sigue siendo el casco.
 
+**El 20 de noviembre, la Captiva con barniz (sin publicar).** Joan la quería «más brillante, que se vea más nueva y limpia». Vio tres
+opciones sacadas de la app misma, sin color elegido (hoy, barniz y barniz fuerte), y eligió la B: barniz. La fuerte lavaba de pálido el guardafango de adelante.
+
+- **Dónde está.** Solo en el sombreador (`materialDeFoto`, `#ifdef CATALOGO_BARNIZ`), y lo pide la tabla (`barniz: true` en `MODELOS`, que el visor
+  busca con `modeloDelCatalogo`). El GLB publicado no cambia, y ningún teléfono lo vuelve a bajar. Solo la Captiva: el Logan, la Spark y los escaneos
+  dibujan con las mismas cuentas de antes, y sus miniaturas, sacadas otra vez de la app, salen idénticas byte a byte.
+- **Qué hace.** En la pintura quita la mitad de lo que se pegó con la foto (cielo, árboles, polvo), aviva el color un 22 % y le da un 10 % más de luz.
+  Toda la pintura brilla por lo menos a media máscara. La sala refleja más (panel de 0,25 a 0,7, lámparas de 1 a 2,6 con tope de 0,10 a 0,35, franja
+  de 0,03 a 0,10), con el Fresnel de canto hasta 0,6 en vez de 0,3 y el filo del pliegue de 0,18 a 0,45.
+- **El negro.** Con todo el barniz, el capó negro de Frente salía gris: 69 contra 27 del color pedido (hoy, 47). Por eso la luz pareja (panel, franja
+  y Fresnel) baja con lo oscuro del color de la ficha (`cuantoBarniz`, en lineal): en negro queda como hoy y el barniz va en las lámparas y el filo,
+  que se leen como brillo; a medias en azul oscuro (0,23) y vinotinto (0,56); entero en los demás y sin color elegido.
+- **Lo medido** (`fg-trabajo/captiva/segunda/lab.mjs` y `leer_puntos.py`; Inicio, Frente y Derecho, 11 colores). El capó se aleja del color pedido,
+  porque refleja más: de 25 a 40 niveles en Inicio y Frente, contra 13 a 18 hoy. En blanco se acerca (1 contra 4) y en negro queda igual (23 y 22).
+  El rojo y el azul salen más vivos que el pedido: la puerta roja da 194,0,11 contra 184,35,42. Sin color, el café de la foto: el capó pasa de
+  116,75,49 a 134,84,51 en Inicio.
+- **Lo que no se sabe.** No ha corrido en un iPhone. No lee la imagen ni una vez más: suma unas cuentas por píxel de pintura.
+
 **El 12 de noviembre, carros en lote: el Logan II y la Spark GT (sin publicar).** Joan pidió no esperar un día por cada carro,
 como con la Captiva. Primero un plan con la medición que decidió todo: si a la Captiva le quito las piezas puestas a mano y
 dejo que la app las ponga sola (`piezasDelEscaneo`, lo mismo que con un escaneo), acierta el 61 % de la lata y 12 de 26

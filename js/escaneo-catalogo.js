@@ -94,10 +94,11 @@ function lienzoDePlaca(texto) {
 }
 
 // Lo que el material de la foto (escaneo.js, materialDeFoto) le agrega a su shader en un carro de catálogo. `color`: el de la ficha (si no hay, se queda el de
-// la foto); `placa`: el número, ya con su formato. Devuelve { uniforms, defines, pintar, soltar }. `pintar` cambia color y placa sobre el
+// la foto); `placa`: el número, ya con su formato; `barniz`: el acabado de más brillo (CATALOGO_BARNIZ). Lo dice la tabla de modelos, no el archivo, y
+// solo entra con la máscara del brillo: es sobre ella que trabaja. Devuelve { uniforms, defines, pintar, soltar }. `pintar` cambia color y placa sobre el
 // mismo modelo: cambiar de color rearmaba el carro y volvía a abrir el JPEG de 4096 x 3072, con el viejo y el nuevo abiertos a la vez y
 // un momento de carro de plastilina en pantalla. Todas las piezas comparten estos uniforms.
-export function pinturaDeCatalogo(catalogo, { color = null, placa = '' } = {}) {
+export function pinturaDeCatalogo(catalogo, { color = null, placa = '', barniz = false } = {}) {
   const p = catalogo.pintura;
   const r = catalogo.placa;
   const uniforms = {
@@ -114,6 +115,8 @@ export function pinturaDeCatalogo(catalogo, { color = null, placa = '' } = {}) {
   // Dónde está la máscara del brillo, si el archivo la trae. Sin ella no se calcula nada: un archivo de antes se ve como siempre.
   const b = p && p.brillo;
   if (b) uniforms.uBrillo = { value: new THREE.Vector4(b.u0, b.v0, b.escala_u, b.escala_v) };
+  // Cuánto barniz lleva el color puesto (cuantoBarniz), de 0 a 1. Cambia con el color, sobre el mismo modelo.
+  if (b && barniz) uniforms.uBarniz = { value: 1 };
   let colorPuesto;
   let placaPuesta;
   // Devuelve si cambió algo, para saber si hay que dibujar otra vez.
@@ -128,6 +131,7 @@ export function pinturaDeCatalogo(catalogo, { color = null, placa = '' } = {}) {
         const k = 0.8 / (p.referencia || 0.3);
         uniforms.uTono.value.set(c.r * k, c.g * k, c.b * k);
       }
+      if (uniforms.uBarniz) uniforms.uBarniz.value = cuantoBarniz(otroColor);
     }
     if (otraPlaca !== placaPuesta) {
       placaPuesta = otraPlaca;
@@ -141,12 +145,24 @@ export function pinturaDeCatalogo(catalogo, { color = null, placa = '' } = {}) {
   pintar({ color, placa });
   return {
     uniforms,
-    defines: b ? { CATALOGO: 1, CATALOGO_BRILLO: 1 } : { CATALOGO: 1 },
+    defines: b ? { CATALOGO: 1, CATALOGO_BRILLO: 1, ...(barniz ? { CATALOGO_BARNIZ: 1 } : {}) } : { CATALOGO: 1 },
     pintar,
     soltar() {
       if (uniforms.uPlaca.value) uniforms.uPlaca.value.dispose();
     },
   };
+}
+
+// Cuánto del barniz lleva un color de la ficha, de 0 a 1. Lo que el barniz le suma a la sala (el panel y la franja) y al Fresnel de canto es luz pareja sobre
+// el capó y el techo, y un negro no se la puede quitar: con todo, el capó negro de Frente salía gris (69 contra 27 del color pedido; sin barniz, 47). En un
+// negro, y a medias en los muy oscuros (azul oscuro, vinotinto), eso se queda como estaba, y el barniz va en las lámparas y el filo del pliegue: reflejos
+// chicos, que en un negro se leen como brillo y no como gris. Sin color elegido es todo: es el café de la foto, el que Joan vio al elegirlo.
+export function cuantoBarniz(color) {
+  if (color == null) return 1;
+  const c = new THREE.Color(color);
+  // En lineal, como en el sombreador.
+  const luz = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+  return THREE.MathUtils.smoothstep(luz, 0.012, 0.05);
 }
 
 // Cómo se dice en la pantalla lo que es este carro, sin que parezca un escaneo. Con el crédito: las fotos son CC BY 3.0, y se dice que se modificaron.

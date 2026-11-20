@@ -2413,6 +2413,7 @@ export function juntasDelEscaneo(posiciones, indices, deTriangulo, nombres, norm
 //
 // Un carro de catálogo que traiga su máscara (extras.taller.pintura.brillo) lleva además un reflejo calculado, solo dentro de #ifdef CATALOGO_BRILLO: un escaneo no
 // entra ahí, y un archivo sin máscara se ve igual que antes. Sin memoria nueva ni otra textura: de 1 a 3 lecturas de la misma imagen por píxel sin color elegido, y de 2 a 3 con color, también en el pase del reflejo del piso.
+// Y si la tabla de modelos le pone barniz (CATALOGO_BARNIZ, hoy solo la Captiva), ese mismo reflejo sale más fuerte y la pintura más limpia; sin él, las mismas cuentas de antes.
 function materialDeFoto(textura, catalogo = null) {
   const material = new THREE.ShaderMaterial({
     uniforms: { mapa: { value: textura }, ...(catalogo ? catalogo.uniforms : {}) },
@@ -2436,6 +2437,26 @@ function materialDeFoto(textura, catalogo = null) {
       #endif
       #ifdef CATALOGO_BRILLO
       uniform vec4 uBrillo;
+      // El barniz: lo que eligió Joan el 20-nov para la Captiva («B: barniz»), entre tres opciones sacadas de la app misma, porque la quería «más brillante, que se vea más nueva y limpia».
+      // Más sala (panel, lámparas y la franja de las paredes) y más Fresnel de canto: el capó y el techo, que se miran casi de canto, son lo que más se nota. Sin barniz, los números de siempre.
+      // uBarniz (escaneo-catalogo.js, cuantoBarniz) baja a los de siempre lo que es luz pareja, en un negro: ahí lo volvía gris.
+      #ifdef CATALOGO_BARNIZ
+      uniform float uBarniz;
+      #define SALA_FRANJA mix(0.03, 0.10, uBarniz)
+      #define SALA_PANEL mix(0.25, 0.7, uBarniz)
+      #define SALA_LAMPARAS 2.6
+      #define TOPE_LAMPARAS 0.35
+      #define TOPE_FRESNEL mix(0.3, 0.6, uBarniz)
+      #define FILO 0.45
+      #endif
+      #ifndef CATALOGO_BARNIZ
+      #define SALA_FRANJA 0.03
+      #define SALA_PANEL 0.25
+      #define SALA_LAMPARAS 1.0
+      #define TOPE_LAMPARAS 0.10
+      #define TOPE_FRESNEL 0.3
+      #define FILO 0.18
+      #endif
       // Una sala de exhibición en pocas cuentas, sin imagen: un piso oscuro, paredes y techo tenues, un panel ancho en el centro y dos lámparas largas a lo largo del carro. p es dónde cae
       // el rayo en el plano del techo: por eso las lámparas se ven angostas de frente y se juntan hacia el horizonte, como unas de verdad. Todo con orillas muy anchas y poca luz: con orillas
       // de 0,1 y mucha luz, en la curva de la punta del capó salía un gancho de borde marcado, y en el techo una mancha, y se leían como plástico moldeado. Por eso aquí no hay ninguna silueta: solo
@@ -2449,7 +2470,7 @@ function materialDeFoto(textura, catalogo = null) {
         float lamparas = (1.0 - smoothstep(0.02 - w, 0.55 + w, abs(abs(p.x) - 0.85))) * (0.5 / (0.5 + 2.0 * w)) * (1.0 - smoothstep(2.0, 3.6, abs(p.y)));
         float franja = smoothstep(0.10, 0.24, r.y) * (1.0 - smoothstep(0.3, 0.6, r.y));
         // Una lámpara vista de canto daría un blanco quemado: con tope.
-        return f * (0.008 + 0.02 * smoothstep(-0.03, 0.12, r.y) + 0.03 * franja + 0.035 * smoothstep(0.12, 0.85, r.y) + 0.25 * arriba * panel) + min(f * 1.0 * arriba * lamparas, 0.10);
+        return f * (0.008 + 0.02 * smoothstep(-0.03, 0.12, r.y) + SALA_FRANJA * franja + 0.035 * smoothstep(0.12, 0.85, r.y) + SALA_PANEL * arriba * panel) + min(f * SALA_LAMPARAS * arriba * lamparas, TOPE_LAMPARAS);
       }
       #endif
       void main(){
@@ -2462,6 +2483,18 @@ function materialDeFoto(textura, catalogo = null) {
         // Arriba de 0,7 los reflejos se comprimen en vez de cortarse en 1: en blanco y plateado el capó y los guardafangos perdían la forma.
         float capaAqui = texture2D(mapa, vec2(vU.x * uCapa.x, uCapa.z + vU.y * uCapa.y)).r;
         if (uConTono > 0.5) c = max(c + capaAqui * (uTono - uBase), vec3(0.0));
+        #ifdef CATALOGO_BARNIZ
+        // Lo que en la pintura no es capa * color es lo que se pegó con la foto: el cielo, los árboles, el polvo. Se deja la mitad, y eso es lo que la hace ver limpia.
+        // Después, solo en la pintura, el color un 22 % más vivo y un 10 % más de luz. Antes del reflejo calculado, para que el reflejo no se tiña de más.
+        {
+          float enP = smoothstep(0.03, 0.2, capaAqui);
+          vec3 pura = (uConTono > 0.5 ? uTono : uBase) * capaAqui;
+          c = max(pura + (c - pura) * (1.0 - 0.5 * enP), vec3(0.0));
+          float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+          c = max(mix(vec3(l), c, 1.0 + 0.22 * enP), vec3(0.0));
+          c *= 1.0 + 0.10 * enP;
+        }
+        #endif
         #ifdef CATALOGO_BRILLO
         // El reflejo de la foto está pegado, y al girar eso es lo que delata una foto sobre una forma: este sí se mueve. Fresnel de un barniz (0,04 de frente, y con tope de canto: el capó se mira casi de canto,
         // y con todo el Fresnel, en Frente, el negro salía en 98 contra 34 de la puerta), con la máscara del archivo: mucho en capó, techo y parabrisas, poco en los costados, nada en llantas,
@@ -2469,14 +2502,18 @@ function materialDeFoto(textura, catalogo = null) {
         // color, y el capó quedaba de otro tono que el guardafango, que trae poco reflejo; el vidrio sigue neutro.
         vec3 brillo = texture2D(mapa, uBrillo.xy + vU * uBrillo.zw).rgb;
         float cuanto = brillo.r;
+        #ifdef CATALOGO_BARNIZ
+        // Toda la pintura brilla por lo menos a media máscara. Los costados traían poco porque ya tenían los reflejos de la foto, y el barniz acaba de quitarles la mitad.
+        cuanto = max(cuanto, 0.5 * smoothstep(0.03, 0.2, capaAqui));
+        #endif
         // En el reflejo del piso, la cámara va debajo del piso: esta cuenta ahí cambia 3 niveles como mucho (medido), y se paga por píxel dos veces. Se ahorra.
         if (cameraPosition.y > 0.0) {
           vec3 tinte = uConTono > 0.5 ? uTono : uBase;
           tinte /= max(max(tinte.r, tinte.g), max(tinte.b, 0.001));
           float enPintura = smoothstep(0.03, 0.2, capaAqui);
-          float fresnel = min(0.04 + 0.96 * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 5.0), 0.3);
+          float fresnel = min(0.04 + 0.96 * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 5.0), TOPE_FRESNEL);
           // El vidrio refleja más que lo que la máscara dice para la pintura: va sin nada debajo. El azul de la máscara es el filo del pliegue: una rayita de luz que no depende de la sala.
-          c += mix(vec3(0.92, 0.96, 1.0), tinte, 0.6 * enPintura) * (cuanto * (3.0 - 2.0 * enPintura) * sala(reflect(-v, n), fresnel) + brillo.b * 0.18 * fresnel);
+          c += mix(vec3(0.92, 0.96, 1.0), tinte, 0.6 * enPintura) * (cuanto * (3.0 - 2.0 * enPintura) * sala(reflect(-v, n), fresnel) + brillo.b * FILO * fresnel);
         }
         #endif
         if (uConTono > 0.5) {
@@ -2498,6 +2535,10 @@ function materialDeFoto(textura, catalogo = null) {
         alto *= 1.0 - smoothstep(0.14, 0.28, cuanto);
         // Y la lámpara de arriba, en nada de la pintura: desde arriba le ponía un velo pálido a todo menos al techo, y el techo se veía como un rectángulo de otro tono.
         lampara *= 1.0 - smoothstep(0.02, 0.14, cuanto);
+        #ifdef CATALOGO_BARNIZ
+        // El canto de mentira, de 0,13 a 0,2, donde queda: lo que no es pintura ni vidrio (plástico, cromo, farolas).
+        c += vec3(0.88, 0.94, 1.0) * alto * 0.07 * canto;
+        #endif
         #endif
         c += vec3(0.88, 0.94, 1.0) * alto * (0.13 * canto + 0.05 * lampara);
         gl_FragColor = vec4(c, 1.0);
@@ -2509,8 +2550,8 @@ function materialDeFoto(textura, catalogo = null) {
   return material;
 }
 
-function ponerTextura(modelo, blob, escaneo, { color = null, placa = '' } = {}) {
-  const catalogo = escaneo.catalogo ? pinturaDeCatalogo(escaneo.catalogo, { color, placa }) : null;
+function ponerTextura(modelo, blob, escaneo, { color = null, placa = '', barniz = false } = {}) {
+  const catalogo = escaneo.catalogo ? pinturaDeCatalogo(escaneo.catalogo, { color, placa, barniz }) : null;
   if (catalogo) {
     modelo.alSoltar = catalogo.soltar;
     modelo.repintar = catalogo.pintar;
@@ -2645,7 +2686,7 @@ export function normalesSoldadas(posiciones, indices, soldado = null) {
   return salida;
 }
 
-export function modeloDesdeEscaneo(escaneo, { colorBase = 0xcfd4da, color = null, placa = '' } = {}) {
+export function modeloDesdeEscaneo(escaneo, { colorBase = 0xcfd4da, color = null, placa = '', barniz = false } = {}) {
   const { posiciones, indices, colores, etiquetas, nombres, textura = null } = escaneo;
   const uvs = textura ? escaneo.uvs || null : null;
   const soldado = soldarVertices(posiciones);
@@ -2710,7 +2751,7 @@ export function modeloDesdeEscaneo(escaneo, { colorBase = 0xcfd4da, color = null
   }
   grupo.updateMatrixWorld(true);
   const modelo = { grupo, seleccionables, porId, articulaciones: new Map(), disposicion: disposicion(escaneo.carroceria, escaneo.medidasDibujo, ajustes), escaneado: true };
-  if (uvs) ponerTextura(modelo, textura, escaneo, { color, placa });
+  if (uvs) ponerTextura(modelo, textura, escaneo, { color, placa, barniz });
   else if (colores) engancharVelos(modelo, escaneo);
   return modelo;
 }

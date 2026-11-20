@@ -318,6 +318,15 @@ test('un archivo sin máscara se lee igual, y dibuja sin una cuenta de más: un 
   assert.deepEqual(conMascara.uniforms.uTono.value.toArray(), sinMascara.uniforms.uTono.value.toArray());
 });
 
+test('el barniz lo lleva solo la Captiva, y el visor la encuentra por lo que dice su archivo', () => {
+  // «B: barniz» lo eligió Joan para la Captiva el 20-nov. El Logan y la Spark no se pidieron.
+  assert.deepEqual(MODELOS.filter((m) => m.barniz).map((m) => m.nombre), [CAPTIVA.nombre]);
+  // visor.js lo busca con modeloDelCatalogo y el extras del GLB: el archivo de verdad tiene que llevar a la Captiva, y traer la máscara sobre la que trabaja el barniz.
+  const { catalogo } = leerModeloGlb(copiaDeBytes());
+  assert.equal(modeloDelCatalogo(catalogo), CAPTIVA);
+  assert.ok(catalogo.pintura.brillo, 'sin máscara, el barniz no entra');
+});
+
 // Un dedo de verdad sobre el archivo de verdad: la función del toque (js/toque.js), con la cámara de un botón de la app, en un lienzo del tamaño del de un
 // teléfono, y con lo mismo que le pasa el visor. Lo que cuenta es lo que le llega a la orden. `vista`: el nombre de un botón, o una posición de cámara.
 // `punto`: en metros, en el marco de las fotos, donde el centro del carro no cae en z = 0: la app lo corre por centroZ.

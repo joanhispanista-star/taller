@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import * as THREE from 'three';
 import { construirCarro } from '../js/carro.js';
 import { ajustesDelEscaneo, modeloDesdeEscaneo, reetiquetarEscaneo } from '../js/escaneo.js';
-import { catalogoDelObjeto, escaneoDeCatalogo, pinturaDeCatalogo, textoDeCatalogo } from '../js/escaneo-catalogo.js';
+import { catalogoDelObjeto, cuantoBarniz, escaneoDeCatalogo, pinturaDeCatalogo, textoDeCatalogo } from '../js/escaneo-catalogo.js';
 import { mallaDeObjeto3D, procesarImportado } from '../js/escaneo-importar.js';
 import { escaneoParaGuardar } from '../js/escaneos.js';
 import { leerModeloGlb } from '../js/modelos-catalogo.js';
@@ -221,6 +221,53 @@ test('el brillo que se mueve: solo con su máscara, y un escaneo no entra', asyn
   // Letra por letra, sin los comentarios: aquí se notaría cualquier cuenta que se cuele en lo de un escaneo sin pasar por un #ifdef.
   const cuenta = afuera.slice(afuera.indexOf('void main(){')).replace(/\/\/.*$/gm, '').replace(/\s+/g, ' ').trim();
   assert.equal(cuenta, 'void main(){ vec3 c = texture2D(mapa, vU).rgb; vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; vec3 v = normalize(vV); float canto = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0); float lampara = smoothstep(0.45, 0.95, reflect(-v, n).y); float alto = smoothstep(0.32, 0.62, vY); c += vec3(0.88, 0.94, 1.0) * alto * (0.13 * canto + 0.05 * lampara); gl_FragColor = vec4(c, 1.0); #include <colorspace_fragment> }');
+});
+
+test('el barniz: solo si la tabla lo pide y el archivo trae su máscara; sin él, los números de siempre', async (t) => {
+  globalThis.createImageBitmap = async () => ({ width: 4, height: 4, close() {} });
+  t.after(() => delete globalThis.createImageBitmap);
+  const { grupo } = archivo();
+  const e = escaneoDeCatalogo(mallaDeObjeto3D(grupo), ajustesDelEscaneo);
+  const uvs = new Float32Array((e.posiciones.length / 3) * 2);
+  const materialDe = async (escaneo, opciones) => {
+    const m = modeloDesdeEscaneo({ ...escaneo, uvs, textura: new Blob(['x']) }, opciones);
+    await m.texturaLista;
+    return m.seleccionables[0].material;
+  };
+  const brillo = { u0: 0.5, escala_u: 0.5, v0: 2 / 3, escala_v: 0.5 };
+  const conMascara = { ...e, catalogo: { ...CATALOGO, pintura: { ...CATALOGO.pintura, brillo } } };
+  const con = await materialDe(conMascara, { barniz: true });
+  assert.deepEqual(con.defines, { CATALOGO: 1, CATALOGO_BRILLO: 1, CATALOGO_BARNIZ: 1 });
+  assert.equal(con.uniforms.uBarniz.value, 1, 'sin color elegido, todo el barniz: es lo que Joan vio al elegirlo');
+  // Sin máscara no hay reflejo calculado que reforzar.
+  assert.deepEqual((await materialDe(e, { barniz: true })).defines, { CATALOGO: 1 });
+  const sin = await materialDe(conMascara, {});
+  assert.deepEqual(sin.defines, { CATALOGO: 1, CATALOGO_BRILLO: 1 });
+  assert.equal(sin.uniforms.uBarniz, undefined);
+  // Sin el barniz, la sala, el Fresnel y el filo con los números que tenían antes de que existiera: así el Logan y la Spark no cambian.
+  const sinElBarniz = sinBloque(sin.fragmentShader, 'CATALOGO_BARNIZ');
+  const definidos = Object.fromEntries([...sinElBarniz.matchAll(/#define (\w+) ([\d.]+)/g)].map((m) => [m[1], Number(m[2])]));
+  assert.deepEqual(definidos, { SALA_FRANJA: 0.03, SALA_PANEL: 0.25, SALA_LAMPARAS: 1, TOPE_LAMPARAS: 0.1, TOPE_FRESNEL: 0.3, FILO: 0.18 });
+  // Y lo que el barniz le suma a la pintura va todo dentro de su #ifdef (sin contar los comentarios, que lo nombran).
+  assert.doesNotMatch(sinElBarniz.replace(/\/\/.*$/gm, ''), /uBarniz|enP\b|0\.07 \* canto|max\(cuanto/);
+});
+
+test('un negro no se vuelve gris con el barniz: la luz pareja baja con lo oscuro del color, y cambia con él', () => {
+  // Medido en la app (20-nov): con todo el barniz, el capó negro de Frente daba 69 contra 27 del color pedido.
+  assert.ok(cuantoBarniz('#1b1d21') < 0.01, 'negro');
+  for (const [nombre, hex] of [['azul oscuro', '#1b2a4a'], ['vinotinto', '#5e1a26']]) {
+    const k = cuantoBarniz(hex);
+    assert.ok(k > 0.1 && k < 0.9, nombre + ': ' + k);
+  }
+  for (const hex of ['#5a3a24', '#b8232a', '#1f4e9c', '#6d7278', '#c8cccf', '#f2f2f0']) assert.equal(cuantoBarniz(hex), 1, hex);
+  assert.equal(cuantoBarniz(null), 1);
+  const brillo = { u0: 0.5, escala_u: 0.5, v0: 2 / 3, escala_v: 0.5 };
+  const p = pinturaDeCatalogo({ ...CATALOGO, pintura: { ...CATALOGO.pintura, brillo } }, { color: '#1b1d21', barniz: true });
+  assert.ok(p.uniforms.uBarniz.value < 0.01);
+  p.pintar({ color: '#b8232a' });
+  assert.equal(p.uniforms.uBarniz.value, 1);
+  p.pintar({ color: null });
+  assert.equal(p.uniforms.uBarniz.value, 1);
 });
 
 test('la foto más liviana también se usa al volver a armar, y un error de la foto queda a mano', async (t) => {

@@ -344,7 +344,9 @@ function construirModelo() {
   if (escaneoVisto && !verPiezasEscaneo) {
     const deLinea = Boolean(escaneoVisto.deLinea);
     const deCatalogo = Boolean(escaneoVisto.catalogo);
-    const conFoto = modeloDesdeEscaneo(escaneoVisto, { colorBase: colorDelModelo(), color: colorElegido(carro), placa: formatearPlaca(carro.placa) });
+    // El barniz va con el archivo y no con la placa: una Captiva de catálogo subida a mano a otra placa se ve igual que la de su línea.
+    const barniz = Boolean(deCatalogo && (modeloDelCatalogo(escaneoVisto.catalogo) || {}).barniz);
+    const conFoto = modeloDesdeEscaneo(escaneoVisto, { colorBase: colorDelModelo(), color: colorElegido(carro), placa: formatearPlaca(carro.placa), barniz });
     // La reserva de la foto puede no caber sin que el contexto se caiga: three.js no mira getError, y salía un carro negro con la placa
     // amarilla, sin ningún aviso. Se mira al subirla, y se responde después: esto corre en medio de un dibujo.
     if (deLinea && conFoto.textura) {

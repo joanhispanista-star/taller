@@ -44,6 +44,10 @@ export const MODELOS = [
     // El de la lata en pantalla: lo usan "por dentro" y el cuadrito de la ficha y del Garaje cuando nadie eligió color. Con el
     // de la pintura pura, el carro de adentro salía más oscuro que el de afuera.
     colorFoto: 0x7a4f37,
+    // «B: barniz»: lo eligió Joan el 20-nov entre tres opciones sacadas de la app misma, porque quería la Captiva «más brillante, que
+    // se vea más nueva y limpia». Lo hace el sombreador (escaneo.js, materialDeFoto, CATALOGO_BARNIZ) y no el archivo: el GLB ya publicado
+    // no cambia, y ningún teléfono vuelve a bajar 4,46 MB por eso. Solo esta: el Logan y la Spark no se pidieron.
+    barniz: true,
     credito: {
       autor: 'Autosdeprimera',
       licencia: 'CC BY 3.0',
