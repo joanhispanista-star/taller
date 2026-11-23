@@ -43,6 +43,10 @@ body {
   overflow: hidden;
   -webkit-tap-highlight-color: transparent;
 }
+/* La columna del visor no pasa del ancho de la pantalla: con un nombre de carro largo en la
+   barra crecía hasta 336 px en un celular de 320, y el lienzo, la hoja y el panel se salían
+   por la derecha. Acostado, abajo, son dos columnas. */
+.pagina-visor { grid-template-columns: minmax(0, 1fr); }
 
 button { font: inherit; cursor: pointer; touch-action: manipulation; }
 
@@ -150,23 +154,55 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
   color: var(--texto);
 }
 
-.pista {
+/* Abajo y no arriba: la mira deja más aire debajo del carro que encima, y arriba la pista le
+   tapaba el techo durante 6 s en un lienzo bajo (la hoja abierta, el celular acostado). Y en una
+   fila, para que la pista y «Probar color» no se pisen: la pista se queda con lo que sobre. */
+.pie-escena {
   position: absolute;
-  /* Abajo y no arriba: la mira deja más aire debajo del carro que encima, y arriba le
-     tapaba el techo durante 6 s en un lienzo bajo (la hoja abierta, el celular acostado). */
+  left: 10px;
+  right: 10px;
   bottom: 8px;
-  left: 50%;
-  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.pista {
+  margin: 0 auto;
+  min-width: 0;
   background: rgba(0, 0, 0, 0.55);
   padding: 6px 12px;
   border-radius: 12px;
   font-size: 12px;
-  /* Sin esto, con left: 50% solo cuenta con la mitad del lienzo y va en dos renglones
-     aunque quepa en uno. */
-  width: max-content;
-  max-width: calc(100% - 20px);
   text-align: center;
-  pointer-events: none;
+}
+
+/* Probar un color (probar-color.js): el botón y, mientras hay una prueba, qué se está probando y
+   el regreso al lado. */
+.probar-color { display: flex; gap: 6px; flex: none; margin-left: auto; pointer-events: auto; }
+.probar-color button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 13px 0 9px;
+  background: rgba(36, 42, 50, 0.88);
+  border: 1px solid var(--borde);
+  color: var(--texto);
+  border-radius: 999px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.probar-color.probando button { border-color: var(--acento); }
+.probar-color .volver { justify-content: center; width: 44px; padding: 0; }
+.probar-color i {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: conic-gradient(#b8232a, #e8c21a, #2e7d4f, #1f4e9c, #5e1a26, #b8232a);
 }
 
 /* El nombre de la pieza que se acaba de tocar, junto al dedo. */
@@ -1272,6 +1308,73 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
 .previa-escaneo.con-escaneo-nuevo:not([hidden]) + .hoja > :not(#aviso) { display: none; }
 .previa-escaneo.con-escaneo-nuevo:not([hidden]) + .hoja:has(#aviso[hidden]) { display: none; }
 
+/* El panel de los colores (probar-color.js). En el flujo, por lo mismo que la vista previa. Mientras
+   está, las vistas y la hoja se van: en 360×660 entre todas dejaban el lienzo en nada, y lo que se
+   está haciendo es mirar, no marcar. Queda el aviso, si lo hay. */
+.panel-color {
+  background: var(--panel);
+  border-top: 1px solid var(--borde);
+  padding: 12px 14px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  max-height: 56vh;
+}
+.panel-color:focus { outline: none; }
+.panel-color h2 { margin: 0; font-size: 15px; }
+.panel-color p { margin: 3px 0 0; font-size: 12px; color: var(--texto-suave); }
+.panel-color:not([hidden]) ~ .vistas { display: none; }
+.panel-color:not([hidden]) ~ .hoja > :not(#aviso) { display: none; }
+.panel-color:not([hidden]) ~ .hoja:has(#aviso[hidden]) { display: none; }
+.rejilla-color {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px 4px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.muestra-color {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  /* El aire de arriba es para el aro de la elegida: sin él, la primera fila lo mostraba cortado. */
+  padding: 6px 0 2px;
+  background: none;
+  border: 0;
+  color: var(--texto-suave);
+  font-size: 11px;
+  line-height: 1.2;
+}
+.muestra-color i {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--borde);
+  background: var(--muestra);
+  box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.25), inset 0 5px 8px rgba(255, 255, 255, 0.18);
+}
+.muestra-color[aria-pressed="true"] { color: var(--texto); font-weight: 600; }
+.muestra-color[aria-pressed="true"] i { border-color: transparent; outline: 3px solid var(--acento); outline-offset: 1px; }
+.panel-color .acciones { flex: none; }
+.panel-color .acciones button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+@media (min-width: 600px) {
+  .rejilla-color { grid-template-columns: repeat(7, minmax(0, 84px)); justify-content: center; }
+  .panel-color > div:first-child { text-align: center; }
+  .panel-color .acciones { align-self: center; width: min(100%, 420px); }
+}
+
 .opcion-escaneo { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .opcion-escaneo .ayuda { margin: 0; }
 .credito-modelo a { color: var(--acento); }
@@ -1328,6 +1431,14 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
   .pagina-visor .barra { padding-left: calc(12px + env(safe-area-inset-left)); padding-right: calc(12px + env(safe-area-inset-right)); }
   .pagina-visor .previa-escaneo, .pagina-visor .hoja { padding-right: calc(12px + env(safe-area-inset-right)); }
   .pagina-visor .vistas { padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+  /* Probando un color, su panel es la columna entera, y el aviso, si lo hay, debajo. En 280 px
+     van los mismos cinco por fila. */
+  .pagina-visor .panel-color { grid-column: 2; grid-row: 2 / 4; max-height: none; padding: 8px 12px; padding-right: calc(12px + env(safe-area-inset-right)); padding-bottom: calc(8px + env(safe-area-inset-bottom)); gap: 6px; border-top: 0; border-left: 1px solid var(--borde); }
+  .pagina-visor .panel-color:not([hidden]) ~ .hoja { grid-row: 4; }
+  .pagina-visor:has(.panel-color:not([hidden])) #escena { grid-row: 2 / 5; }
+  .pagina-visor .rejilla-color { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .pagina-visor .panel-color > div:first-child { text-align: left; }
+  .pagina-visor .pie-escena { left: calc(10px + env(safe-area-inset-left)); }
   /* Los cuatro botones no bajan de 268 px, y con la muesca a la derecha quedan 250: se salían
      por la izquierda, le cortaban la D a Descartar y se metían 6 px en el lienzo. */
   .pagina-visor .previa-escaneo .acciones { gap: 4px; }

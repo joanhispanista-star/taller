@@ -327,6 +327,16 @@ test('el barniz lo lleva solo la Captiva, y el visor la encuentra por lo que dic
   assert.ok(catalogo.pintura.brillo, 'sin máscara, el barniz no entra');
 });
 
+test('«Probar color» se ofrece solo en la Captiva: en el Logan y la Spark el color que se pide no es el que se ve', () => {
+  // Medido el 23-nov en la app, por el camino de la ficha: «negro» deja el Logan café y la Spark beige (su capa de pintura va en lineal, y la app la lee en sRGB). Para ofrecerlo en otro hay que
+  // rehacerle la capa y mirarlo en los 13 colores.
+  assert.deepEqual(MODELOS.filter((m) => m.probarColor).map((m) => m.nombre), [CAPTIVA.nombre]);
+  // Y el visor lo pregunta: sin esta línea, el botón sale en cualquier modelo que traiga su capa de pintura.
+  const visor = fs.readFileSync(new URL('../js/visor.js', import.meta.url), 'utf8').replace(/\/\/.*$/gm, '');
+  const clave = /function claveDeColor\(\) \{[\s\S]*?\n\}/.exec(visor)[0];
+  assert.match(clave, /if \(!\(modeloDelCatalogo\(catalogo\) \|\| \{\}\)\.probarColor\) return '';/);
+});
+
 // Un dedo de verdad sobre el archivo de verdad: la función del toque (js/toque.js), con la cámara de un botón de la app, en un lienzo del tamaño del de un
 // teléfono, y con lo mismo que le pasa el visor. Lo que cuenta es lo que le llega a la orden. `vista`: el nombre de un botón, o una posición de cámara.
 // `punto`: en metros, en el marco de las fotos, donde el centro del carro no cae en z = 0: la app lo corre por centroZ.

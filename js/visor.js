@@ -54,6 +54,7 @@ import { crearPisoVitrina } from './piso-vitrina.js';
 import { crearMedidor, iniciarPrueba } from './generico/en-prueba.js';
 import { crearEscaneoPantalla, textoDeMedidas } from './escaneo-pantalla.js';
 import { colorElegido, hexDeColor, modeloDeLaLinea, modeloDelCatalogo, modeloParecido, modeloQueLeToca } from './modelos-catalogo.js';
+import { crearProbarColor } from './probar-color.js';
 
 const COLOR_BASE = 0xcfd4da;
 
@@ -288,6 +289,27 @@ let escaneoVisto = null; // el escaneo del carro (guardado o en vista previa), o
 let escaneoEsPrevia = false;
 let verPiezasEscaneo = false;
 let versionEscaneo = 0; // sube cada vez que cambia lo que se ve del escaneo
+
+// «Probar color»: otro color, solo para mirar. Se pinta sobre el modelo que ya está (reconstruirModelo, la rama que no arma nada)
+// y en ningún otro sitio: al armar un modelo el color es siempre el del carro.
+const probarColor = crearProbarColor({
+  alCambiar: () => reconstruirModelo(),
+  // La pista dice que un toque marca, y con el panel abierto no es verdad.
+  alAbrir: () => {
+    ui.pista.hidden = true;
+    if (etiquetaDePieza) etiquetaDePieza.hidden = true;
+  },
+});
+// Qué se está viendo, para saber si se le puede probar un color y si la prueba sigue siendo de esto: un modelo de catálogo con su
+// capa de pintura y su foto ya puesta. Ni un escaneo, ni por dentro, ni una vista previa sin guardar, que tiene su propio panel. Y
+// de los que la tabla dice que salen del color que se les pide (probarColor, en modelos-catalogo.js).
+function claveDeColor() {
+  const { catalogo } = escaneoVisto || {};
+  if (!catalogo || !catalogo.pintura || escaneoEsPrevia || !modelo.repintar || !modelo.textura || !modelo.textura.image) return '';
+  if (!(modeloDelCatalogo(catalogo) || {}).probarColor) return '';
+  return carro.placa + '|' + versionEscaneo;
+}
+
 // Sin color elegido, un carro de catálogo lleva el de su foto: mientras la foto abre y por dentro.
 function colorDelModelo() {
   const deLaTabla = escaneoVisto && escaneoVisto.catalogo && !colorElegido(carro) ? modeloDelCatalogo(escaneoVisto.catalogo) : null;
@@ -380,6 +402,8 @@ function construirModelo() {
         if (!foto) hoja.avisar('No se pudo abrir la foto de ' + (deCatalogo ? 'este modelo' : 'este escaneo') + ': se ve sin ella. Cierra otras apps y vuelve a abrir el carro; si sigue igual, súbelo otra vez.');
         for (const malla of modelo.seleccionables) tenir(malla.userData.piezaId);
         pedirCuadro();
+        // Ya hay pintura que cambiar.
+        probarColor.alVer(claveDeColor());
         // Dos cuadros después ya subió a la GPU: si la falta de memoria iba a matar la pestaña por esto, ya lo hizo.
         if (deLinea) requestAnimationFrame(() => requestAnimationFrame(() => pantallaEscaneo.modeloDibujado()));
       });
@@ -424,7 +448,7 @@ function camaraSeQueda() {
 function reconstruirModelo() {
   const firma = firmaDelModelo();
   if (firma === firmaModelo) {
-    if (modelo.repintar && modelo.repintar({ color: colorElegido(carro), placa: formatearPlaca(carro.placa) })) pedirCuadro();
+    if (modelo.repintar && modelo.repintar({ color: probarColor.color || colorElegido(carro), placa: formatearPlaca(carro.placa) })) pedirCuadro();
     return;
   }
   // Primero el nuevo y su huella: armarlos puede reventar (un escaneo dañado, falta de
@@ -621,6 +645,8 @@ ui.lienzo.addEventListener('pointerdown', () => (camaraMovida = true), true);
 ui.lienzo.addEventListener('wheel', () => (camaraMovida = true), { capture: true, passive: true });
 
 function alTocar(x, y) {
+  // Probando un color, la hoja no está: una pieza marcada sin verla es plata en la nómina.
+  if (probarColor.abierto) return;
   const id = piezaBajo(x, y);
   if (!id) return;
   ui.pista.hidden = true;
@@ -950,11 +976,13 @@ const pantallaEscaneo = crearEscaneoPantalla({
     const esSuperficie = escaneoVisto && !verPiezasEscaneo;
     controles.touches.ONE = esSuperficie ? THREE.TOUCH.ROTATE : -1;
     if (escaneoVisto) destaparLienzo();
+    probarColor.alVer(claveDeColor());
     if (!lienzoTapado) ponerPistaDeAhora();
   },
 });
 
 function ponerPistaDeAhora() {
+  if (probarColor.abierto) return;
   const esSuperficie = escaneoVisto && !verPiezasEscaneo;
   ponerPista(esSuperficie ? 'Toca una pieza para marcarla · Arrastra para girar' : 'Toca una pieza para marcarla · Arrastra una puerta para abrirla · Dos dedos para girar');
 }
@@ -1193,6 +1221,8 @@ async function abrirCarro(placa, base) {
 }
 
 function refrescar() {
+  // Se guardó la ficha o se abrió otro carro: lo que se ve es lo guardado.
+  probarColor.terminar();
   ui.placa.value = carro.placa;
   // Primero el escaneo de esta placa (si cambió de carro, lo del anterior se
   // suelta ya, antes de reconstruir: que no se vea ni un momento sobre este).
@@ -1351,6 +1381,7 @@ window.__visor = {
     return { visto: escaneoVisto, previa: escaneoEsPrevia, verPiezas: verPiezasEscaneo };
   },
   pantallaEscaneo,
+  probarColor,
   camara,
   depurar: () => ({ enMovimiento, dedos, animacionActiva: Boolean(animacionActiva), gesto: Boolean(gesto), controles: controles.enabled }),
   alternar,

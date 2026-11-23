@@ -217,7 +217,7 @@ test('el brillo que se mueve: solo con su máscara, y un escaneo no entra', asyn
   assert.deepEqual(escaneo.defines, {});
   assert.deepEqual(Object.keys(escaneo.uniforms), ['mapa']);
   const afuera = sinBloque(sinBloque(escaneo.fragmentShader, 'CATALOGO_BRILLO'), 'CATALOGO');
-  assert.doesNotMatch(afuera, /uBrillo|sala\(|cuanto|uTono|uCapa|uPlaca/);
+  assert.doesNotMatch(afuera, /uBrillo|sala\(|luces\(|tira\(|LUZ_|cuanto|uTono|uCapa|uPlaca/);
   // Letra por letra, sin los comentarios: aquí se notaría cualquier cuenta que se cuele en lo de un escaneo sin pasar por un #ifdef.
   const cuenta = afuera.slice(afuera.indexOf('void main(){')).replace(/\/\/.*$/gm, '').replace(/\s+/g, ' ').trim();
   assert.equal(cuenta, 'void main(){ vec3 c = texture2D(mapa, vU).rgb; vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; vec3 v = normalize(vV); float canto = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0); float lampara = smoothstep(0.45, 0.95, reflect(-v, n).y); float alto = smoothstep(0.32, 0.62, vY); c += vec3(0.88, 0.94, 1.0) * alto * (0.13 * canto + 0.05 * lampara); gl_FragColor = vec4(c, 1.0); #include <colorspace_fragment> }');
@@ -249,7 +249,31 @@ test('el barniz: solo si la tabla lo pide y el archivo trae su máscara; sin él
   const definidos = Object.fromEntries([...sinElBarniz.matchAll(/#define (\w+) ([\d.]+)/g)].map((m) => [m[1], Number(m[2])]));
   assert.deepEqual(definidos, { SALA_FRANJA: 0.03, SALA_PANEL: 0.25, SALA_LAMPARAS: 1, TOPE_LAMPARAS: 0.1, TOPE_FRESNEL: 0.3, FILO: 0.18 });
   // Y lo que el barniz le suma a la pintura va todo dentro de su #ifdef (sin contar los comentarios, que lo nombran).
-  assert.doesNotMatch(sinElBarniz.replace(/\/\/.*$/gm, ''), /uBarniz|enP\b|0\.07 \* canto|max\(cuanto/);
+  assert.doesNotMatch(sinElBarniz.replace(/\/\/.*$/gm, ''), /uBarniz|enP\b|0\.07 \* canto|max\(cuanto|luces\(|tira\(|LUZ_|TOPE_LUCES|ORILLA/);
+});
+
+test('las luces del techo: solo con el barniz, en lugar de la luz difusa, y no en el reflejo del piso', async (t) => {
+  globalThis.createImageBitmap = async () => ({ width: 4, height: 4, close() {} });
+  t.after(() => delete globalThis.createImageBitmap);
+  const { grupo } = archivo();
+  const e = escaneoDeCatalogo(mallaDeObjeto3D(grupo), ajustesDelEscaneo);
+  const brillo = { u0: 0.5, escala_u: 0.5, v0: 2 / 3, escala_v: 0.5 };
+  const m = modeloDesdeEscaneo({ ...e, catalogo: { ...CATALOGO, pintura: { ...CATALOGO.pintura, brillo } }, uvs: new Float32Array((e.posiciones.length / 3) * 2), textura: new Blob(['x']) }, { barniz: true });
+  await m.texturaLista;
+  const fuente = m.seleccionables[0].material.fragmentShader.replace(/\/\/.*$/gm, '');
+  // Los números de la toma que Joan eligió el 23-nov («B»). Subirlos lava el color: la medida está en el LEEME.
+  for (const numero of ['LUZ_TIRAS 4.5', 'LUZ_PARED 2.6', 'TOPE_LUCES 0.55', 'ORILLA 0.3', 'SALA_PANEL mix(0.25, 0.35, uBarniz)', 'SALA_LAMPARAS 0.8']) assert.ok(fuente.includes('#define ' + numero + '\n'), numero);
+  assert.match(fuente, /min\(f \* \(LUZ_TIRAS \* t \+ LUZ_PARED \* pared\), TOPE_LUCES\)/, 'con tope: un tubo visto de canto daría un blanco quemado');
+  // Con la máscara del archivo (nada en llantas, plástico ni stops), y solo mirando desde arriba del piso: en el reflejo del piso no se paga.
+  const deArriba = fuente.slice(fuente.indexOf('if (cameraPosition.y > 0.0) {'), fuente.indexOf('vec3 sobra = '));
+  assert.match(deArriba, /c \+= vec3\([\d., ]+\) \* cuanto \* \(1\.5 - 0\.5 \* enPintura\) \* luces\(reflect\(-v, n\), fresnel, LISO\);\s*#endif\s*\}/);
+  assert.equal(fuente.match(/luces\(/g).length, 2, 'se define una vez y se suma una vez');
+  // Los tubos, en los vidrios y en la lata lisa (la máscara del archivo: capó y techo 0,28; baúl, bómperes y costados 0,14, donde salían como un contorno con esquinas). La orilla de la pared, en todo.
+  assert.ok(fuente.includes('#define LISO max(smoothstep(0.15, 0.20, brillo.r), 1.0 - enPintura)\n'));
+  assert.match(fuente, /float t = \(tira\(.*\) \+ 0\.8 \* tira\(.*\)\) \* largo \* arriba \* liso;/);
+  assert.doesNotMatch(/float pared = .*;/.exec(fuente)[0], /liso/);
+  // Menos de canto y hacia los lados: ahí medio capó salía como una lámina blanca (34 % de sus píxeles lavados desde el costado, y 0,2 % con esto).
+  assert.match(fuente, /pared \*= mix\(1\.0, 0\.12 \+ 0\.88 \* smoothstep\(0\.35, 0\.72, abs\(r\.z\)\), smoothstep\(0\.08, 0\.25, f\)\);/);
 });
 
 test('un negro no se vuelve gris con el barniz: la luz pareja baja con lo oscuro del color, y cambia con él', () => {

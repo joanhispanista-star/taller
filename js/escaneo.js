@@ -2440,11 +2440,12 @@ function materialDeFoto(textura, catalogo = null) {
       // El barniz: lo que eligió Joan el 20-nov para la Captiva («B: barniz»), entre tres opciones sacadas de la app misma, porque la quería «más brillante, que se vea más nueva y limpia».
       // Más sala (panel, lámparas y la franja de las paredes) y más Fresnel de canto: el capó y el techo, que se miran casi de canto, son lo que más se nota. Sin barniz, los números de siempre.
       // uBarniz (escaneo-catalogo.js, cuantoBarniz) baja a los de siempre lo que es luz pareja, en un negro: ahí lo volvía gris.
+      // El panel y las lámparas anchas bajaron el 23-nov (de 0,7 y 2,6): eran una luz difusa encima del capó, y ahora la luz la ponen los tubos de «luces», con borde. Las dos juntas lavaban el color.
       #ifdef CATALOGO_BARNIZ
       uniform float uBarniz;
       #define SALA_FRANJA mix(0.03, 0.10, uBarniz)
-      #define SALA_PANEL mix(0.25, 0.7, uBarniz)
-      #define SALA_LAMPARAS 2.6
+      #define SALA_PANEL mix(0.25, 0.35, uBarniz)
+      #define SALA_LAMPARAS 0.8
       #define TOPE_LAMPARAS 0.35
       #define TOPE_FRESNEL mix(0.3, 0.6, uBarniz)
       #define FILO 0.45
@@ -2472,6 +2473,37 @@ function materialDeFoto(textura, catalogo = null) {
         // Una lámpara vista de canto daría un blanco quemado: con tope.
         return f * (0.008 + 0.02 * smoothstep(-0.03, 0.12, r.y) + SALA_FRANJA * franja + 0.035 * smoothstep(0.12, 0.85, r.y) + SALA_PANEL * arriba * panel) + min(f * SALA_LAMPARAS * arriba * lamparas, TOPE_LAMPARAS);
       }
+      #ifdef CATALOGO_BARNIZ
+      // Las luces que pidió Joan («que impacten contra la camioneta y refleje, para que se pueda apreciar el brillo»; eligió «B» el 23-nov entre tomas de la app): dos pares de tubos largos en el techo,
+      // a los lados del carro, y la orilla iluminada de la pared al ras del horizonte. Son angostas y de borde definido, al revés que la sala: lo que el ojo lee como brillo es una luz con forma que corre
+      // por la lata al girar, no una lata más clara.
+      // Los tubos, en los vidrios y en la lata lisa, y cuál es lisa lo dice la máscara del archivo: capó y techo traen 0,28, y baúl, bómperes, costados, puertas y espejos 0,14. En esos la malla es quebrada
+      // y el tubo salía como un contorno con esquinas, alrededor de los stops y encima de la placa.
+      // Lo que se probó y no sirve: un tubo en el centro, que daba un manchón redondo en la punta del capó y una columna blanca en el panorámico; y cajas de luz en las paredes, que en las puertas salían a
+      // manchas, porque son un casco de siluetas y su lata es ondulada. A lo que no es liso solo le llega la orilla del horizonte, que no tiene forma.
+      #define LUZ_TIRAS 4.5
+      #define LUZ_PARED 2.6
+      #define TOPE_LUCES 0.55
+      #define ORILLA 0.3
+      #define LISO max(smoothstep(0.15, 0.20, brillo.r), 1.0 - enPintura)
+      // Un tubo, a la distancia d de su eje. Con fwidth, como las lámparas de la sala: donde es más angosto que el píxel se reparte en lo que cubre, y no sale punteado.
+      float tira(float d, float ancho, float w){
+        float o = ORILLA * ancho;
+        return (1.0 - smoothstep(ancho - o - w, ancho + o + w, d)) * (ancho / (ancho + 2.0 * w));
+      }
+      float luces(vec3 r, float f, float liso){
+        vec2 p = r.xz / max(r.y, 0.02);
+        float wx = fwidth(p.x); float wy = fwidth(p.y); float wr = fwidth(r.y);
+        float arriba = smoothstep(0.03, 0.10, r.y);
+        float largo = 1.0 - smoothstep(3.4 - wy, 4.6 + wy, abs(p.y));
+        float t = (tira(abs(abs(p.x) - 0.55), 0.04, wx) + 0.8 * tira(abs(abs(p.x) - 1.1), 0.04, wx)) * largo * arriba * liso;
+        float pared = smoothstep(0.010 - wr, 0.03 + wr, r.y) * (1.0 - smoothstep(0.09 - wr, 0.18 + wr, r.y));
+        // De canto y hacia los lados, la pared se apaga: mirado desde el costado, el capó la reflejaba entera hasta el tope y medio salía como una lámina blanca, del mismo blanco en todos los colores.
+        // Hacia adelante y hacia atrás queda (r.z es el largo del carro): es el filo de luz del capó y del techo en Frente y en Inicio. Y donde se mira de frente la lata (las puertas), también.
+        pared *= mix(1.0, 0.12 + 0.88 * smoothstep(0.35, 0.72, abs(r.z)), smoothstep(0.08, 0.25, f));
+        return min(f * (LUZ_TIRAS * t + LUZ_PARED * pared), TOPE_LUCES);
+      }
+      #endif
       #endif
       void main(){
         vec3 c = texture2D(mapa, vU).rgb;
@@ -2514,6 +2546,10 @@ function materialDeFoto(textura, catalogo = null) {
           float fresnel = min(0.04 + 0.96 * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 5.0), TOPE_FRESNEL);
           // El vidrio refleja más que lo que la máscara dice para la pintura: va sin nada debajo. El azul de la máscara es el filo del pliegue: una rayita de luz que no depende de la sala.
           c += mix(vec3(0.92, 0.96, 1.0), tinte, 0.6 * enPintura) * (cuanto * (3.0 - 2.0 * enPintura) * sala(reflect(-v, n), fresnel) + brillo.b * FILO * fresnel);
+          #ifdef CATALOGO_BARNIZ
+          // Blancas, sin el tinte de la sala: lo que se refleja es el tubo. En el vidrio, la mitad del refuerzo de la sala (1,5 y no 3).
+          c += vec3(1.0, 0.995, 0.985) * cuanto * (1.5 - 0.5 * enPintura) * luces(reflect(-v, n), fresnel, LISO);
+          #endif
         }
         #endif
         if (uConTono > 0.5) {

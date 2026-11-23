@@ -41,7 +41,14 @@
 
   <main id="escena">
     <canvas id="lienzo" aria-label="Carro en 3D. Arrastra para girarlo y toca una pieza para marcarla."></canvas>
-    <div id="pista" class="pista">Un dedo: toca una pieza para marcarla, arrastra una puerta para abrirla · Dos dedos: gira el carro, pellizca para acercar</div>
+    <!-- Abajo del lienzo, en una misma fila para que no se pisen: la pista, que se va sola, y «Probar color» (probar-color.js). -->
+    <div class="pie-escena">
+      <div id="pista" class="pista">Un dedo: toca una pieza para marcarla, arrastra una puerta para abrirla · Dos dedos: gira el carro, pellizca para acercar</div>
+      <div id="probar-color" class="probar-color" hidden>
+        <button type="button" id="probar-color-volver" class="volver" aria-label="Volver a su color" title="Volver a su color" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5.2 8.2A8 8 0 1 1 4 13.5M4 3.5v5.2h5.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" id="probar-color-abrir" aria-expanded="false" aria-controls="panel-color"><i id="probar-color-rueda" aria-hidden="true"></i><span id="probar-color-nombre">Probar color</span></button>
+      </div>
+    </div>
     <!-- Qué carro es y que el 3D es una carrocería de referencia, no el
          exacto. Tocarla abre la ficha de datos. -->
     <button type="button" id="ficha" class="ficha" hidden></button>
@@ -52,6 +59,21 @@
     <div id="letrero-modelo" class="letrero-modelo" role="status" hidden></div>
     <div id="error" class="error" hidden></div>
   </main>
+
+  <!-- Ver el carro en otro color, solo para mirar (probar-color.js). En el flujo, como la vista previa del escaneo: encima del
+       lienzo taparía justo lo que se está mirando. Va antes de las vistas y de la hoja porque, mientras está, esas se van
+       (estilos.css). -->
+  <section id="panel-color" class="panel-color" tabindex="-1" aria-labelledby="panel-color-titulo" hidden>
+    <div>
+      <h2 id="panel-color-titulo">¿Cómo se vería en otro color?</h2>
+      <p>Solo para ver: no cambia la ficha ni la pintura del carro.</p>
+    </div>
+    <div id="panel-color-rejilla" class="rejilla-color" role="group" aria-label="Colores para probar"></div>
+    <div class="acciones">
+      <button type="button" data-accion="su-color"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5.2 8.2A8 8 0 1 1 4 13.5M4 3.5v5.2h5.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Su color</button>
+      <button type="button" data-accion="listo" class="primario">Listo</button>
+    </div>
+  </section>
 
   <!-- Las vistas y la vista previa van debajo del lienzo y no encima: encima tapaban el
        carro que se está revisando. Así el lienzo se encoge, y el encuadre se ajusta solo. -->
