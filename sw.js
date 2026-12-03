@@ -31,7 +31,7 @@
 // navegador seguiría mostrando el viejo y nadie entendería por qué.
 
 /* SELLO-INICIO: lo escribe `npm run sellar` (herramientas/sellar-version.mjs). No editar a mano. */
-const VERSION = 'b8502392ca3c';
+const VERSION = '4460b9ddd741';
 const VERSION_MOTOR = 'a4950633eb87';
 const ARCHIVOS = [
   "./",
@@ -105,8 +105,10 @@ const ARCHIVOS = [
   "tablero.html",
   "vehiculos/chevrolet-captiva-2020-v2.jpg",
   "vehiculos/chevrolet-spark-gt-2014-v2.jpg",
+  "vehiculos/chevrolet-spark-gt-2014-v3.jpg",
   "vehiculos/chevrolet-spark-gt-2014.jpg",
   "vehiculos/renault-logan-ii-2020-v2.jpg",
+  "vehiculos/renault-logan-ii-2020-v3.jpg",
   "vehiculos/renault-logan-ii-2020.jpg"
 ];
 /* SELLO-FIN */
