@@ -48,10 +48,10 @@ export const MODELOS = [
     // se vea más nueva y limpia». Lo hace el sombreador (escaneo.js, materialDeFoto, CATALOGO_BARNIZ) y no el archivo: el GLB ya publicado
     // no cambia, y ningún teléfono vuelve a bajar 4,46 MB por eso. Solo esta: el Logan y la Spark no se pidieron.
     barniz: true,
-    // «Probar color» (probar-color.js) sale solo donde el color que se pide es el que se ve, y hoy es solo esta. En el Logan y la Spark no lo es, medido el 23-nov por el camino de la
-    // ficha: con «negro» quedan café y beige, y con «rojo», rosados y con pedazos del color de la foto. La causa (comprobada el mismo día): la herramienta de carros en lote guarda la capa
-    // de pintura en lineal y la app la lee en sRGB, y por eso casi no pinta; y dejó lata sin capa (guardabarros, contorno de las farolas, pilares). El color de la ficha se les pone como
-    // siempre; lo que no se hace es invitar a probarlo con un letrero que diga «Probando: Negro».
+    // «Probar color» (probar-color.js) sale solo donde la tabla dice que el color que se pide es el que se ve, y hoy es solo esta. En el Logan y la Spark no lo era (23-nov, por el
+    // camino de la ficha: con «rojo», rosados y con pedazos del color de la foto), porque la herramienta de carros en lote guardaba la capa de pintura en lineal y la app la lee en sRGB,
+    // y dejaba lata sin capa. Desde sus -v3, publicados el 4-dic, sí lo es (fg-trabajo/lote/herramienta/medir-color.mjs, dE contra el pedido con rojo/negro/blanco: Logan 10/7/5,
+    // Spark 6/7/5; esta, 28/10/16), pero el botón no se les ha ofrecido: lo decide Joan. El color de la ficha se les pone como siempre.
     probarColor: true,
     credito: {
       autor: 'Autosdeprimera',

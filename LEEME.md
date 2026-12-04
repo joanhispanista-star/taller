@@ -462,6 +462,12 @@ la app con tres luces y dos bocetos del color, y eligió el 23: «Sí, B y 2» (
   de ninguna pieza (guardabarros, contorno de las farolas y pilares de la Spark;
   cuatro pedazos mirados con un rayo, los cuatro sin pieza) no lleva capa y se queda del color de la foto. Arreglarlo es volver a sacar los dos GLB, con otro nombre y otra miniatura;
   hasta entonces no se les ofrece el botón.
+- **Arreglado el 4-dic, sin ofrecerles el botón.** Las dos causas eran de la herramienta (`fg-trabajo/lote`, commit b956b67): la capa va ahora en sRGB, la máscara se dibuja
+  triángulo por triángulo (con `fillPoly` quedaban huecos), y en un carro de color también se pinta lo que no tiene pieza pero sí el color de la pintura y toca la lata (los pilares y el
+  contorno de las farolas de la Spark). Los `-v3` publicados ese día (259fe67) ya lo traen. Medido por el camino de la ficha con `fg-trabajo/lote/herramienta/medir-color.mjs`, dE
+  contra el pedido con rojo / negro / blanco: Logan 10,3 / 7,3 / 5,4 y Spark 6,3 / 7,1 / 5,0, contra 28,2 / 9,8 / 16,1 de la Captiva (antes, 50 / 32 / 26 y 53 / 50 / 23). Sin
+  color cambian solo los reflejos del capó. Lo que sigue: en el Logan, la mitad de la defensa bajo la parrilla y el contorno de las farolas, del color de la foto (gris en un carro gris,
+  no se nota). Ofrecerles «Probar color» es que `integrar.mjs` escriba `probarColor` en sus filas (`modelos-lote.js` no se edita a mano), sellar y publicar: lo decide Joan.
 - **De paso.** En 320 px de ancho, con un nombre de carro largo en la barra, la columna del visor crecía hasta 336 px y el lienzo, la hoja y Escanear se salían por la
   derecha (ya publicado así). Una línea en `estilos.css`.
 - **Cómo se probó.** Con clics de verdad, en Edge sin ventana (`probar-color.mjs`, fuera de git): el flujo entero en la Captiva (34 comprobaciones), siete tamaños de pantalla
