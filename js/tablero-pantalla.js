@@ -10,6 +10,7 @@ import { datosDeEntrada, entradaDe } from './catalogo.js';
 import { CATALOGO } from './catalogo-carros.js';
 import { nombreDeColor } from './color-foto.js';
 import { CLAVE_GUARDADO, normalizarPlaca } from './estado.js';
+import { tituloDePagina } from './marca.js';
 import { MODELOS, MODELOS_EN_OBRA, anosDelModelo, colorQueSeVe, datosParaUsarModelo, modeloParecido, modeloQueLeToca, partesDelCredito, textosDeLaTarjeta } from './modelos-catalogo.js';
 import { etiquetaDeSemana, historial, indicadores, nominaSemanal, pesos, semanaDe } from './tablero.js';
 import { asegurarCarroDeMuestra, cargarDemo, carroDeMuestra, estadoDemo, ofertaDeLaDemo, quitarLaDemostracion } from './demo.js';
@@ -113,7 +114,7 @@ function mostrar(nombre) {
     else a.removeAttribute('aria-current');
   }
   ui.subtitulo.textContent = TITULOS[pestana];
-  document.title = 'Taller de Pintura · ' + TITULOS[pestana];
+  document.title = tituloDePagina(TITULOS[pestana]);
   const url = new URL(location.href);
   url.searchParams.set('p', pestana);
   history.replaceState(null, '', url);
@@ -240,7 +241,7 @@ async function pintarUsar(modelo, caja, placaPedida) {
     opciones.unshift(li);
   }
   if (!opciones.length) {
-    caja.replaceChildren(elemento('p', 'ayuda', 'No hay carros del taller en este celular. Se agregan en el Garaje, por placa o con foto.'));
+    caja.replaceChildren(elemento('p', 'ayuda', 'No hay carros del taller en este celular. Se agregan en Trabajos, por placa o con foto.'));
     return;
   }
   const lista = elemento('ul');
@@ -689,7 +690,7 @@ async function arrancar() {
   } catch (e) {
     // En Vehículos sí hay algo: la tarjeta, y "Ver en 3D" abre la muestra como borrador. "Nada que mostrar" encima de ella mentía.
     const enVehiculos = new URL(location.href).searchParams.get('p') === 'vehiculos';
-    avisar('Este navegador no guarda el registro: ' + mensajeParaLaPantalla(e, 'puede ser una ventana de incógnito o que falte espacio') + (enVehiculos ? '. «Ver en 3D» abre la muestra como borrador, sin quedar en el Garaje.' : '. Aquí no hay nada que mostrar.'));
+    avisar('Este navegador no guarda el registro: ' + mensajeParaLaPantalla(e, 'puede ser una ventana de incógnito o que falte espacio') + (enVehiculos ? '. «Ver en 3D» abre la muestra como borrador, sin quedar en Trabajos.' : '. Aquí no hay nada que mostrar.'));
   }
   await cargar();
   await mostrar(new URL(location.href).searchParams.get('p') || 'empleados');

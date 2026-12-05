@@ -9,7 +9,7 @@
 { "imports": { "three": "./js/vendor/three.module.min.js" } }
 </script>
 <style>
-  :root { color-scheme: dark; --fondo: #1a1e24; --panel: #242a32; --texto: #eef1f4; --suave: #a7b0bb; --acento: #ff7a1a; --bien: #3ddc84; --mal: #ff5d5d; --ojo: #ffd23f; }
+  :root { color-scheme: dark; --fondo: #131416; --panel: #1d1f22; --texto: #f4f6f8; --suave: #a2aab4; --acento: #22b8f0; --bien: #3ddc84; --mal: #ff5d5d; --ojo: #ffd23f; }
   * { box-sizing: border-box; }
   body { margin: 0; padding: 16px 16px 48px; background: var(--fondo); color: var(--texto); font: 15px/1.4 system-ui, -apple-system, sans-serif; }
   h1 { font-size: 20px; margin: 0 0 4px; }
@@ -17,11 +17,11 @@
   #resumen { margin: 12px 0; padding: 12px; border-radius: 12px; background: var(--panel); }
   #resumen b { color: var(--texto); }
   #resumen .falla { color: var(--mal); margin-top: 6px; word-break: break-word; }
-  button { width: 100%; min-height: 46px; margin: 6px 0; border-radius: 12px; border: 1px solid #3a424c; background: var(--panel); color: var(--texto); font: 600 15px system-ui, -apple-system, sans-serif; }
-  button.primario { background: var(--acento); border-color: var(--acento); color: #1a1e24; }
+  button { width: 100%; min-height: 46px; margin: 6px 0; border-radius: 12px; border: 1px solid #383c42; background: var(--panel); color: var(--texto); font: 600 15px system-ui, -apple-system, sans-serif; }
+  button.primario { background: var(--acento); border-color: var(--acento); color: #04151d; }
   button:disabled { opacity: 0.5; }
   ul { list-style: none; margin: 12px 0; padding: 0; }
-  li { padding: 8px 0; border-top: 1px solid #2f363f; word-break: break-word; }
+  li { padding: 8px 0; border-top: 1px solid #282b2f; word-break: break-word; }
   li b { font-weight: 600; }
   li small { display: block; color: var(--suave); font-size: 12.5px; }
   li.ok b::before { content: '✓ '; color: var(--bien); }
@@ -250,7 +250,7 @@ async function revisarRegistro() {
     });
   }
   if (existentes && !existentes.includes(BD_REGISTRO)) {
-    anotar('ojo', 'Este navegador todavía no tiene registro', 'se crea al abrir el Garaje');
+    anotar('ojo', 'Este navegador todavía no tiene registro', 'se crea al abrir Trabajos');
     return;
   }
   const bd = await paso('Registro: abrir', () => abrirBase(BD_REGISTRO));
@@ -547,7 +547,7 @@ ui.modelo.addEventListener('click', async () => {
       r.setPixelRatio(Math.min(devicePixelRatio, 2));
       r.setSize(ui.lienzoModelo.clientWidth, ui.lienzoModelo.clientHeight, false);
       const escena = new THREE.Scene();
-      escena.background = new THREE.Color(0x1a1e24);
+      escena.background = new THREE.Color(0x131416);
       const camara = new THREE.PerspectiveCamera(30, ui.lienzoModelo.clientWidth / ui.lienzoModelo.clientHeight, 0.1, 80);
       camara.position.set(-7, 2.4, -9);
       camara.lookAt(0, 0.7, 0);

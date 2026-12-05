@@ -267,7 +267,7 @@ test('la orden para el asistente pide solo lo que falta, y nombra aparte lo ya t
     'Ya terminada, no se pinta:',
     '- Techo',
     '',
-    'Enviado desde Taller de Pintura',
+    'Enviado desde Cabina',
   ]);
   // Todo terminado: la orden no dice "0 piezas para pintar" ni pide nada.
   const listo = crearCarro({ placa: 'abc123', piezas: { techo: { estado: 'terminada' }, capo: { estado: 'terminada' } } });

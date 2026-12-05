@@ -150,8 +150,9 @@ export function huellaDe(grupo, cubre) {
   return { datos, lado: N, cubre };
 }
 
-// `fondo`: el color del fondo de la escena (el piso termina en ese color exacto).
-export function crearPisoVitrina(renderizador, escena, { fondo = 0x1a1e24, piso = 0x2c323b, sinFondo = false } = {}) {
+// `fondo`: el color del fondo de la escena (el piso termina en ese color exacto). Es el --fondo de
+// css/estilos.css; `piso` es ese mismo carbón, más claro, sin tinte azul (el piso gris de un taller).
+export function crearPisoVitrina(renderizador, escena, { fondo = 0x131416, piso = 0x25282c, sinFondo = false } = {}) {
   const destino = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: true, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
   const material = new THREE.ShaderMaterial({
     uniforms: {

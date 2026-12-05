@@ -2,6 +2,7 @@
 //
 // Es lógica pura, sin DOM ni Three.js, para poder probarla en Node y para
 // que el registro por placa (la siguiente fase) la reutilice tal cual.
+import { NOMBRE_APP } from './marca.js';
 import { PIEZAS, PIEZAS_POR_ID, nombreDePieza } from './piezas.js';
 
 export const CLAVE_GUARDADO = 'taller-pintura:visor';
@@ -106,7 +107,8 @@ export function textoParaAsistente(estado, nombreDe = nombreDePieza) {
     lineas.push('', terminadas.length === 1 ? 'Ya terminada, no se pinta:' : 'Ya terminadas, no se pintan:');
     for (const p of terminadas) lineas.push('- ' + nombreDe(p.id));
   }
-  lineas.push('', 'Enviado desde Taller de Pintura');
+  // El nombre de la app y no el del taller: el del taller se queda en el teléfono (js/marca.js).
+  lineas.push('', 'Enviado desde ' + NOMBRE_APP);
   return lineas.join(NL);
 }
 

@@ -1,9 +1,20 @@
-# Taller de Pintura
+# Cabina
 
 App para un taller de latonería y pintura, pensada para el celular: el dueño
 marca en un carro 3D las piezas que hay que pintar, el asistente recibe la
 orden, cada carro queda registrado por placa, y al final de la semana se sabe
 qué pintor pintó qué pieza para pagarle (90.000 pesos por pieza).
+
+**Desde el 5 de diciembre de 2026 la app se llama Cabina** (antes «Taller de Pintura», que era
+provisional; lo decidió Joan) y se viste como la fachada de un taller: letrero negro, letras
+blancas, línea cian y pared carbón. Arriba va **el nombre del taller**, que cada taller escribe en
+su teléfono; debajo, «con Cabina». La pantalla «Garaje» se llama ahora **Trabajos**. Es la fase 1
+de `PLAN-NEGOCIO.md` (el control del taller: demostración completa, gastos de insumos, arriendo de
+dos locales con recibos, panel de ganancias y modos Ayudante y Administrador), que va hasta el
+16-dic-2026. **Por dentro nada se renombró**: la carpeta, el repositorio, la dirección `/taller/`,
+`garaje.html`, la base `taller-pintura` y las claves `taller-…` siguen igual, porque cambiarlas le
+borra los datos o la app instalada a quien ya la tiene. En este documento, «el Garaje» es la
+pantalla que hoy se llama Trabajos.
 
 Estado al **16 de octubre de 2026**: **instalable en el celular** como una
 app (PWA, adelantada de la semana del 2-nov: el Garaje, el 3D y el tablero
@@ -725,6 +736,23 @@ el de vitrina.
 
 ## Lo que sí hace hoy
 
+- **El letrero con el nombre del taller** (5-dic-2026). La barra de arriba de Trabajos y del
+  tablero es un letrero: el nombre del taller en blanco, grueso e inclinado, la línea cian, y
+  debajo «Latonería y pintura · con Cabina» (si el nombre ya dice «latonería» o «pintura», solo
+  «Con Cabina»: un letrero no repite). Tocarlo abre una ficha para escribir el nombre, hasta 40
+  letras; vacío, vuelve a decir «Cabina» con «Toca para poner el nombre del taller». **El nombre
+  se guarda solo en ese teléfono** (`localStorage`, clave `taller-pintura:taller`): no está en el
+  código, no se publica y no va en el texto de WhatsApp, que termina en «Enviado desde Cabina».
+  Un nombre largo se achica en cuatro tallas (22, 19, 16 y 14 px) hasta caber, midiendo el texto;
+  si ni con la más chica cabe, termina en puntos (pasa con más de unas 35 letras en un celular de
+  320 a 360 px; «Latonería y Pintura El Diamante», 31 letras, cabe entero en uno de 320). Si el
+  navegador no deja guardar (una ventana privada), la ficha lo dice y el letrero no cambia. El
+  visor no lleva letrero: su barra es para la placa y los datos del carro, y vuelve con
+  «‹ Trabajos».
+- **Los colores de la fachada** (5-dic-2026). El acento es cian (`--acento`); el naranja, el
+  amarillo y el verde quedaron solo para el estado de la pieza (antes el botón principal era del
+  mismo naranja de «pendiente»). El fondo del 3D y el piso son el carbón de la pared, sin el tinte
+  azul de antes. El icono: el mismo carro, blanco sobre negro, con la gota y la línea en cian.
 - Dibuja un sedán genérico con **17 piezas pintables**, cada una con su
   nombre del gremio: capó, techo, baúl, bómper delantero y trasero,
   guardafangos delanteros, puertas delanteras y traseras, costados traseros,
@@ -1198,6 +1226,9 @@ npm test
 | `index.html` | El visor: barra con el enlace al Garaje, placa y marca; el lienzo 3D con la ficha del carro; botones de vista; «Probar color» y su panel; la hoja con los chips, la tira de fotos y los dos botones; el menú de estado, la cámara (`input type=file capture`) y el diálogo de la foto grande. |
 | `garaje.html` | El Garaje: las pestañas de la app, el botón "Nuevo carro con foto" y su ficha (foto, color, sugerencias, marca y línea, carrocería, placa), el formulario por placa, la lista de carros y el bloque de la demostración. |
 | `tablero.html` | Las otras cuatro pestañas: Vehículos (los modelos que la app tiene en 3D, con "Ver en 3D"), Empleados (la nómina de la semana y la lista de empleados), Historial (entregados y cobrado) e Indicadores (todo junto, con dos gráficas). `?p=` dice cuál se abre. |
+| `js/marca.js` | El nombre de la app (`NOMBRE_APP`, «Cabina») y el del taller: limpiarlo, guardarlo y leerlo de `localStorage` (`CLAVE_TALLER`), con qué letra arranca según su largo (`tallaDelNombre`) y qué dice el letrero (`textosDelLetrero`). Puro, sin DOM. Los caracteres raros van por su número (`String.fromCharCode`), no con secuencias de escape (ver «Trampas conocidas»). |
+| `js/letrero.js` | Pinta el letrero en `#letrero` (Trabajos y tablero), baja la letra hasta que el nombre quepa y arma, al primer toque, la ficha donde se escribe. Tiene su propia etiqueta `<script>`, antes de la de la pantalla, para pintarse sin esperar al registro. Lo que escribe la persona entra siempre como texto, nunca como HTML. |
+| `pruebas/letrero.test.js` | Vigila que «Cabina» esté en todos sus sitios, que ninguna pantalla muestre ya «Garaje» ni «Taller de Pintura», que el negro del letrero y el carbón del fondo sean los mismos en el CSS, las páginas, el manifest, el 3D y el icono, y prueba el letrero sobre una página de mentira (guardar, quitar, navegador que no guarda, nombre con etiquetas). |
 | `probar-carro.html` | El enlace para probar el carro nuevo en un teléfono (`?placa=...`). Fuera de la precarga: trae la versión nueva y entra; si tarda, lo dice, espera y ofrece "Entrar igual"; si se cae, no entra a la vieja. Si en ese teléfono la placa no se vería (no está, vacía, o "Chevrolet Captiva" sin año), entra a la pestaña Vehículos, que lo explica (`js/enlace-prueba.js`). |
 | `js/enlace-prueba.js` | A dónde entra el enlace de prueba: `porQueNoSeVeria(carro)` y `destinoDelEnlace(placa)`, que lee el registro sin crear nada. Sin DOM. |
 | `vehiculos/` | Las miniaturas de los modelos de catálogo (JPEG de 700 x 380, unos 23 KB), con el nombre del GLB: la tarjeta de la pestaña Vehículos y la portada en el Garaje. Dentro de la precarga (solo los `.jpg`). `CREDITOS.txt`, al lado: de qué fotos salen. |
@@ -1344,6 +1375,10 @@ Decisiones que conviene conocer:
 
 ## Plan, con fechas
 
+**Desde el 5-dic-2026 el plan vigente es `PLAN-NEGOCIO.md`** (el control del taller, en seis
+fases hasta el 16-dic-2026; la fase 1, nombre y diseño, quedó hecha el 5-dic). La tabla de abajo
+es la del plan original de octubre, ya cumplido salvo la nube.
+
 Las fechas asumen que las decisiones de la sección siguiente están tomadas
 el lunes 19.
 
@@ -1374,7 +1409,10 @@ escaneo
    la camioneta va antes que el hatchback.
 5. **¿El cliente del taller ve algo?** (Una tarjeta "su carro va así" por
    WhatsApp.) Es barato y trae clientes, pero no está en las cuatro semanas.
-6. **El nombre.** "Taller de Pintura" es provisional.
+6. **El nombre.** Decidido por Joan el 5-dic-2026: **Cabina** (las otras propuestas eran
+   «Barniz» y «Taller al Día»). Antes de ponerlo en un aviso, un dominio o una factura falta
+   consultar el registro de marcas de la SIC: el 5-dic solo se buscó en internet que no hubiera
+   otro programa para talleres con ese nombre, y no apareció.
 7. **¿Un carro que vuelve al taller empieza de cero?** Hoy conserva la
    historia (piezas terminadas y fotos de la visita anterior). Si lo que el
    taller quiere es "cada visita es una orden nueva", hace falta una orden
@@ -1398,6 +1436,28 @@ escaneo
 
 ## Trampas conocidas
 
+- **El nombre y los colores viven en más de un sitio** (5-dic-2026). «Cabina» está en `js/marca.js`, en el `<title>` y el
+  `apple-mobile-web-app-title` de las tres páginas y en el manifest. El negro del letrero (`--letrero`) y el carbón del fondo
+  (`--fondo`) están además escritos a mano donde el CSS no llega: el `theme-color` de las páginas, el manifest, `js/visor.js`,
+  `js/piso-vitrina.js` y `herramientas/generar-iconos.mjs` (después de cambiarlos ahí, `npm run iconos`).
+  `pruebas/letrero.test.js` falla si alguno se separa. Lo que NO se renombra nunca: el `id` del manifest (`taller-pintura`), la
+  base, las claves `taller-…` y el prefijo de las cachés. Son lo que le dice al teléfono que es la misma app con los mismos datos.
+- **Un teléfono que ya la tiene instalada conserva bajo el icono el nombre y el dibujo viejos** («Taller», naranja) hasta que se
+  desinstale y se vuelva a instalar: Android a veces los refresca solo, días después; iPhone, nunca. Por dentro sí cambia todo con
+  la actualización de siempre.
+- **Las secuencias de escape de Unicode (barra invertida, u y cuatro cifras) tampoco sobreviven a las herramientas de
+  escritura** de este equipo: el 5-dic, tres expresiones regulares de `js/marca.js` llegaron al disco con el carácter mismo en vez
+  de su secuencia, y uno era un separador de línea, que dentro de una expresión regular es un error de sintaxis. Los caracteres
+  raros se nombran por su número (`String.fromCharCode(0x2028)`), como ya se hacía con el salto de línea en `js/estado.js`.
+- **Un texto que no parte renglón ensancha la página entera** si la columna de la rejilla del `body` es automática: un nombre de
+  taller de 40 letras llevaba el letrero, las pestañas y la página a 371 px en un celular de 320. Por eso `.pagina-garaje` lleva
+  `grid-template-columns: minmax(0, 1fr)`, igual que `.pagina-visor`; con eso el nombre se corta con puntos y nada se mueve.
+- **Para saber si un texto cabe, se mide el texto** (un rango, `getBoundingClientRect`) contra el ancho de su caja, no
+  `scrollWidth` contra `clientWidth`: un texto que cabe justo da a veces un píxel de más por el redondeo, y la letra del letrero
+  bajaba hasta la más chica sin necesidad (`cabe()` en `js/letrero.js`).
+- **Las miniaturas de `vehiculos/` conservan el fondo gris azulado de antes del 5-dic**: se sacaron de la app con el fondo viejo.
+  Sobre el carbón nuevo se nota poco; se rehacen en la fase 2, con la demostración completa
+  (`pruebas/datos-externos/diseno-escaneo/probar-vehiculos.mjs miniatura`, fuera de git).
 - **Cambiar un GLB de `modelos/` es cambiar también su `sha256` en la tabla.** La caché `modelos-de-carros` no vuelve a
   preguntar por lo que ya tiene; lo que hace llegar el nuevo es que el de la caché ya no da la huella. Sin cambiarla, los teléfonos que lo
   bajen lo rechazan ("Lo que llegó no es el modelo") y `npm test` falla. En http, sin `crypto.subtle`, no se compara nada: ahí

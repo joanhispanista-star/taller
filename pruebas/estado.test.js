@@ -111,7 +111,7 @@ test('el texto para el asistente lleva carro, cantidad y piezas numeradas', () =
   assert.equal(lineas[1], '2 piezas para pintar:');
   assert.equal(lineas[2], '1. Capó');
   assert.equal(lineas[3], '2. Techo');
-  assert.equal(lineas.at(-1), 'Enviado desde Taller de Pintura');
+  assert.equal(lineas.at(-1), 'Enviado desde Cabina');
 });
 
 test('el texto sin carro ni piezas no inventa datos', () => {
@@ -156,7 +156,7 @@ test('el texto nombra aparte las piezas ya terminadas, sin pedir pintarlas', () 
   // El capó no puede estar en las dos listas: manda la de pintar.
   assert.deepEqual([...estado.terminadas], ['techo', 'baul']);
   const lineas = textoParaAsistente(estado).split(String.fromCharCode(10));
-  assert.deepEqual(lineas, ['ORDEN DE PINTURA - placa ABC123', '1 pieza para pintar:', '1. Capó', '', 'Ya terminadas, no se pintan:', '- Techo', '- Baúl', '', 'Enviado desde Taller de Pintura']);
+  assert.deepEqual(lineas, ['ORDEN DE PINTURA - placa ABC123', '1 pieza para pintar:', '1. Capó', '', 'Ya terminadas, no se pintan:', '- Techo', '- Baúl', '', 'Enviado desde Cabina']);
   const sola = textoParaAsistente(crearEstado({ terminadas: ['baul'] })).split(String.fromCharCode(10));
   assert.deepEqual(sola.slice(1, 5), ['Nada por pintar: la pieza marcada ya está terminada.', '', 'Ya terminada, no se pinta:', '- Baúl']);
   // Cambiar de carro también se lleva las terminadas del anterior.

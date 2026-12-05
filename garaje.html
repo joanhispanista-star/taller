@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1a1e24">
-  <title>Taller de Pintura · Garaje</title>
+  <meta name="theme-color" content="#0a0b0c">
+  <title>Cabina · Trabajos</title>
   <link rel="stylesheet" href="css/estilos.css">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="iconos/icono-192.png">
@@ -15,18 +15,24 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Taller">
+  <meta name="apple-mobile-web-app-title" content="Cabina">
 </head>
 <body class="pagina-garaje">
-  <header class="barra">
-    <div class="marca-app">Taller de Pintura</div>
-    <span class="subtitulo">Garaje</span>
+  <!-- El letrero: arriba el nombre del taller (lo escribe cada taller tocándolo, y se
+       guarda en este teléfono) y debajo el de la app. Lo llena js/letrero.js; aquí viene
+       vacío para que no se alcance a ver un nombre que no es. -->
+  <header class="barra letrero">
+    <button type="button" id="letrero" class="letrero-marca" aria-label="El nombre del taller"></button>
+    <!-- El título de la pantalla, para quien la oye y no la ve: a la vista ya lo dice la pestaña. -->
+    <h1 class="solo-lector">Trabajos</h1>
   </header>
 
-  <!-- Las secciones de la app. El Garaje es esta página; las otras cuatro
-       viven en tablero.html y se abren en la pestaña pedida. -->
+  <!-- Las secciones de la app. Trabajos es esta página (por dentro se llama
+       "garaje": así se llamó en pantalla hasta el 5-dic-2026, y los archivos
+       no se renombraron); las otras cuatro viven en tablero.html y se abren
+       en la pestaña pedida. -->
   <nav class="pestanas" aria-label="Secciones">
-    <a href="garaje.html" aria-current="page">Garaje</a>
+    <a href="garaje.html" aria-current="page">Trabajos</a>
     <a href="tablero.html?p=vehiculos">Vehículos</a>
     <a href="tablero.html?p=empleados">Empleados</a>
     <a href="tablero.html?p=historial">Historial</a>
@@ -61,7 +67,7 @@
       </label>
       <button type="submit" class="primario">Abrir</button>
     </form>
-    <p class="ayuda">Si la placa ya está en el Garaje se abre ese carro; si no, se crea.</p>
+    <p class="ayuda">Si la placa ya está en Trabajos se abre ese carro; si no, se crea.</p>
     <p id="aviso" class="aviso" hidden></p>
     <p id="borrador" class="borrador" hidden><span></span> <a href="index.html">Abrirlo</a></p>
     <p id="vacio" class="vacio" hidden>Todavía no hay carros. Tómale una foto al primero.</p>
@@ -146,6 +152,8 @@
     </div>
   </dialog>
 
+  <!-- Primero el letrero: es chico y no espera al registro para pintarse. -->
+  <script type="module" src="js/letrero.js"></script>
   <script type="module" src="js/garaje-pantalla.js"></script>
   <!-- Lo instalable: registra el service worker (solo bajo https o localhost). -->
   <script type="module" src="js/instalable.js"></script>

@@ -171,7 +171,8 @@ renderizador.toneMapping = THREE.ACESFilmicToneMapping;
 renderizador.toneMappingExposure = 1.05;
 
 const escena = new THREE.Scene();
-escena.background = new THREE.Color(0x1a1e24);
+// El mismo --fondo de css/estilos.css (el carbón de la fachada): pruebas/letrero.test.js vigila que no se separen.
+escena.background = new THREE.Color(0x131416);
 
 // Un "cuarto" de luz suave reflejado en la pintura: es lo que hace que la
 // chapa se vea como metal pintado y no como plástico mate.
@@ -945,7 +946,7 @@ const pantallaEscaneo = crearEscaneoPantalla({
   // quitó, y la hoja no deja borrarlo a mano porque las automáticas no salen en la lista.
   // Si falla no se pide reintentar: el escaneo ya no está y no queda un Quitar que tocar.
   alQuitarEscaneo: (placa) => {
-    if (almacen) almacen.borrarPortadasAutomaticas(placa).catch(() => hoja.avisar('El escaneo se quitó, pero su foto sigue en el Garaje: se va cuando guardes otro escaneo o borres el carro.'));
+    if (almacen) almacen.borrarPortadasAutomaticas(placa).catch(() => hoja.avisar('El escaneo se quitó, pero su foto sigue en Trabajos: se va cuando guardes otro escaneo o borres el carro.'));
   },
   mostrar(escaneo, { previa, verPiezas, mismaMalla }) {
     // Guardar y volver a pintar la misma malla no reconstruye nada: rehacerla son 2

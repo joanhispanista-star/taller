@@ -25,7 +25,7 @@ function medidasPng(archivo) {
 
 test('el manifest es JSON válido, relativo a la carpeta y con lo que piden Android y iPhone', () => {
   const m = JSON.parse(leer('manifest.webmanifest'));
-  assert.equal(m.name, 'Taller de Pintura');
+  assert.equal(m.name, 'Cabina');
   assert.ok(m.short_name && m.short_name.length <= 12, 'short_name corto para el nombre bajo el icono');
   assert.equal(m.display, 'standalone');
   assert.equal(m.lang, 'es');
@@ -33,8 +33,9 @@ test('el manifest es JSON válido, relativo a la carpeta y con lo que piden Andr
   assert.ok(m.start_url.startsWith('./'), 'start_url relativa');
   assert.ok(m.scope.startsWith('./'), 'scope relativo');
   assert.ok(PAGINAS.includes(m.start_url.slice(2)), 'start_url es una de las páginas');
-  assert.equal(m.theme_color, '#1a1e24');
-  assert.equal(m.background_color, '#1a1e24');
+  // El negro del letrero arriba (la barra del sistema) y el carbón del fondo al abrir: no son el mismo color.
+  assert.equal(m.theme_color, '#0a0b0c');
+  assert.equal(m.background_color, '#131416');
 });
 
 test('los iconos del manifest existen, miden lo que dicen y hay 192 y 512 maskable', () => {
@@ -59,7 +60,7 @@ test('las tres páginas enlazan el manifest, el icono de iPhone y el registro, c
     assert.ok(html.includes('<link rel="apple-touch-icon" href="iconos/icono-180.png">'), pagina + ' sin apple-touch-icon');
     assert.ok(html.includes('<meta name="apple-mobile-web-app-capable" content="yes">'), pagina + ' sin apple-mobile-web-app-capable');
     assert.ok(html.includes('<script type="module" src="js/instalable.js"></script>'), pagina + ' sin instalable.js');
-    assert.ok(html.includes('<meta name="theme-color" content="#1a1e24">'), pagina + ' con otro theme-color que el manifest');
+    assert.ok(html.includes('<meta name="theme-color" content="#0a0b0c">'), pagina + ' con otro theme-color que el manifest');
     assert.ok(!/href="\/|src="\//.test(html), pagina + ' tiene una ruta absoluta (rompería bajo /taller/)');
   }
   assert.ok(leer('garaje.html').includes('id="actualizar"'), 'el Garaje tiene el aviso de versión nueva');

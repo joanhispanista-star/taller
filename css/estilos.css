@@ -3,15 +3,24 @@
    estar ocultas (ya pasó en otro proyecto). */
 [hidden] { display: none !important; }
 
+/* Los colores, desde el 5-dic-2026, son los de la fachada de un taller que Joan mandó en foto:
+   pared carbón, letrero negro, letras blancas y una línea cian. Antes el acento era el naranja
+   de «pendiente», y un botón naranja al lado de una pieza naranja no decía cuál era cuál: ahora
+   el acento es cian y el naranja, el amarillo y el verde quedan solo para el estado de la pieza.
+   Si cambian --letrero o --fondo, cambian con ellos el theme-color de las páginas y del
+   manifest, el fondo del 3D (visor.js, piso-vitrina.js) y los iconos (generar-iconos.mjs):
+   pruebas/letrero.test.js lo vigila. */
 :root {
-  --fondo: #1a1e24;
-  --panel: #242a32;
-  --panel-2: #2f363f;
-  --texto: #eef1f4;
-  --texto-suave: #a7b0bb;
-  --acento: #ff7a1a;
-  --acento-texto: #1a1e24;
-  --borde: #3a424c;
+  --fondo: #131416;
+  --panel: #1d1f22;
+  --panel-2: #282b2f;
+  --texto: #f4f6f8;
+  --texto-suave: #a2aab4;
+  --acento: #22b8f0;
+  --acento-texto: #04151d;
+  --borde: #383c42;
+  /* El negro del letrero: la barra de arriba de todas las pantallas. */
+  --letrero: #0a0b0c;
   /* Un color por estado de pieza. Los usan el chip de la lista, el menú, la
      fila del Garaje y, leídos desde visor.js, la chapa del carro en 3D:
      cambiarlos aquí los cambia en todas partes. */
@@ -19,7 +28,7 @@
   --estado-en-proceso: #ffd23f;
   --estado-terminada: #3ddc84;
   /* Lo que borra algo que costó trabajo (desmarcar una pieza en proceso o terminada).
-     #ff7b7b y no un rojo más oscuro: sobre --panel-2 da 4,8:1, que se lee a 14 px. */
+     #ff7b7b y no un rojo más oscuro: sobre --panel-2 da 5,7:1, que se lee a 14 px. */
   --peligro: #ff7b7b;
 }
 
@@ -56,7 +65,7 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
   align-items: flex-end;
   padding: 8px 12px 10px;
   padding-top: calc(8px + env(safe-area-inset-top));
-  background: var(--panel);
+  background: var(--letrero);
   border-bottom: 1px solid var(--borde);
 }
 
@@ -69,7 +78,96 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
   text-decoration: none;
 }
 
-.subtitulo { color: var(--texto-suave); padding-bottom: 6px; }
+/* Lo que se dice pero no se ve: el título de la pantalla para un lector de pantalla (a la
+   vista ya lo dice la pestaña encendida). No es `hidden`: eso también se lo esconde al lector. */
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- El letrero (js/letrero.js) ---------- */
+
+/* La barra de Trabajos y del tablero es el letrero del taller, como el de una fachada: fondo
+   negro, el nombre en blanco grueso e inclinado, una línea cian y debajo el oficio. El nombre
+   lo escribe cada taller en su teléfono (tocando el letrero); sin nombre dice el de la app. */
+.barra.letrero { align-items: center; padding-bottom: 9px; }
+
+.letrero-marca {
+  flex: 1;
+  min-width: 0;
+  /* El alto de un letrero lleno, desde antes de que el módulo lo llene: sin esto las pestañas
+     y la lista saltaban hacia abajo al cargar. 50 y no 48: con la letra grande el contenido
+     mide 49, y la barra quedaba medio píxel más alta que con un nombre largo. */
+  min-height: 50px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.letrero-nombre {
+  max-width: 100%;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 22px;
+  /* 1,2 y no 1: con 1 se le cortaba la tilde a una mayúscula (LATONERÍA, PEÑÓN). */
+  line-height: 1.2;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* La letra inclinada se sale por la derecha de su caja, y `overflow: hidden` le cortaba la última. */
+  padding-right: 6px;
+}
+
+/* Un nombre largo se achica antes de cortarse con puntos (la talla la decide marca.js). */
+.letrero-nombre[data-talla="media"] { font-size: 19px; }
+.letrero-nombre[data-talla="chica"] { font-size: 16px; }
+/* La más chica va sin el aire entre letras: son dos letras más que caben antes de los puntos. */
+.letrero-nombre[data-talla="minima"] { font-size: 14px; letter-spacing: 0; }
+
+.letrero-linea {
+  display: block;
+  height: 3px;
+  width: 172px;
+  max-width: 100%;
+  margin: 3px 0 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--acento) 0, var(--acento) 62%, transparent);
+  transform: skewX(-24deg);
+  transform-origin: left;
+}
+
+.letrero-bajo {
+  max-width: 100%;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.letrero-bajo b { color: var(--texto); font-weight: 700; }
+
+/* La ficha donde se escribe el nombre del taller: la misma hoja de «Carro nuevo». */
+.ficha-letrero .campo input { width: 100%; font-size: 16px; padding: 10px; }
+.ficha-letrero .ficha-cuerpo { padding-top: 14px; }
+.ficha-letrero .aviso-letrero { color: var(--peligro); }
 
 /* El botón de la barra que abre la ficha de datos: parece un campo más. */
 .boton-datos {
@@ -187,7 +285,7 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
   gap: 7px;
   min-height: 44px;
   padding: 0 13px 0 9px;
-  background: rgba(36, 42, 50, 0.88);
+  background: rgba(29, 31, 34, 0.88);
   border: 1px solid var(--borde);
   color: var(--texto);
   border-radius: 999px;
@@ -209,7 +307,7 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
 .nombre-de-pieza {
   position: absolute;
   transform: translateX(-50%);
-  background: rgba(10, 13, 17, 0.88);
+  background: rgba(10, 11, 12, 0.88);
   color: #fff;
   padding: 5px 10px;
   border-radius: 10px;
@@ -228,7 +326,7 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 20px);
-  background: rgba(10, 13, 17, 0.88);
+  background: rgba(10, 11, 12, 0.88);
   border: 1px solid var(--acento);
   color: #fff;
   padding: 6px 12px;
@@ -482,7 +580,10 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
 
 /* ---------- Garaje ---------- */
 
-.pagina-garaje { grid-template-rows: auto auto 1fr; } /* barra, pestañas, contenido */
+/* barra, pestañas, contenido. Y la columna no pasa del ancho de la pantalla (como en el visor):
+   sin eso un nombre de taller de 40 letras ensanchaba el letrero, y con él las pestañas y toda
+   la página, hasta 371 px en un celular de 320. Con esto el nombre se corta con puntos. */
+.pagina-garaje { grid-template-rows: auto auto 1fr; grid-template-columns: minmax(0, 1fr); }
 
 .garaje {
   overflow-y: auto;
@@ -1263,7 +1364,7 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
   position: absolute;
   top: 10px;
   right: 10px;
-  background: rgba(36, 42, 50, 0.88);
+  background: rgba(29, 31, 34, 0.88);
   border: 1px solid var(--acento);
   color: var(--texto);
   border-radius: 999px;

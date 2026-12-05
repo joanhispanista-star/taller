@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1a1e24">
-  <title>Taller de Pintura · Tablero</title>
+  <meta name="theme-color" content="#0a0b0c">
+  <title>Cabina · Tablero</title>
   <link rel="stylesheet" href="css/estilos.css">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="iconos/icono-192.png">
@@ -15,22 +15,27 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Taller">
+  <meta name="apple-mobile-web-app-title" content="Cabina">
 </head>
 <body class="pagina-garaje">
-  <header class="barra">
-    <a class="marca-app" href="garaje.html">‹ Garaje</a>
-    <span class="subtitulo" id="subtitulo">Tablero</span>
+  <!-- El letrero: arriba el nombre del taller (lo escribe cada taller tocándolo, y se
+       guarda en este teléfono) y debajo el de la app. Lo llena js/letrero.js; aquí viene
+       vacío para que no se alcance a ver un nombre que no es. -->
+  <header class="barra letrero">
+    <button type="button" id="letrero" class="letrero-marca" aria-label="El nombre del taller"></button>
+    <!-- El título de la pestaña abierta (lo pone tablero-pantalla.js), para quien la oye y
+         no la ve. El camino de vuelta ya no va aquí: es la primera pestaña, Trabajos. -->
+    <h1 class="solo-lector" id="subtitulo">Tablero</h1>
   </header>
 
-  <!-- Las mismas pestañas que en el Garaje: la primera es un enlace a la
+  <!-- Las mismas pestañas que en Trabajos: la primera es un enlace a la
        otra página; las otras cuatro cambian de sección aquí mismo, sin
        recargar (los datos ya están leídos). Vehículos vive aquí y no en
        una página nueva: ya está en la precarga, ya tiene el registro
        abierto (para crear el carro de "Ver en 3D") y el bloque de la
        demostración. -->
   <nav class="pestanas" aria-label="Secciones">
-    <a href="garaje.html">Garaje</a>
+    <a href="garaje.html">Trabajos</a>
     <a href="tablero.html?p=vehiculos" data-pestana="vehiculos">Vehículos</a>
     <a href="tablero.html?p=empleados" data-pestana="empleados">Empleados</a>
     <a href="tablero.html?p=historial" data-pestana="historial">Historial</a>
@@ -153,6 +158,8 @@
     </div>
   </main>
 
+  <!-- Primero el letrero: es chico y no espera al registro para pintarse. -->
+  <script type="module" src="js/letrero.js"></script>
   <script type="module" src="js/tablero-pantalla.js"></script>
   <!-- Lo instalable: registra el service worker (solo bajo https o localhost). -->
   <script type="module" src="js/instalable.js"></script>
