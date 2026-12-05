@@ -54,6 +54,22 @@ export function pesos(n) {
   return (n < 0 ? '-$ ' : '$ ') + texto;
 }
 
+// Lo mismo, corto, para donde el número entero no cabe: encima de cada barra de «Cobrado por semana», que en un celular
+// mide unos 35 px, «4.600.000» se montaba sobre el de la barra de al lado. 4,6 M · 850 mil · 0, con una decimal y coma,
+// como se dice: «cuatro coma seis millones». El número entero sigue en las tarjetas de arriba y al dejar el dedo encima
+// de la barra.
+export function pesosCortos(n) {
+  const valor = Math.round(Math.abs(n || 0));
+  const signo = n < 0 ? '-' : '';
+  // Desde 999.500 ya redondea a un millón: «1.000 mil» no lo dice nadie.
+  if (valor >= 999500) {
+    const millones = Math.round(valor / 100000) / 10;
+    return signo + (millones >= 100 ? String(Math.round(millones)) : String(millones).replace('.', ',')) + ' M';
+  }
+  if (valor >= 1000) return signo + Math.round(valor / 1000) + ' mil';
+  return signo + String(valor);
+}
+
 // ---------- Nómina ----------
 
 // Lo que paga una pieza: la tarifa si quedó terminada, nada si no. El id

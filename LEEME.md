@@ -11,7 +11,9 @@ blancas, línea cian y pared carbón. Arriba va **el nombre del taller**, que ca
 su teléfono; debajo, «con Cabina». La pantalla «Garaje» se llama ahora **Trabajos**. Es la fase 1
 de `PLAN-NEGOCIO.md` (el control del taller: demostración completa, gastos de insumos, arriendo de
 dos locales con recibos, panel de ganancias y modos Ayudante y Administrador), que va hasta el
-16-dic-2026. **Por dentro nada se renombró**: la carpeta, el repositorio, la dirección `/taller/`,
+16-dic-2026. **La fase 2 quedó hecha el mismo 5-dic, sin publicar**: Trabajos en tres grupos
+(Pendientes, En curso y Hechos) con quién pinta cada carro, y un taller de demostración completo
+(34 carros de ocho semanas y 5 empleados) cuyos números nunca se suman con los del taller. **Por dentro nada se renombró**: la carpeta, el repositorio, la dirección `/taller/`,
 `garaje.html`, la base `taller-pintura` y las claves `taller-…` siguen igual, porque cambiarlas le
 borra los datos o la app instalada a quien ya la tiene. En este documento, «el Garaje» es la
 pantalla que hoy se llama Trabajos.
@@ -28,7 +30,7 @@ SUV, camioneta de platón) y un catálogo de los carros que ruedan en Colombia.
 Y adelantada la del 26 (sin la nube): **Empleados** con la nómina de la
 semana (pintor por pieza, 90.000 por pieza terminada), **Historial** de carros
 entregados con lo cobrado, e **Indicadores** para el dueño, en
-`tablero.html`; con una demostración (desde el 12-nov, 8 carros y 3 empleados) que se carga
+`tablero.html`; con una demostración (desde el 5-dic, un taller completo: 34 carros y 5 empleados) que se carga
 y se quita en bloque. Y desde el 9 de noviembre, la pestaña **Vehículos**: los carros
 que la app tiene en 3D de verdad (desde el 12-nov, la Captiva, el Logan II y la Spark GT; los dos últimos, hechos con la
 herramienta de carros en lote y sin publicar todavía), con "Ver en 3D".
@@ -182,10 +184,11 @@ sale con la carrocería de referencia), o el enlace entró a los 40 s a la versi
   prueba exige que cada modelo tenga el suyo. **DEM006 no trae ninguna pieza terminada ni ningún pintor, a propósito**: creado solo, sin
   los empleados de la demostración, una terminada saldría en Empleados como "terminada sin pintor asignado", plata que nadie va a cobrar
   (lo del pintor, en la revisión de abajo).
-- **La demostración a medias.** Con DEM006 solo, el Garaje y el tablero lo dicen ("Hay 1 carro de demostración (el marcado «demo»).
-  Puedes cargar los otros: 5 carros y 3 empleados (esos carros se ven con la carrocería de referencia, no en 3D de verdad)") y ofrecen
+- **La demostración a medias.** Con DEM006 solo, el Garaje y el tablero lo dicen (desde el 5-dic-2026: "Hay 1 carro de demostración (el
+  marcado «demo»). Puedes cargar los otros: 33 carros y 5 empleados (de esos, 14 en 3D de verdad: la Spark, el Logan y la Captiva, y 19
+  con la carrocería de referencia). Lo real no se toca, ni al cargar ni al quitar.") y ofrecen
   "Cargar el resto" y "Quitar la demostración" (`ofertaDeLaDemo`, igual en las dos
-  pantallas). Entera son 6 carros y 3 empleados. Quitarla (`quitarLaDemostracion`) se lleva también los escaneos de esas placas y el
+  pantallas). Entera son 34 carros y 5 empleados (hasta el 4-dic, 8 y 3). Quitarla (`quitarLaDemostracion`) se lleva también los escaneos de esas placas y el
   borrador del visor si era de un carro de demostración: antes, abrir el visor sin placa volvía a crear el último que se abrió, ya quitado.
 - **La portada en el Garaje.** Un carro sin foto propia al que le toca un modelo (DEM006, y JPX248 si tiene la línea) muestra la miniatura
   del modelo y no el cuadro de color (`miniaturaDelCarro`). La foto de verdad sigue mandando, y también la que la app sacó del escaneo de
@@ -736,6 +739,51 @@ el de vitrina.
 
 ## Lo que sí hace hoy
 
+- **Trabajos en tres grupos** (5-dic-2026, fase 2 de `PLAN-NEGOCIO.md`). La lista ya no trae todos los carros juntos:
+  tres botones, **Pendientes · En curso · Hechos**, cada uno con su número, y debajo solo los carros de ese grupo
+  (`js/trabajos.js`, puro). Pendiente es el carro al que nadie le ha empezado nada; en curso, el que tiene alguna pieza
+  en proceso o terminada y sigue en el taller; hecho, el entregado. Pendientes y En curso van del que más lleva
+  esperando al más nuevo; Hechos, del último entregado hacia atrás, y solo los de esta semana y las cuatro anteriores:
+  de los más viejos dice cuántos son y enlaza a Historial. Al abrir la pantalla sale el grupo del carro que se tocó de
+  último (si se acaba de entregar uno, Hechos); al volver del 3D sin haber cambiado nada, el grupo que se estaba mirando
+  (`sessionStorage`, clave `taller-pintura:grupo`, con una huella de la lista para saber si algo cambió). Un grupo vacío
+  lo dice («Ningún carro espera turno.»). Un carro con todo terminado que sigue en el taller dice «todo terminado,
+  falta entregarlo».
+- **Quién pinta cada carro, en la lista** (5-dic-2026). Debajo de las cuentas de piezas: «Latonería: Andrés (2) · Pinta:
+  Carlos (2)», con las piezas de cada uno; en un carro entregado, «Pintó» o «Pintaron». Van los nombres de pila, y el
+  nombre entero solo si en ese carro hay dos que se llaman igual. **En naranja, «2 piezas sin pintor»**: piezas que
+  nadie tiene asignadas; solo sale si el carro sigue en el taller y hay a quién asignarlas (algún empleado activo). La
+  fecha de la fila es **cuándo entró** el carro («entró el lun 30 nov», «entró ayer») y no su último toque, que no decía
+  cuál lleva más tiempo esperando; en uno entregado, cuándo se entregó.
+- **La fila cabe en un celular de 320** (5-dic-2026). La foto a la izquierda y, a su derecha, la placa, la fecha y la
+  marca; las cuentas, quién pinta, la plata y «3D de verdad» van por debajo, a todo el ancho. Antes la fecha iba al lado
+  de la placa: en un celular angosto se salía de la tarjeta y cada cuenta caía en un renglón aparte. Es la misma fila en
+  Trabajos, en Historial y en «En el taller ahora» de Indicadores. Medido de 320 a 412 px, en los tres grupos.
+- **Un taller de demostración completo** (5-dic-2026). «Cargar demostración» mete **34 carros de las últimas ocho
+  semanas y 5 empleados** (`js/demo-taller.js`): 26 entregados, 5 en curso y 3 pendientes, con el pintor o el latonero
+  de cada pieza, de siete marcas y las cuatro carrocerías; 15 salen en 3D de verdad (Captiva, Logan II y Spark GT) y 19
+  con la carrocería de referencia. Los empleados: Carlos Pérez y Yeison Rojas (pintores), Andrés Mora y Wilmer Díaz
+  (latoneros) y Luisa Gómez (asistente). Las fechas son relativas al día en que se carga, y las cuentas no dependen de
+  qué día de la semana sea: las ocho semanas de Indicadores traen carros entregados y plata (4,6 · 5,9 · 4,1 · 5,2 ·
+  4,4 · 6,3 · 5,4 millones y los 2,9 de la semana en curso), y cargada en diciembre de 2026, noviembre da 14 carros y
+  $ 21.300.000, las cifras de los bocetos del plan. A propósito trae tres carros con piezas sin pintor, para que se vea
+  el aviso. Todo es inventado, va marcado «demo» y se quita en bloque.
+- **La demostración no se suma con lo del taller** (5-dic-2026). Empleados, Historial e Indicadores muestran los números
+  de lo real o los de la demostración, nunca juntos (`numerosDeQuien`, en `js/demo.js`). Con solo la demostración, una
+  nota de raya partida lo dice: «Estos números son de la demostración: carros y empleados inventados.» Con las dos
+  cosas, un interruptor **Del taller · Demostración** arriba de las tres pestañas: arranca en «Del taller» y la elección
+  dura la visita (`sessionStorage`, clave `taller-pintura:vista`). Cargar la demostración desde el tablero lo pasa a
+  «Demostración»; quitarla, o agregar un empleado de verdad, a «Del taller». Trabajos sí lista los dos juntos, cada
+  carro de demostración con su insignia «demo»: ahí no hay sumas.
+- **Poner la demostración al día** (5-dic-2026). Una demostración cargada otra semana (sus fechas ya no son de esta), o
+  la de una versión anterior de la app (8 carros y 3 empleados), se ofrece poner al día: se quita y se carga de nuevo
+  con las fechas de hoy, después de preguntar, porque lo que se haya marcado en esos carros se pierde. Lo real no se
+  toca. El carro de muestra que crea «Ver en 3D» (DEM006, DEM007 o DEM008), si nadie lo tocó, recibe sus piezas y sus
+  pintores al cargar el resto, también el que venía de la versión publicada; el que alguien tocó se deja como está.
+- **Las gráficas por semana, a escala** (5-dic-2026). Encima de cada barra de «Cobrado por semana» va la cifra corta
+  («4,6 M», «850 mil»: `pesosCortos`, en `js/tablero.js`); el número entero está en las tarjetas de arriba. Y el alto de
+  cada barra es proporcional a su valor: antes las semanas altas se aplastaban, una de 4,6 millones se veía igual que
+  una de 6,3, y una semana en cero medía 19 px (ver «Trampas conocidas»).
 - **El letrero con el nombre del taller** (5-dic-2026). La barra de arriba de Trabajos y del
   tablero es un letrero: el nombre del taller en blanco, grueso e inclinado, la línea cian, y
   debajo «Latonería y pintura · con Cabina» (si el nombre ya dice «latonería» o «pintura», solo
@@ -1073,15 +1121,12 @@ el de vitrina.
   que queda, en esta semana, este mes o todo; dos gráficas de barras de las
   últimas ocho semanas (piezas terminadas y cobrado) hechas a mano; y la
   lista de los carros que están en el taller con su avance.
-- **Demostración**: en el Garaje y en el tablero, "Cargar demostración" mete
-  6 carros de marcas y colores distintos (Onix rojo, Logan blanco, CX-30
-  gris, Hilux negra, Picanto azul y, desde el 9-nov, la Captiva café en 3D
-  de verdad, DEM006; desde el 12-nov son 8: el Logan gris DEM007 y la Spark amarilla DEM008, en 3D de verdad, sin nada
-  terminado ni pintores, y el Logan blanco DEM002 también sale en 3D) con piezas arregladas, en reparación y
-  entregadas, y 3 empleados, con fechas de las últimas dos semanas. Todo va
-  marcado «demo» y "Quitar la demostración" se lleva solo eso. "Ver en 3D",
-  en la pestaña Vehículos, carga solo DEM006; entonces se ofrece "Cargar el
-  resto" o quitarla.
+- **Demostración**: en el Garaje y en el tablero, "Cargar demostración" mete, desde el 5-dic-2026, un taller
+  completo: 34 carros de las últimas ocho semanas (26 entregados, 5 en curso y 3 pendientes) y 5 empleados, con
+  el pintor de cada pieza (arriba, «Un taller de demostración completo»). Hasta el 4-dic eran 8 carros y 3
+  empleados, con fechas de las últimas dos semanas. Todo va marcado «demo» y "Quitar la demostración" se lleva
+  solo eso. "Ver en 3D", en la pestaña Vehículos, carga solo el carro de muestra de ese modelo (DEM006, DEM007 o
+  DEM008); entonces se ofrece "Cargar el resto" o quitarla.
 - Cada pieza marcada tiene **estado**: pendiente (naranja), en proceso
   (amarillo) o terminada (verde). La chapa en 3D y el chip de la lista van
   del mismo color. Se cambia tocando el nombre en el chip: sale un menú con
@@ -1238,9 +1283,11 @@ npm test
 | `iconos/` | Los iconos de la app (dibujo propio: carro naranja de perfil con la línea de la puerta y una gota de pintura): 192 y 512 normales y maskable, 180 para iPhone, y el `icono.svg` original. Se regeneran con `npm run iconos`. |
 | `herramientas/generar-iconos.mjs` | Dibuja el SVG y lo convierte a PNG con `sharp`, que ya está en `node_modules` porque lo trae Transformers.js (no es una dependencia nueva). |
 | `herramientas/sellar-version.mjs` | `npm run sellar`: escribe en `sw.js` la lista de archivos a precargar y una huella SHA-256 de su contenido (y otra del motor). Sin eso el navegador no ve que hay versión nueva. Exporta lo que usa la prueba. |
-| `js/tablero.js` | Los números: la semana del taller (lunes a domingo), `pagoDePieza`, `nominaSemanal`, `historial`, `indicadores` (con serie por semana), `pesos` y `textoParaQuitar` (la pregunta antes de desmarcar, con la plata, el pintor y la semana). Funciones puras, sin DOM, probadas en Node. Un carro de demostración solo le cuenta a un empleado de demostración. |
-| `js/tablero-pantalla.js` | La pantalla del tablero: pinta las cuatro pestañas (Vehículos sale de `MODELOS`; las otras, de lo que calcula `tablero.js`), "Ver en 3D" (no abre un carro real de placa DEM006), "Usar en un carro", el aviso del enlace de prueba, agrega y retira empleados, y carga o quita la demostración. |
-| `js/demo.js` | Los 6 carros y 3 empleados de demostración (fechas relativas a hoy, todo con `demo: true`; DEM006 es la Captiva, sin pintores), `cargarDemo` (solo lo que falta: no pisa nada que ya esté), `estadoDemo` y lo que se ofrece (`ofertaDeLaDemo`, siempre, también a medias, con `comoSeVen`: cuántos en 3D de verdad), `quitarLaDemostracion` (con escaneos y borrador), y el carro de muestra de cada modelo (`carroDeMuestra`, `asegurarCarroDeMuestra`). |
+| `js/tablero.js` | Los números: la semana del taller (lunes a domingo), `pagoDePieza`, `nominaSemanal`, `historial`, `indicadores` (con serie por semana), `pesos`, `pesosCortos` (la cifra que cabe encima de una barra: «4,6 M») y `textoParaQuitar` (la pregunta antes de desmarcar, con la plata, el pintor y la semana). Funciones puras, sin DOM, probadas en Node. Un carro de demostración solo le cuenta a un empleado de demostración. |
+| `js/tablero-pantalla.js` | La pantalla del tablero: pinta las cuatro pestañas (Vehículos sale de `MODELOS`; las otras, de lo que calcula `tablero.js`), "Ver en 3D" (no abre un carro real de placa DEM006), "Usar en un carro", el aviso del enlace de prueba, agrega y retira empleados, carga, quita o pone al día la demostración, y escoge de quién son los números (el interruptor «Del taller · Demostración» y su nota: lo real y la demostración nunca se suman). |
+| `js/demo.js` | La demostración, por fuera: `cargarDemo` (solo lo que falta: no pisa nada que ya esté; al carro de muestra que nadie tocó le pone sus piezas y pintores), `estadoDemo` y lo que se ofrece (`ofertaDeLaDemo`, siempre, también a medias, de otra semana o de una versión anterior, con `comoSeVen`: cuántos en 3D de verdad), `quitarLaDemostracion` (con escaneos y borrador), `actualizarLaDemostracion` (quitar y cargar de nuevo con las fechas de hoy), `numerosDeQuien` (los carros y empleados que cuentan: los del taller o los de la demostración, nunca juntos) y el carro de muestra de cada modelo (`carroDeMuestra`, sin pintores; `asegurarCarroDeMuestra`). Los carros y los empleados salen de `demo-taller.js`. |
+| `js/demo-taller.js` | El taller de demostración, por dentro (5-dic-2026): las tablas de los 34 carros (26 entregados en ocho semanas, 5 en curso, 3 pendientes), con el pintor o el latonero y la fecha de cada pieza, y los 5 empleados; `carrosDelTaller(ahora)` pone las fechas relativas a hoy. Todo con `demo: true`, placas DEM y nombres inventados. `pruebas/demo-taller.test.js` vigila las cuentas en seis fechas distintas (cualquier día de la semana), las cifras de noviembre del plan y que cada semana tenga quien cobre. |
+| `js/trabajos.js` | Trabajos en tres grupos (5-dic-2026), puro: `grupoDelCarro`, `partirTrabajos` (pendientes, en curso y hechos, con su orden y el corte de cinco semanas), `grupoInicial` (cuál se abre), `quienTrabaja` (el renglón «Latonería: … · Pinta: …» y las piezas sin pintor), `fechaDeEntrada` y los textos de un grupo vacío y de los entregados viejos. `pruebas/trabajos.test.js`. |
 | `css/estilos.css` | Colores como variables `--*` (incluidos los tres de estado), tema oscuro (luz de taller). Empieza con `[hidden] { display: none !important }` por una trampa conocida. |
 | `js/piezas.js` | El catálogo de piezas. Sin Three.js: lo usan el registro y la nómina. |
 | `js/carrocerias.js` | Los cuatro tipos de carrocería: medidas típicas, qué nombre toma cada pieza en cada uno (compuerta, costado del platón), y cómo se limpian las medidas del catálogo para dibujar (`RANGO_PARA_DIBUJAR`: fuera de él, la medida típica). Sin Three.js. |
@@ -1376,7 +1423,8 @@ Decisiones que conviene conocer:
 ## Plan, con fechas
 
 **Desde el 5-dic-2026 el plan vigente es `PLAN-NEGOCIO.md`** (el control del taller, en seis
-fases hasta el 16-dic-2026; la fase 1, nombre y diseño, quedó hecha el 5-dic). La tabla de abajo
+fases hasta el 16-dic-2026; la fase 1, nombre y diseño, y la fase 2, la demostración completa y Trabajos en
+tres grupos, quedaron hechas el 5-dic, sin publicar). La tabla de abajo
 es la del plan original de octubre, ya cumplido salvo la nube.
 
 Las fechas asumen que las decisiones de la sección siguiente están tomadas
@@ -1455,9 +1503,29 @@ escaneo
 - **Para saber si un texto cabe, se mide el texto** (un rango, `getBoundingClientRect`) contra el ancho de su caja, no
   `scrollWidth` contra `clientWidth`: un texto que cabe justo da a veces un píxel de más por el redondeo, y la letra del letrero
   bajaba hasta la más chica sin necesidad (`cabe()` en `js/letrero.js`).
-- **Las miniaturas de `vehiculos/` conservan el fondo gris azulado de antes del 5-dic**: se sacaron de la app con el fondo viejo.
-  Sobre el carbón nuevo se nota poco; se rehacen en la fase 2, con la demostración completa
-  (`pruebas/datos-externos/diseno-escaneo/probar-vehiculos.mjs miniatura`, fuera de git).
+- **Las miniaturas de `vehiculos/` se rehicieron el 5-dic con el carbón nuevo** (fase 2): las tres de la tabla
+  (`chevrolet-captiva-2020-v2.jpg`, `renault-logan-ii-2020-v3.jpg`, `chevrolet-spark-gt-2014-v3.jpg`), sacadas otra vez de la app
+  con `pruebas/datos-externos/diseno-escaneo/probar-vehiculos.mjs miniatura <n>` (fuera de git). Conservan el nombre, que es el del
+  GLB: el sello de `sw.js` va por los bytes, así que los teléfonos las reciben con la versión nueva. Las otras cuatro `.jpg` de la
+  carpeta (las de los GLB anteriores del Logan y la Spark) no se tocaron: ninguna entrada de la tabla las usa, pero siguen en la
+  precarga (unos 105 KB), porque el sello mete todo `vehiculos/*.jpg`. Quitarlas, con su parte de `vehiculos/CREDITOS.txt`, está
+  pendiente.
+- **Una clase nueva se busca antes en `css/estilos.css`** (5-dic-2026, dos veces el mismo día). El interruptor «Del taller ·
+  Demostración» salió con la clase `vistas`, que ya era la de los botones de vista del 3D (Frente, Izquierdo…): heredó su relleno y
+  quedó corrido. Y la barra de las gráficas por semana se llama `.barra`, como la barra de arriba de la app: heredaba su relleno y
+  su raya, y una semana en cero medía 19 px. La hoja es una sola para las tres páginas; un nombre corto casi siempre ya está tomado.
+- **Un alto en % dentro de una columna flexible no es el % de lo que queda libre.** Cada barra de las gráficas medía un % del alto
+  ENTERO de su columna, donde también van la cifra y la fecha: la más alta no cabía, el navegador la encogía (`flex-shrink`), y todas
+  las semanas buenas terminaban del mismo alto. Hoy el hueco de arriba y la barra se reparten el sitio libre con `flex-grow` (la
+  parte de la barra y lo que le falta para 1). Con la demostración vieja no se veía: solo dos semanas tenían datos.
+- **Una rejilla de tres columnas no cabe en un celular de 320.** La fila de la lista tenía foto, placa y fecha en un mismo
+  renglón: 88 + 75 + 55 px de contenido que no se puede partir, más los espacios, en unos 226 px. Lo que no cabe en una rejilla no se
+  achica: se sale. Hoy son dos columnas y la fecha va debajo de la placa. Se mide con
+  `pruebas/datos-externos/fase2-trabajos/capturar.mjs medir` (320, 360, 390 y 412 px), que compara cada texto con su tarjeta.
+- **Las pruebas de pantalla comparten los nodos de mentira, y con ellos los oyentes.** Cada prueba importa el módulo de la pantalla
+  con un `?sufijo` para tener una copia nueva, pero si el DOM de mentira es el mismo, los botones conservan los oyentes de todas las
+  copias anteriores: un clic lo atienden todas, y la primera puede vaciar el campo que la última iba a leer. `tableroCon`, en
+  `pruebas/vehiculos.test.js`, empieza con `nodos.clear()`.
 - **Cambiar un GLB de `modelos/` es cambiar también su `sha256` en la tabla.** La caché `modelos-de-carros` no vuelve a
   preguntar por lo que ya tiene; lo que hace llegar el nuevo es que el de la caché ya no da la huella. Sin cambiarla, los teléfonos que lo
   bajen lo rechazan ("Lo que llegó no es el modelo") y `npm test` falla. En http, sin `crypto.subtle`, no se compara nada: ahí

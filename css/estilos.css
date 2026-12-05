@@ -640,7 +640,12 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
   flex: 1;
   min-width: 0;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  /* La foto a la izquierda y, a su derecha, la placa, la fecha y la marca, una debajo de la otra. Hasta el 5-dic-2026
+     la fecha iba en una tercera columna, al lado de la placa: en un celular de 320 no cabían la foto, la placa y
+     «entregado ayer 16:00», y la fecha se salía de la tarjeta. Lo demás (cuentas, quién pinta, la plata, cómo sale en
+     3D) va por debajo de la foto, a todo el ancho: al lado de ella, en un celular angosto, cada cuenta caía en su propio
+     renglón y una sola fila medía media pantalla. */
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 2px 10px;
   background: var(--panel);
   border: 1px solid var(--borde);
@@ -650,13 +655,12 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
   text-decoration: none;
 }
 
-.carro strong { font-size: 18px; letter-spacing: 1px; }
+.carro strong { grid-column: 2; font-size: 18px; letter-spacing: 1px; }
 
 .carro time {
+  grid-column: 2;
   color: var(--texto-suave);
   font-size: 12px;
-  text-align: right;
-  align-self: center;
 }
 
 /* La foto del carro, o un cuadro de su color, a la izquierda de la fila. */
@@ -669,7 +673,7 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
   background: var(--panel-2);
   border: 1px solid var(--borde);
   overflow: hidden;
-  align-self: center;
+  align-self: start;
 }
 
 .carro-portada img {
@@ -693,22 +697,28 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
 }
 
 .carro-marca {
-  grid-column: 2 / -1;
+  grid-column: 2;
   color: var(--texto-suave);
   font-size: 13px;
 }
 
 /* Cómo sale al abrirlo: "3D de verdad" (verde, como el chip de Vehículos), su escaneo, o "Carrocería de referencia". */
-.carro-3d { grid-column: 2 / -1; font-size: 12px; color: var(--texto-suave); }
+.carro-3d { grid-column: 1 / -1; font-size: 12px; color: var(--texto-suave); }
 .carro-3d:empty { display: none; }
 .carro-3d.de-verdad { color: var(--estado-terminada); }
 
+/* Quién pinta el carro (trabajos.js): los nombres en claro y, en el naranja de «pendiente», las piezas que no tienen a nadie. */
+.quien { grid-column: 1 / -1; font-size: 12px; color: var(--texto-suave); margin-top: 2px; }
+.quien:empty { display: none; }
+.quien b { color: var(--texto); font-weight: 600; }
+.quien .falta { color: var(--estado-pendiente); font-weight: 600; }
+
 .cuentas {
-  grid-column: 2 / -1;
+  grid-column: 1 / -1;
   display: flex;
-  gap: 10px;
+  gap: 2px 10px;
   flex-wrap: wrap;
-  margin-top: 4px;
+  margin-top: 6px;
   font-size: 12px;
   color: var(--texto-suave);
 }
@@ -730,6 +740,9 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
 .cuenta.vacia { opacity: 0.45; }
 
 .cuenta-latoneria::before { display: none; }
+
+/* Todas las piezas terminadas y el carro sigue en el taller: falta entregarlo. */
+.cuenta.listo { color: var(--estado-terminada); font-weight: 600; }
 
 .carros .borrar {
   width: 40px;
@@ -1077,9 +1090,9 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
 
 /* La plata de un carro entregado: cobrado, pintores, queda. */
 .plata {
-  grid-column: 2 / -1;
+  grid-column: 1 / -1;
   display: flex;
-  gap: 10px;
+  gap: 2px 10px;
   flex-wrap: wrap;
   margin-top: 2px;
   font-size: 12px;
@@ -1104,6 +1117,16 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
 
 .rangos button[aria-pressed="true"] { border-color: var(--acento); color: var(--texto); background: var(--panel); }
 
+/* Pendientes · En curso · Hechos, en Trabajos: los mismos botones de «Esta semana · Este mes · Todo», con la cuenta de
+   carros arriba y grande. */
+.grupos button b { display: block; font-size: 17px; color: var(--texto); }
+.grupos button[aria-pressed="true"] b { color: var(--acento); }
+.hechos-antes a { color: var(--acento); }
+
+/* «Estos números son de la demostración»: con la raya partida de todo lo que es de demostración (la insignia «demo»,
+   el bloque de cargarla y quitarla). */
+.vista-nota { border: 1px dashed var(--borde); border-radius: 10px; padding: 8px 10px; }
+
 /* Las barras por semana, sin librería: ocho columnas, alto en %. */
 .serie {
   display: grid;
@@ -1127,9 +1150,21 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
   height: 100%;
 }
 
+/* El hueco de arriba y la barra se reparten el sitio que dejan libre la cifra y la fecha: a cada uno su `flex-grow` se
+   lo pone tablero-pantalla.js (la parte de la barra, y lo que le falta para 1). Hasta el 5-dic-2026 la barra medía un %
+   del alto ENTERO de la columna: con la cifra y la fecha no cabía, el navegador encogía las más altas, y una semana de
+   4,6 millones se veía igual de alta que una de 6,3. */
+.columna .hueco { flex: 0 0 0px; }
+
 .columna .barra {
+  flex: 0 0 0px;
+  min-height: 2px;
   width: 100%;
   max-width: 28px;
+  /* La barra de arriba de la app también es `.barra`: sin esto la de la gráfica heredaba su relleno y su raya, y una
+     semana en cero medía 19 px. */
+  padding: 0;
+  border: 0;
   background: var(--acento);
   border-radius: 4px 4px 0 0;
   opacity: 0.9;

@@ -1,193 +1,59 @@
-// Carros y empleados de demostración: para ver el Garaje, la nómina, el
+// Los carros y los empleados de demostración: para ver Trabajos, la nómina, el
 // historial y los indicadores con algo adentro antes de que el taller los
-// llene. Todo lo que crea lleva `demo: true` y se quita en bloque desde el
-// tablero; lo real nunca se toca. Las fechas se calculan hacia atrás desde
-// hoy, así la demostración siempre cae en las últimas semanas.
+// llene. Todo lo que se crea lleva `demo: true` y se quita en bloque; lo real
+// nunca se toca. Qué carros y qué empleados son, con sus fechas y sus cuentas,
+// está en demo-taller.js; aquí está lo que se hace con ellos: cargarlos, decir
+// qué hay, ponerlos al día, quitarlos, y el carro de muestra de cada modelo en 3D.
 //
-// Sin DOM: lo usan el Garaje, el tablero y las pruebas.
-import { datosDeEntrada, entradaDe } from './catalogo.js';
+// Sin DOM: lo usan Trabajos, el tablero y las pruebas.
 import { CLAVE_GUARDADO } from './estado.js';
 import { crearCarro, crearEmpleado, deserializarCarro } from './garaje.js';
 import { modeloDeLaLinea, modeloQueLeToca } from './modelos-catalogo.js';
+import { EMPLEADOS_DEL_TALLER, PLACAS_DE_MUESTRA, carrosDelTaller } from './demo-taller.js';
+import { etiquetaDeSemana, inicioDeSemana, semanaDe } from './tablero.js';
 
-const DIA = 86400000;
+export const EMPLEADOS_DEMO = EMPLEADOS_DEL_TALLER;
 
-function hace(dias, horas = 10, ahora = new Date()) {
-  const d = new Date(ahora.getTime() - dias * DIA);
-  d.setHours(horas, 0, 0, 0);
-  return d.toISOString();
-}
-
-export const EMPLEADOS_DEMO = [
-  { id: 'demo-carlos', nombre: 'Carlos Pérez', rol: 'pintor' },
-  { id: 'demo-yeison', nombre: 'Yeison Rojas', rol: 'pintor' },
-  { id: 'demo-andres', nombre: 'Andrés Mora', rol: 'latonero' },
-];
-
-// Cada carro: datos del catálogo, color, piezas con estado, trabajo, pintor
-// y fecha, cobro y entrega. Las piezas en los carros entregados quedan
-// terminadas (menos una pendiente en uno, para que el historial muestre
-// cómo se ve un carro que salió con algo sin hacer).
+// Los carros de la demostración, con las fechas contadas hacia atrás desde `ahora` (demo-taller.js).
 export function carrosDemo(ahora = new Date()) {
-  const f = (dias, horas) => hace(dias, horas, ahora);
-  return [
-    crearCarro({
-      placa: 'DEM001',
-      marca: 'Chevrolet',
-      linea: 'Onix (hatchback 2ª generación)',
-      version: '2022',
-      carroceria: 'hatchback',
-      color: '#b8232a',
-      medidas: { largo: 4163, ancho: 1730, alto: 1470, entreEjes: 2551 },
-      cobro: 1250000,
-      entregado: f(2, 16),
-      demo: true,
-      creado: f(9),
-      actualizado: f(2, 16),
-      piezas: {
-        capo: { estado: 'terminada', desde: f(4, 15), trabajo: 'latoneria', pintor: 'demo-carlos' },
-        'bomper-del': { estado: 'terminada', desde: f(3, 11), trabajo: 'pintura', pintor: 'demo-carlos' },
-        'guardafango-del-izq': { estado: 'terminada', desde: f(3, 17), trabajo: 'pintura', pintor: 'demo-yeison' },
-      },
-    }),
-    crearCarro({
-      placa: 'DEM002',
-      marca: 'Renault',
-      linea: 'Logan II',
-      version: '2019',
-      carroceria: 'sedan',
-      color: '#f2f2f0',
-      medidas: { largo: 4359, ancho: 1733, alto: 1517, entreEjes: 2634 },
-      cobro: 2100000,
-      entregado: f(6, 17),
-      demo: true,
-      creado: f(14),
-      actualizado: f(6, 17),
-      piezas: {
-        'puerta-del-der': { estado: 'terminada', desde: f(8, 10), trabajo: 'latoneria', pintor: 'demo-yeison' },
-        'puerta-tras-der': { estado: 'terminada', desde: f(8, 14), trabajo: 'pintura', pintor: 'demo-yeison' },
-        'costado-der': { estado: 'terminada', desde: f(7, 12), trabajo: 'pintura', pintor: 'demo-carlos' },
-        'bomper-tras': { estado: 'terminada', desde: f(7, 16), trabajo: 'pintura', pintor: 'demo-carlos' },
-        'espejo-der': { estado: 'pendiente', desde: f(14), trabajo: 'pintura', pintor: '' },
-      },
-    }),
-    crearCarro({
-      placa: 'DEM003',
-      marca: 'Mazda',
-      linea: 'CX-30',
-      version: '2021',
-      carroceria: 'suv',
-      color: '#6d7278',
-      medidas: { largo: 4395, ancho: 1795, alto: 1540, entreEjes: 2655 },
-      cobro: 0,
-      demo: true,
-      creado: f(3),
-      actualizado: f(0, 9),
-      piezas: {
-        techo: { estado: 'en-proceso', desde: f(1, 8), trabajo: 'pintura', pintor: 'demo-carlos' },
-        capo: { estado: 'terminada', desde: f(1, 15), trabajo: 'pintura', pintor: 'demo-carlos' },
-        'puerta-del-izq': { estado: 'pendiente', desde: f(3), trabajo: 'latoneria', pintor: 'demo-andres' },
-        'puerta-del-izq-int': { estado: 'pendiente', desde: f(3), trabajo: 'pintura', pintor: '' },
-      },
-    }),
-    crearCarro({
-      placa: 'DEM004',
-      marca: 'Toyota',
-      linea: 'Hilux (AN120) doble cabina',
-      version: '2018',
-      carroceria: 'camioneta',
-      color: '#1b1d21',
-      medidas: { largo: 5325, ancho: 1855, alto: 1815, entreEjes: 3085 },
-      cobro: 0,
-      demo: true,
-      creado: f(1),
-      actualizado: f(1),
-      piezas: {
-        baul: { estado: 'pendiente', desde: f(1), trabajo: 'latoneria', pintor: '' },
-        'costado-izq': { estado: 'pendiente', desde: f(1), trabajo: 'pintura', pintor: '' },
-        'bomper-tras': { estado: 'en-proceso', desde: f(0, 8), trabajo: 'pintura', pintor: 'demo-yeison' },
-      },
-    }),
-    crearCarro({
-      placa: 'DEM005',
-      marca: 'Kia',
-      linea: 'Picanto (3ª gen JA) / New Picanto',
-      version: '2020',
-      carroceria: 'hatchback',
-      color: '#1f4e9c',
-      medidas: { largo: 3595, ancho: 1595, alto: 1485, entreEjes: 2400 },
-      cobro: 780000,
-      entregado: f(12, 18),
-      demo: true,
-      creado: f(16),
-      actualizado: f(12, 18),
-      piezas: {
-        'puerta-tras-izq': { estado: 'terminada', desde: f(13, 11), trabajo: 'pintura', pintor: 'demo-yeison' },
-        'estribo-izq': { estado: 'terminada', desde: f(13, 16), trabajo: 'pintura', pintor: 'demo-yeison' },
-      },
-    }),
-    // La Captiva de la pestaña Vehículos: "Ver en 3D" abre este carro, y si no está lo crea solo a él. La línea, la
-    // carrocería y las medidas salen del catálogo, tal cual: con otra cosa en la línea no le tocaría el modelo
-    // (modelos-catalogo.js) y se vería la carrocería de referencia, que es justo lo que este carro viene a evitar.
-    // Sin color elegido: sale en el café del modelo, el de la foto de verdad, y así lo nombran el Garaje y el Historial
-    // (colorQueSeVe). Ninguna pieza terminada y ningún pintor, a propósito: "Ver en 3D" lo crea solo, sin los empleados
-    // de la demostración, muchas veces dentro de un taller real. Con un pintor de la demostración que ahí no existe, el
-    // menú del capó ofrecía solo a los pintores reales, y un toque en Terminada lo dejaba "sin pintor" pidiendo que se
-    // lo asignaran a uno de ellos (revisión del 9-nov; la nómina además ya no le paga a nadie real un carro de
-    // demostración, ver tablero.js). Lo pendiente y lo en proceso no entra a la nómina: el carro es el mismo con o sin el
-    // resto de la demostración.
-    crearCarro({
-      placa: 'DEM006',
-      ...datosDeEntrada(entradaDe('Chevrolet', 'Captiva (nueva)')),
-      version: 'LT 2020',
-      color: '',
-      cobro: 0,
-      demo: true,
-      creado: f(2),
-      actualizado: f(1, 16),
-      piezas: {
-        capo: { estado: 'en-proceso', desde: f(1, 15), trabajo: 'pintura', pintor: '' },
-        'puerta-del-der': { estado: 'pendiente', desde: f(2), trabajo: 'latoneria', pintor: '' },
-        'guardafango-del-der': { estado: 'pendiente', desde: f(2), trabajo: 'pintura', pintor: '' },
-      },
-    }),
-    // Los carros de muestra de los modelos hechos en lote (12-nov), por la misma razón que DEM006: "Ver en 3D" los crea solos,
-    // sin pintores y sin nada terminado. DEM002 ya era un Logan II, pero tiene piezas terminadas con pintores de la
-    // demostración: creado solo, dejaba plata "sin pintor" en la nómina (lo que corrigió la revisión del 9-nov). Sin color
-    // elegido: salen en el de sus fotos (gris y amarillo).
-    crearCarro({
-      placa: 'DEM007',
-      ...datosDeEntrada(entradaDe('Renault', 'Logan II')),
-      version: 'Intens 2020',
-      color: '',
-      cobro: 0,
-      demo: true,
-      creado: f(1),
-      actualizado: f(0, 10),
-      piezas: {
-        'bomper-del': { estado: 'en-proceso', desde: f(0, 10), trabajo: 'pintura', pintor: '' },
-        'guardafango-del-izq': { estado: 'pendiente', desde: f(1), trabajo: 'latoneria', pintor: '' },
-      },
-    }),
-    crearCarro({
-      placa: 'DEM008',
-      ...datosDeEntrada(entradaDe('Chevrolet', 'Spark GT')),
-      version: '2014',
-      color: '',
-      cobro: 0,
-      demo: true,
-      creado: f(1),
-      actualizado: f(0, 11),
-      piezas: {
-        'puerta-del-der': { estado: 'en-proceso', desde: f(0, 11), trabajo: 'pintura', pintor: '' },
-        'bomper-tras': { estado: 'pendiente', desde: f(1), trabajo: 'pintura', pintor: '' },
-      },
-    }),
-  ];
+  return carrosDelTaller(ahora);
 }
 
 export function empleadosDemo(ahora = new Date()) {
   return EMPLEADOS_DEMO.map((e) => crearEmpleado({ ...e, demo: true }, ahora.toISOString()));
+}
+
+// El carro de muestra como llega solo a un taller de verdad con «Ver en 3D»: las mismas piezas, sin pintores y sin
+// nada terminado. Los pintores de la demostración allá no existen: con uno de ellos en una pieza, su menú solo
+// ofrecía a los pintores reales, y una terminada salía «sin pintor» pidiendo que se la asignaran a uno de ellos
+// (revisión del 9-nov-2026).
+function soloParaVer(carro) {
+  const piezas = {};
+  for (const [id, p] of Object.entries(carro.piezas)) piezas[id] = { ...p, estado: p.estado === 'terminada' ? 'en-proceso' : p.estado, pintor: '' };
+  return crearCarro({ ...carro, piezas });
+}
+
+// Qué piezas tiene un carro, en qué va cada una y con qué trabajo, sin fechas ni pintores: para comparar dos carros.
+const firma = (piezas) => Object.entries(piezas).map(([id, p]) => id + ':' + p.estado + ':' + p.trabajo).sort().join(' ');
+
+// Las piezas con que «Ver en 3D» creaba el carro de muestra hasta el 5-dic-2026 (la versión publicada el 4-dic). El
+// teléfono de quien lo abrió entonces lo tiene así; sin esta tabla, al cargar la demostración ese carro se quedaba
+// con sus tres piezas sin pintor en medio de un taller donde todas las demás tienen quién las pinta.
+const MUESTRAS_DE_ANTES = {
+  DEM006: 'capo:en-proceso:pintura puerta-del-der:pendiente:latoneria guardafango-del-der:pendiente:pintura',
+  DEM007: 'bomper-del:en-proceso:pintura guardafango-del-izq:pendiente:latoneria',
+  DEM008: 'puerta-del-der:en-proceso:pintura bomper-tras:pendiente:pintura',
+};
+
+// ¿Sigue este carro como lo dejó «Ver en 3D», el de hoy o el de la versión anterior, sin que nadie le haya marcado
+// nada? Las fechas no cuentan.
+function sigueDeMuestra(guardado, muestra) {
+  if (!guardado.demo || guardado.entregado || guardado.cobro || guardado.sinModeloDeCatalogo) return false;
+  if (guardado.marca !== muestra.marca || guardado.linea !== muestra.linea) return false;
+  if (Object.values(guardado.piezas).some((p) => p.pintor)) return false;
+  const suya = firma(guardado.piezas);
+  const deAntes = (MUESTRAS_DE_ANTES[guardado.placa] || '').split(' ').sort().join(' ');
+  return suya === firma(muestra.piezas) || suya === deAntes;
 }
 
 // Mete en el almacén lo que falta de la demostración, y solo eso. No pisa
@@ -196,10 +62,22 @@ export function empleadosDemo(ahora = new Date()) {
 // el resto" le devolvía a DEM006 sus piezas de fábrica y se llevaba lo que
 // alguien marcó para probar (revisión del 9-nov). Ni un empleado de la
 // demostración que ya esté.
+//
+// La excepción (5-dic-2026): el carro de muestra que nadie tocó. «Ver en 3D» lo dejó sin pintores (soloParaVer); al
+// cargar la demostración entera llegan sus pintores, y ese carro pasa a ser el de la demostración, con cada pieza a
+// nombre de alguien (`puestosAlDia`). Si alguien le marcó algo, se queda como está.
 export async function cargarDemo(almacen, ahora = new Date()) {
   let carros = 0;
+  let puestosAlDia = 0;
   for (const carro of carrosDemo(ahora)) {
-    if (await almacen.obtener(carro.placa)) continue;
+    const guardado = await almacen.obtener(carro.placa);
+    if (guardado) {
+      if (!PLACAS_DE_MUESTRA.includes(carro.placa) || !sigueDeMuestra(guardado, soloParaVer(carro))) continue;
+      // Le cambian las piezas y el día en que entró, nada más: el color o la versión que le hayan puesto en la ficha se quedan.
+      await almacen.guardar({ ...guardado, piezas: carro.piezas, creado: carro.creado }, carro.actualizado);
+      puestosAlDia += 1;
+      continue;
+    }
     await almacen.guardar(carro, carro.actualizado);
     carros += 1;
   }
@@ -210,7 +88,7 @@ export async function cargarDemo(almacen, ahora = new Date()) {
     await almacen.guardarEmpleado(e);
     empleados += 1;
   }
-  return { carros, empleados };
+  return { carros, empleados, puestosAlDia };
 }
 
 // Qué hay de demostración en el almacén, para el botón de cargar/quitar:
@@ -218,19 +96,32 @@ export async function cargarDemo(almacen, ahora = new Date()) {
 // cuánto falta para tenerla entera. Falta desde el 9-nov: "Ver en 3D" de la
 // pestaña Vehículos crea solo su carro, y con eso la demostración queda a
 // medias. Una placa que ocupa un carro real no "falta": cargarDemo no la pisa.
+//
+// `deAntes` (5-dic-2026): la demostración que hay no es la de hoy. O es la de una versión anterior de la app (le
+// faltan empleados: traía tres), o se cargó otra semana y sus fechas, que se cuentan desde el día en que se cargó,
+// ya no son de esta: la nómina de «esta semana» saldría en cero. Cuándo se cargó lo dicen sus empleados, que se
+// crean en ese momento. Sin empleados no hay demostración cargada, solo carros de muestra de «Ver en 3D», y eso no
+// es «de antes»: se le carga el resto, como siempre.
 export async function estadoDemo(almacen, ahora = new Date()) {
   const carros = await almacen.listar();
   const empleados = await almacen.listarEmpleados();
   const placas = new Set(carros.map((c) => c.placa));
   const ids = new Set(empleados.map((e) => e.id));
+  const deDemo = empleados.filter((e) => e.demo);
+  const faltanEmpleados = EMPLEADOS_DEMO.filter((e) => !ids.has(e.id)).length;
+  const cargada = deDemo.map((e) => e.creado).sort().pop() || '';
+  const deOtraSemana = Boolean(cargada) && inicioDeSemana(new Date(cargada)).getTime() !== inicioDeSemana(ahora).getTime();
   return {
     carros: carros.filter((c) => c.demo).length,
-    empleados: empleados.filter((e) => e.demo).length,
+    empleados: deDemo.length,
     vacio: carros.length === 0 && empleados.length === 0,
     hayCarros: carros.length > 0,
     faltanCarros: carrosDemo(ahora).filter((c) => !placas.has(c.placa)).length,
     placas: [...placas],
-    faltanEmpleados: EMPLEADOS_DEMO.filter((e) => !ids.has(e.id)).length,
+    faltanEmpleados,
+    deAntes: deDemo.length > 0 && (faltanEmpleados > 0 || deOtraSemana),
+    // Para decirlo: «cargados la semana del 30 nov al 6 dic». Vacío cuando lo que pasa es que es de otra versión.
+    semanaDeCarga: faltanEmpleados === 0 && deOtraSemana ? etiquetaDeSemana(semanaDe(new Date(cargada))) : '',
   };
 }
 
@@ -261,7 +152,7 @@ export function ofertaDeLaDemo(estado, { ahora = new Date() } = {}) {
   const demo = carrosDemo(ahora);
   if (estado.carros + estado.empleados === 0) {
     return {
-      texto: 'Para ver la app con algo adentro puedes cargar ' + plural(demo.length, 'carro', 'carros') + ' de demostración y ' + plural(EMPLEADOS_DEMO.length, 'empleado', 'empleados') + ', con piezas arregladas y en reparación: ' + comoSeVen(demo) + '. Se quitan en bloque cuando quieras.',
+      texto: 'Para ver la app como la tendría un taller andando puedes cargar la demostración: ' + plural(demo.length, 'carro', 'carros') + ' de las últimas ocho semanas (pendientes, en curso y entregados) y ' + plural(EMPLEADOS_DEMO.length, 'empleado', 'empleados') + ', con quién pintó cada pieza. De los carros, ' + comoSeVen(demo) + '. Todo es inventado y se quita en bloque cuando quieras.',
       accion: 'cargar',
       boton: 'Cargar demostración',
       quitarAparte: false,
@@ -269,6 +160,19 @@ export function ofertaDeLaDemo(estado, { ahora = new Date() } = {}) {
   }
   const lo = [estado.carros && plural(estado.carros, 'carro', 'carros'), estado.empleados && plural(estado.empleados, 'empleado', 'empleados')].filter(Boolean).join(' y ');
   const hay = 'Hay ' + lo + ' de demostración (' + (estado.carros + estado.empleados === 1 ? 'el marcado' : 'los marcados') + ' «demo»).';
+  // La que hay no es la de hoy (estadoDemo, `deAntes`): cargarle «el resto» dejaría carros de dos demostraciones
+  // distintas, con cuentas que no cuadran. Se ofrece cambiarla entera, diciendo antes lo que se pierde.
+  if (estado.deAntes) {
+    const porque = estado.semanaDeCarga
+      ? ', cargados la semana del ' + estado.semanaDeCarga + ': sus fechas ya no son de esta semana'
+      : ', de una versión anterior de la app: la de ahora es un taller completo, con ' + plural(demo.length, 'carro', 'carros') + ' de ocho semanas y ' + plural(EMPLEADOS_DEMO.length, 'empleado', 'empleados');
+    return {
+      texto: hay.slice(0, -1) + porque + '. Ponerla al día la quita y la carga de nuevo con las fechas de hoy: lo que hayas marcado en esos carros se pierde. Lo real no se toca.',
+      accion: 'actualizar',
+      boton: 'Poner la demostración al día',
+      quitarAparte: true,
+    };
+  }
   if (estado.faltanCarros + estado.faltanEmpleados === 0) {
     return { texto: hay + ' Lo real no se toca al quitarlos.', accion: 'quitar', boton: 'Quitar la demostración', quitarAparte: false };
   }
@@ -312,19 +216,55 @@ export async function quitarLaDemostracion(almacen, { local = globalThis.localSt
   return quitado;
 }
 
+// Cambia la demostración que hay por la de hoy: la quita entera y la carga otra vez. Lo que alguien marcó en esos
+// carros se pierde (la pantalla lo dice antes de llamar); lo real no se toca.
+export async function actualizarLaDemostracion(almacen, opciones = {}, ahora = new Date()) {
+  await quitarLaDemostracion(almacen, opciones);
+  return cargarDemo(almacen, ahora);
+}
+
+// ---- De quién son los números ----
+
+// Lo que cuentan Empleados, Historial e Indicadores: lo del taller o lo de la demostración, nunca las dos cosas
+// sumadas. La demostración trae 26 carros entregados y $ 38.800.000 cobrados: sumados a lo de un taller de verdad, el
+// dueño leería plata que nunca entró (5-dic-2026). Trabajos sí lista los dos juntos, con la marca «demo» en cada
+// fila: eso lo decidió Joan el 15-oct, y una lista con marcas no suma nada.
+//
+// `preferida` es lo que la persona escogió ('real' o 'demo'). Solo se puede escoger (`elegir`) cuando hay de los dos:
+// - sin nada real, los números son los de la demostración, y se dice (`nota`);
+// - sin demostración que contar, son los del taller. Un carro de muestra de «Ver en 3D» solo, sin nada terminado ni
+//   entregado, no es una demostración que contar: en un taller con carros de verdad no entra en ninguna cuenta.
+export function numerosDeQuien(carros, empleados, preferida = 'real') {
+  const hayReal = carros.some((c) => !c.demo) || empleados.some((e) => !e.demo);
+  const hayDemo = carros.some((c) => c.demo) || empleados.some((e) => e.demo);
+  const demoCuenta = empleados.some((e) => e.demo) || carros.some((c) => c.demo && (c.entregado || Object.values(c.piezas).some((p) => p.estado === 'terminada')));
+  const elegir = hayReal && demoCuenta;
+  const vista = (!hayReal && hayDemo) || (elegir && preferida === 'demo') ? 'demo' : 'real';
+  const suyo = (x) => Boolean(x.demo) === (vista === 'demo');
+  return {
+    vista,
+    elegir,
+    carros: carros.filter(suyo),
+    empleados: empleados.filter(suyo),
+    nota: vista === 'demo' ? 'Estos números son de la demostración: carros y empleados inventados.' : '',
+  };
+}
+
 // ---- El carro de muestra de cada modelo (pestaña Vehículos) ----
 
 // El carro de demostración de la línea de este modelo (DEM006 para la
 // Captiva), o null. Se busca por la línea y no con una placa escrita en la
 // tabla MODELOS: así el carro y su modelo no se pueden desencontrar.
 //
-// De esa línea, el que no tiene nada terminado: "Ver en 3D" lo crea solo, sin los
-// empleados de la demostración, y una pieza terminada sin su pintor sale "sin
-// pintor" en la nómina. Desde el 12-nov importa: DEM002 es un Logan II con
-// trabajo hecho, y el de muestra del Logan es DEM007.
+// Llega sin pintores y sin nada terminado (soloParaVer): "Ver en 3D" lo crea
+// solo, sin los empleados de la demostración, y una pieza terminada sin su
+// pintor sale "sin pintor" en la nómina. Hasta el 5-dic-2026 era «el carro de
+// esa línea que no tiene nada terminado»; en la demostración de un taller
+// completo hay varios Logan y varias Spark, y el de muestra va marcado en la
+// tabla (demo-taller.js, `muestra`).
 export function carroDeMuestra(modelo, ahora = new Date()) {
-  const sinTerminar = (c) => !Object.values(c.piezas || {}).some((p) => p.estado === 'terminada');
-  return carrosDemo(ahora).find((c) => modeloDeLaLinea(c) === modelo && sinTerminar(c)) || null;
+  const carro = carrosDemo(ahora).find((c) => PLACAS_DE_MUESTRA.includes(c.placa) && modeloDeLaLinea(c) === modelo);
+  return carro ? soloParaVer(carro) : null;
 }
 
 // "Ver en 3D": deja en el registro el carro de muestra del modelo, y SOLO ese

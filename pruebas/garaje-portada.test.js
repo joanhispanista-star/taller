@@ -115,8 +115,33 @@ test('la portada: la foto de verdad manda, después la miniatura del modelo, y s
   await import('../js/garaje-pantalla.js');
   await window.__garaje.listo;
   await espera(80); // las fotos del registro llegan aparte
+
+  // Desde el 5-dic-2026 Trabajos lista un grupo a la vez (js/trabajos.js). Abre en Pendientes, que es donde quedó el
+  // último carro que se guardó: los cuatro sin piezas marcadas. La Captiva de muestra, con piezas en proceso, está en
+  // En curso; Hechos no tiene nada y lo dice.
+  const grupos = ['pendientes', 'en-curso', 'hechos'];
+  const oprimidos = () => grupos.map((g) => nodo('grupo-' + g).getAttribute('aria-pressed'));
+  assert.equal(nodo('grupos').hidden, false);
+  assert.deepEqual(grupos.map((g) => nodo('cuantos-' + g).textContent), ['4', '1', '0']);
+  assert.deepEqual(oprimidos(), ['true', 'false', 'false']);
+  assert.equal(nodo('grupo-vacio').hidden, true);
+  const filas = [...nodo('carros').children];
+  assert.equal(filas.length, 4);
+  nodo('grupo-hechos').click();
+  await espera(80);
+  assert.equal(nodo('carros').children.length, 0);
+  assert.equal(nodo('grupo-vacio').hidden, false);
+  assert.match(nodo('grupo-vacio').textContent, /^No se ha entregado ningún carro desde el /);
+  assert.equal(nodo('hechos-antes').hidden, true, 'no hay entregados viejos que mandar al Historial');
+  nodo('grupo-en-curso').click();
+  await espera(80);
+  assert.deepEqual(oprimidos(), ['false', 'true', 'false']);
+  assert.equal(nodo('grupo-vacio').hidden, true);
+  assert.equal(nodo('carros').children.length, 1);
+  filas.push(...nodo('carros').children);
+
   const portadas = new Map(
-    nodo('carros').children.map((li) => {
+    filas.map((li) => {
       const enlace = li.children[0];
       const placa = enlace.children.find((n) => n.tagName === 'STRONG').textContent;
       return [placa, enlace.children[0]];
@@ -155,7 +180,7 @@ test('la portada: la foto de verdad manda, después la miniatura del modelo, y s
 
   // Cada fila dice cómo sale al abrirla (revisión del 9-nov: 5 de los 6 de la demostración abrían de cajas sin decirlo). Los
   // escaneos viven en otra base y llegan aparte; aquí ninguno tiene.
-  const comoSale = new Map(nodo('carros').children.map((li) => [li.children[0].children.find((n) => n.tagName === 'STRONG').textContent, li.children[0].children.find((n) => /carro-3d/.test(n.className)).textContent]));
+  const comoSale = new Map(filas.map((li) => [li.children[0].children.find((n) => n.tagName === 'STRONG').textContent, li.children[0].children.find((n) => /carro-3d/.test(n.className)).textContent]));
   assert.deepEqual(Object.fromEntries(comoSale), {
     DEM006: '3D de verdad',
     JPX248: '3D de verdad',
@@ -163,4 +188,27 @@ test('la portada: la foto de verdad manda, después la miniatura del modelo, y s
     REF123: 'Carrocería de referencia',
     LOG123: 'Carrocería de referencia',
   });
+
+  // Sin empleados en el taller ninguna fila pide pintor, y la de un carro que sigue en el taller dice cuándo entró:
+  // los cuatro de esta prueba, hoy; el de muestra de la demostración, hace cinco días.
+  const renglon = (fila, clase) => fila.children[0].children.find((n) => n.className === clase);
+  const cuando = (fila) => fila.children[0].children.find((n) => n.tagName === 'TIME').textContent;
+  assert.ok(filas.every((li) => renglon(li, 'quien').children.length === 0));
+  assert.deepEqual(filas.slice(0, 4).map(cuando), ['entró hoy', 'entró hoy', 'entró hoy', 'entró hoy']);
+  assert.match(cuando(filas[4]), /^entró el (lun|mar|mié|jue|vie|sáb|dom) [0-9]+ [a-z]{3}$/);
+
+  // Con un pintor: la fila dice quién pinta, con el nombre aparte para ir en negrita, y cuántas piezas no tienen a nadie.
+  const registro = window.__garaje.almacen;
+  const carlos = await registro.guardarEmpleado({ nombre: 'Carlos Pérez', rol: 'pintor' });
+  await registro.guardar(crearCarro({ placa: 'PIN123', ...LINEA, piezas: { capo: { estado: 'en-proceso', pintor: carlos.id }, techo: { estado: 'pendiente' } } }));
+  await window.__garaje.pintar();
+  await espera(80);
+  assert.deepEqual(grupos.map((g) => nodo('cuantos-' + g).textContent), ['4', '2', '0']);
+  assert.deepEqual(oprimidos(), ['false', 'true', 'false'], 'pintar otra vez no saca a la persona del grupo que escogió');
+  const porPlaca = new Map(nodo('carros').children.map((li) => [li.children[0].children.find((n) => n.tagName === 'STRONG').textContent, li]));
+  assert.deepEqual([...porPlaca.keys()], ['DEM006', 'PIN123'], 'el que lleva más tiempo en el taller, arriba');
+  const partes = renglon(porPlaca.get('PIN123'), 'quien').children.map((n) => (typeof n === 'string' ? n : n.tagName + ' ' + (n.className || '') + ' ' + n.textContent));
+  assert.deepEqual(partes, ['Pinta: ', 'B  Carlos', ' (1) · ', 'SPAN falta 1 pieza sin pintor']);
+  // El de demostración no pide nada: a un carro inventado no se le pone un pintor de verdad.
+  assert.equal(renglon(porPlaca.get('DEM006'), 'quien').children.length, 0);
 });

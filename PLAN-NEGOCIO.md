@@ -1,8 +1,9 @@
 # Plan: el taller completo (ayudante, gastos, arriendo y ganancias), con nombre y diseño nuevos
 
 Plan escrito el sáb 5-dic-2026 y **aprobado por Joan ese mismo día**: a la pregunta «¿Arranco a construir con el
-nombre Cabina y el letrero de la opción A?» contestó «Sí, arranca». **La fase 1 quedó hecha el 5-dic** (ver «Estado»,
-abajo), en el PC de Joan y **sin publicar**: publicar pide su «publica». Las fases 2 a 5 siguen siendo plan y bocetos.
+nombre Cabina y el letrero de la opción A?» contestó «Sí, arranca». **Las fases 1 y 2 quedaron hechas el 5-dic** (ver
+los dos «Estado», abajo), en el PC de Joan y **sin publicar**: publicar pide su «publica». Las fases 3 a 5 siguen
+siendo plan y bocetos.
 
 ## El pedido, en palabras de Joan (5-dic, con la foto de la fachada de un taller)
 
@@ -55,14 +56,15 @@ abajo), en el PC de Joan y **sin publicar**: publicar pide su «publica». Las f
 | Fase | Qué queda funcionando en la app, en el PC de Joan y sin publicar | Lista |
 |---|---|---|
 | 1 | Nombre y diseño: colores, letrero, «nombre del taller», pestañas con sus nombres nuevos, iconos | **hecha el sáb 5-dic** (era para el lun 7) |
-| 2 | Taller de demostración completo (5 empleados, ~22 carros en diez semanas, todas las piezas con pintor) y Trabajos en tres grupos | mié 9-dic |
+| 2 | Taller de demostración completo (5 empleados y 34 carros en ocho semanas, cada pieza con su pintor) y Trabajos en tres grupos | **hecha el sáb 5-dic** (era para el mié 9) |
 | 3 | Gastos: insumos con foto del recibo; arriendo de los dos locales con su recibo de cada mes; servicios | vie 11-dic |
 | 4 | Panel del administrador: entró, salió y ganancia; gráfica por semana; en qué se fue la plata; por cobrar y avisos | lun 14-dic |
 | 5 | Ayudante y Administrador con clave; copia de seguridad (sacar y volver a meter todo en un archivo) | mar 15-dic |
 | — | Publicar, **solo con el «publica» de Joan**: `npm test`, `npm run sellar`, `git push`, y mirarlo en un iPhone | mié 16-dic |
 
 Cada fase termina con las pruebas en verde, una hoja de pantallazos de la app DE VERDAD para Joan y un commit local.
-Con las fases 1 y 2 (mié 9-dic) ya se le puede mostrar a un taller: lo de plata se muestra con las hojas del boceto.
+Con las fases 1 y 2 (hechas el sáb 5-dic, cuatro días antes de lo previsto) ya se le puede mostrar a un taller: lo de
+plata se muestra con las hojas del boceto. Las fechas de las fases 3 a 5 no se movieron: son el tope, no la meta.
 
 ## Estado: fase 1 hecha (sáb 5-dic-2026), sin publicar
 
@@ -90,6 +92,45 @@ Para arrancar la fase 2 desde cero, esto es lo que hay:
   de antes; se rehacen con la demostración completa.
 - **No comprobado**: cómo se ve en un iPhone y en un Android de verdad (solo Edge sin ventana en el PC), y el
   registro de marcas de la SIC para «Cabina».
+
+## Estado: fase 2 hecha (sáb 5-dic-2026), sin publicar
+
+Para arrancar la fase 3 desde cero, esto es lo que hay además de lo de la fase 1:
+
+- **La demostración es un taller completo** (`js/demo-taller.js`, las tablas; `js/demo.js`, cargarla, quitarla y
+  ponerla al día): 34 carros en las últimas ocho semanas (26 entregados, 5 en curso y 3 pendientes) y 5 empleados. El
+  plan decía «~22 carros en diez semanas»: quedaron ocho semanas, que son las que dibuja Indicadores, y 34 carros,
+  porque las cifras de noviembre de los bocetos (14 carros entregados y $ 21.300.000) piden tres o cuatro entregas por
+  semana. Cobrado por semana: 4,6 · 5,9 · 4,1 · 5,2 · 4,4 · 6,3 · 5,4 millones y 2,9 en la semana en curso. En total,
+  $ 38.800.000 cobrados y $ 14.310.000 pagados a pintores y latoneros (159 piezas); «queda» $ 24.490.000, sin gastos
+  todavía. Tres carros traen piezas sin pintor, a propósito, para que se vea el aviso.
+- **Trabajos en tres grupos** (`js/trabajos.js`, puro; `js/garaje-pantalla.js` y `garaje.html`, la pantalla):
+  Pendientes, En curso y Hechos, con quién pinta cada carro y, en naranja, las piezas sin pintor. Hechos trae esta
+  semana y las cuatro anteriores; lo más viejo queda en Historial.
+- **Lo real y la demostración no se suman** (`numerosDeQuien`, en `js/demo.js`; el interruptor «Del taller ·
+  Demostración» de `tablero.html`): Empleados, Historial e Indicadores cuentan lo uno o lo otro. **La fase 3 tiene que
+  respetarlo**: un gasto de demostración lleva `demo: true` y solo cuenta en la vista «Demostración»; `js/plata.js`
+  recibe los carros y los gastos ya escogidos, no los escoge por su cuenta.
+- **Una demostración vieja se pone al día**: la de otra semana, o la de la versión publicada (8 carros y 3
+  empleados), se ofrece quitar y cargar de nuevo con las fechas de hoy, preguntando antes. Los gastos de demostración
+  de la fase 3 tienen que entrar en ese mismo «quitar y cargar» (`quitarLaDemostracion`, `cargarDemo`).
+- **Las gráficas por semana** quedaron a escala y con la cifra corta encima (`pesosCortos`, en `js/tablero.js`): el
+  Panel de la fase 4 puede usar las mismas clases (`.serie`, `.columna`).
+- **La fila de la lista** (Trabajos, Historial, «En el taller ahora») cabe en un celular de 320: foto, y a su derecha
+  placa, fecha y marca; lo demás, por debajo y a todo el ancho.
+- **Las miniaturas de `vehiculos/`** se rehicieron con el carbón nuevo (las tres de la tabla).
+- **Pruebas**: `pruebas/demo-taller.test.js` (8) y `pruebas/trabajos.test.js` (14), nuevas; la suite completa son
+  565: 564 pasan y 1 se salta (la de siempre). Sellado (`npm run sellar`).
+- **Mirado en la app de verdad** con un Edge sin ventana (`pruebas/datos-externos/fase2-trabajos/capturar.mjs app |
+  medir | hojas`, fuera de git): `fase2-hoja-1.png` y `fase2-hoja-2.png` de esa carpeta son las hojas para Joan. De
+  320 a 412 px nada se sale de su tarjeta en ninguno de los tres grupos.
+- **Lo que NO se hizo, a propósito**: Gastos, arriendo y Panel (fases 3 y 4) y los modos Ayudante y Administrador
+  (fase 5). El rol se sigue llamando «Asistente» en la pantalla y Joan dice «ayudante»: se decide en la fase 5.
+- **Pendientes menores, vistos y dejados** (no eran de esta fase): en Historial y en «En el taller ahora» la foto del
+  carro es un cuadro de su color aunque el carro tenga modelo en 3D (en Trabajos sí sale la miniatura); la Spark de
+  muestra dice «gris» y su miniatura se ve beige (el nombre sale de `colorFoto`); y en la precarga siguen cuatro
+  miniaturas de modelos anteriores (unos 105 KB) que ninguna entrada de la tabla usa.
+- **No comprobado**: un iPhone y un Android de verdad (solo Edge sin ventana en el PC).
 
 ## Lo que frena, dicho de una vez
 
@@ -121,6 +162,9 @@ Para arrancar la fase 2 desde cero, esto es lo que hay:
   Local 2 vence el 10-dic.
 - Empleados: Carlos Pérez y Yeison Rojas (pintores), Andrés Mora y Wilmer Díaz (latoneros), Luisa Gómez (ayudante).
   Todo con `demo: true`, placas DEM y nombres inventados, como hoy.
+- **Desde la fase 2 la app da esas mismas entradas y pagos de noviembre** (14 carros, $ 21.300.000 y 95 piezas,
+  cargando la demostración en diciembre de 2026; `pruebas/demo-taller.test.js` lo vigila). Los insumos, el arriendo y
+  los servicios de esta lista llegan con la fase 3.
 
 ## Cómo se construye (para la sesión que lo haga)
 

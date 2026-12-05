@@ -45,6 +45,17 @@
   <main class="garaje tablero">
     <p id="aviso" class="aviso" hidden></p>
 
+    <!-- De quién son los números de Empleados, Historial e Indicadores. Solo sale cuando en este teléfono hay
+         carros o empleados del taller y además la demostración: la plata inventada nunca se suma con la de
+         verdad (js/demo.js, numerosDeQuien). Con solo la demostración sale la nota, sin botones. En Vehículos no
+         sale nada de esto: ahí no hay números. La clase es `rangos` y nada más: `vistas` es la de los botones de
+         vista del 3D (Frente, Izquierdo...) y le metía su relleno. -->
+    <div class="rangos" id="vistas" role="group" aria-label="De quién son los números" hidden>
+      <button type="button" id="vista-real" aria-pressed="true">Del taller</button>
+      <button type="button" id="vista-demo" aria-pressed="false">Demostración</button>
+    </div>
+    <p id="vista-nota" class="ayuda vista-nota" hidden></p>
+
     <!-- ===== Vehículos: los modelos que la app ya trae en 3D ===== -->
     <!-- Las tarjetas salen de la tabla MODELOS (js/modelos-catalogo.js) y
          "Los que siguen" de MODELOS_EN_OBRA, que con la tabla vacía no se
@@ -145,8 +156,9 @@
       <ul id="ind-taller" class="carros"></ul>
     </section>
 
-    <!-- La demostración: para ver las pestañas con algo adentro. Se dice
-         que es demostración y se quita en bloque. -->
+    <!-- La demostración: un taller inventado, con empleados y carros de ocho
+         semanas, para ver las pestañas como las tendría un taller andando.
+         Se dice que es demostración y se quita en bloque. -->
     <div id="demo" class="demo" hidden>
       <p class="ayuda" id="demo-texto"></p>
       <!-- El segundo solo sale con la demostración a medias (el carro de

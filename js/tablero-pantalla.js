@@ -12,8 +12,8 @@ import { nombreDeColor } from './color-foto.js';
 import { CLAVE_GUARDADO, normalizarPlaca } from './estado.js';
 import { tituloDePagina } from './marca.js';
 import { MODELOS, MODELOS_EN_OBRA, anosDelModelo, colorQueSeVe, datosParaUsarModelo, modeloParecido, modeloQueLeToca, partesDelCredito, textosDeLaTarjeta } from './modelos-catalogo.js';
-import { etiquetaDeSemana, historial, indicadores, nominaSemanal, pesos, semanaDe } from './tablero.js';
-import { asegurarCarroDeMuestra, cargarDemo, carroDeMuestra, estadoDemo, ofertaDeLaDemo, quitarLaDemostracion } from './demo.js';
+import { etiquetaDeSemana, historial, indicadores, nominaSemanal, pesos, pesosCortos, semanaDe } from './tablero.js';
+import { actualizarLaDemostracion, asegurarCarroDeMuestra, cargarDemo, carroDeMuestra, estadoDemo, numerosDeQuien, ofertaDeLaDemo, quitarLaDemostracion } from './demo.js';
 import { porQueNoSeVeria } from './enlace-prueba.js';
 
 const $ = (id) => document.getElementById(id);
@@ -47,7 +47,7 @@ const ui = {
   histVacio: $('hist-vacio'),
   histLista: $('hist-lista'),
   // Indicadores
-  rangos: document.querySelector('.rangos'),
+  rangos: document.querySelector('#indicadores .rangos'),
   indEnTaller: $('ind-en-taller'),
   indEntregados: $('ind-entregados'),
   indTerminadas: $('ind-terminadas'),
@@ -64,6 +64,11 @@ const ui = {
   demoTexto: $('demo-texto'),
   demoBoton: $('demo-boton'),
   demoQuitar: $('demo-quitar'),
+  // De quién son los números: del taller o de la demostración
+  vistas: $('vistas'),
+  vistaReal: $('vista-real'),
+  vistaDemo: $('vista-demo'),
+  vistaNota: $('vista-nota'),
 };
 
 const PESTANAS = ['vehiculos', 'empleados', 'historial', 'indicadores'];
@@ -72,6 +77,17 @@ const TITULOS = { vehiculos: 'Vehículos', empleados: 'Empleados', historial: 'H
 let almacen = null;
 let carros = [];
 let empleados = [];
+// De quién son los números de Empleados, Historial e Indicadores: lo del taller o lo de la demostración, nunca sumados
+// (demo.js, numerosDeQuien). `preferida` es lo que la persona escogió, y dura lo que dure la visita (sessionStorage):
+// mañana la app abre otra vez en lo del taller, para que nadie lea como suya la plata inventada.
+const CLAVE_VISTA = 'taller-pintura:vista';
+let preferida = 'real';
+try {
+  if (sessionStorage.getItem(CLAVE_VISTA) === 'demo') preferida = 'demo';
+} catch {
+  // Sin almacenamiento, lo del taller.
+}
+let numeros = numerosDeQuien([], [], preferida);
 let pestana = 'empleados';
 let desplazamiento = 0; // semanas respecto a la actual (0 = esta, -1 = la pasada)
 let rango = 'todo';
@@ -370,11 +386,11 @@ function pintarEmpleados() {
   ui.semanaHoy.hidden = desplazamiento === 0;
   ui.semanaDespues.disabled = desplazamiento >= 0;
 
-  const nomina = nominaSemanal(carros, empleados, semana);
+  const nomina = nominaSemanal(numeros.carros, numeros.empleados, semana);
   ui.nominaTotal.textContent = pesos(nomina.total);
   const terminadas = nomina.filas.reduce((s, f) => s + f.piezas.length, 0) + nomina.sinPintor.length;
   ui.nominaPiezas.textContent = String(terminadas) + (nomina.sinPintor.length ? ' · ' + nomina.sinPintor.length + ' sin pintor' : '');
-  ui.nominaVacia.hidden = empleados.length > 0;
+  ui.nominaVacia.hidden = numeros.empleados.length > 0;
   ui.nomina.replaceChildren(...nomina.filas.map(filaEmpleado));
 
   ui.sinPintor.hidden = nomina.sinPintor.length === 0;
@@ -472,6 +488,8 @@ ui.nuevoEmpleado.addEventListener('submit', async (e) => {
   try {
     await almacen.guardarEmpleado({ nombre, rol: ui.empleadoRol.value });
     ui.empleadoNombre.value = '';
+    // El empleado nuevo es del taller: mirando los números de la demostración no saldría en la lista.
+    preferir('real');
     await recargar();
   } catch (error) {
     avisar('No se pudo guardar: ' + mensajeParaLaPantalla(error, 'vuelve a intentarlo.'));
@@ -481,7 +499,7 @@ ui.nuevoEmpleado.addEventListener('submit', async (e) => {
 // ---------- Historial ----------
 
 function pintarHistorial() {
-  const filas = historial(carros);
+  const filas = historial(numeros.carros);
   ui.histCarros.textContent = String(filas.length);
   ui.histCobrado.textContent = pesos(filas.reduce((s, f) => s + f.cobro, 0));
   ui.histVacio.hidden = filas.length > 0;
@@ -547,7 +565,7 @@ const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'o
 
 function pintarIndicadores() {
   const { desde } = rangoActual();
-  const ind = indicadores(carros, { desde, semanas: 8 });
+  const ind = indicadores(numeros.carros, { desde, semanas: 8 });
   ui.indEnTaller.textContent = String(ind.carros.enTaller);
   ui.indEntregados.textContent = String(ind.carros.entregados);
   ui.indTerminadas.textContent = String(ind.piezas.terminadas);
@@ -563,31 +581,37 @@ function pintarIndicadores() {
   } else {
     partes.push('Todo lo registrado.');
   }
-  partes.push(ind.piezas.enProceso + ' en proceso y ' + ind.piezas.pendientes + ' pendientes en el taller.');
+  partes.push(ind.piezas.enProceso + ' en proceso y ' + ind.piezas.pendientes + (ind.piezas.pendientes === 1 ? ' pendiente' : ' pendientes') + ' en el taller.');
   partes.push('"Pagado a pintores" es cada pieza terminada a ' + pesos(TARIFA_PIEZA) + ', latonería e interior incluidos. "Queda" no descuenta materiales.');
   ui.indNota.textContent = partes.join(' ');
 
   pintarSerie(ui.seriePiezas, ind.serie, (s) => s.terminadas, (n) => String(n));
-  pintarSerie(ui.serieCobrado, ind.serie, (s) => s.cobrado, (n) => (n ? pesos(n).replace('$ ', '') : '0'));
+  pintarSerie(ui.serieCobrado, ind.serie, (s) => s.cobrado, pesosCortos, pesos);
 
   ui.indTallerVacio.hidden = ind.enTaller.length > 0;
   ui.indTaller.replaceChildren(...ind.enTaller.map(filaEnTaller));
 }
 
-// Barras a mano (sin librería): ocho columnas, alto proporcional al máximo.
-function pintarSerie(contenedor, serie, valorDe, formato) {
+// Barras a mano (sin librería): ocho columnas, alto proporcional al máximo. `formato` es lo que se lee encima de la
+// barra, y tiene que caber en el ancho de una columna de celular; `completo`, lo que dice al dejar el dedo encima.
+function pintarSerie(contenedor, serie, valorDe, formato, completo = formato) {
   const max = Math.max(1, ...serie.map(valorDe));
   contenedor.replaceChildren(
     ...serie.map((s) => {
       const valor = valorDe(s);
       const columna = elemento('div', 'columna' + (valor === 0 ? ' vacia' : ''));
-      columna.title = s.etiqueta + ': ' + formato(valor);
+      columna.title = s.etiqueta + ': ' + completo(valor);
       const cifra = elemento('b', '', formato(valor));
+      // El alto sale de repartir el sitio libre de la columna entre el hueco de arriba y la barra (css/estilos.css,
+      // `.columna .barra`): así 4,6 millones mide de verdad el 73 % de 6,3, con la cifra encima de su barra.
+      const parte = valor / max;
+      const hueco = elemento('span', 'hueco');
+      hueco.style.flexGrow = String(1 - parte);
       const barra = elemento('div', 'barra');
-      barra.style.height = Math.max(2, Math.round((valor / max) * 100)) + '%';
+      barra.style.flexGrow = String(parte);
       const inicio = s.semana.inicio;
       const etiqueta = elemento('small', '', inicio.getDate() + ' ' + MESES[inicio.getMonth()]);
-      columna.append(cifra, barra, etiqueta);
+      columna.append(hueco, cifra, barra, etiqueta);
       return columna;
     }),
   );
@@ -626,6 +650,36 @@ ui.rangos.addEventListener('click', (e) => {
   pintarIndicadores();
 });
 
+// ---------- De quién son los números ----------
+
+function preferir(cual) {
+  preferida = cual === 'demo' ? 'demo' : 'real';
+  try {
+    sessionStorage.setItem(CLAVE_VISTA, preferida);
+  } catch {
+    // Sin almacenamiento dura hasta que se cierre la página.
+  }
+  numeros = numerosDeQuien(carros, empleados, preferida);
+}
+
+// El interruptor «Del taller · Demostración» solo sale cuando hay de los dos. Con solo la demostración sale la nota
+// que dice que los números son inventados. En Vehículos no hay números: ni lo uno ni lo otro.
+function pintarVista() {
+  const conNumeros = pestana !== 'vehiculos';
+  ui.vistas.hidden = !conNumeros || !numeros.elegir;
+  ui.vistaReal.setAttribute('aria-pressed', String(numeros.vista === 'real'));
+  ui.vistaDemo.setAttribute('aria-pressed', String(numeros.vista === 'demo'));
+  ui.vistaNota.textContent = numeros.nota;
+  ui.vistaNota.hidden = !conNumeros || !numeros.nota;
+}
+
+for (const [boton, cual] of [[ui.vistaReal, 'real'], [ui.vistaDemo, 'demo']]) {
+  boton.addEventListener('click', () => {
+    preferir(cual);
+    pintar();
+  });
+}
+
 // ---------- Demostración ----------
 
 // En el tablero se ofrece siempre, también con carros reales: aquí no hay una lista de carros debajo que haga dudar.
@@ -649,8 +703,18 @@ async function demoHacer(accion, boton) {
     if (accion === 'quitar') {
       if (!confirm('¿Quitar los carros y empleados de demostración? Lo real se queda.')) return;
       await quitarLaDemostracion(almacen);
+      preferir('real');
     } else {
-      await cargarDemo(almacen);
+      if (accion === 'actualizar') {
+        // La que hay es de otra semana o de una versión anterior (demo.js, `deAntes`): se cambia entera.
+        if (!confirm('¿Poner la demostración al día? Se quitan sus carros y empleados y se cargan de nuevo con las fechas de hoy: lo que hayas marcado en ellos se pierde. Lo real se queda.')) return;
+        await actualizarLaDemostracion(almacen);
+      } else {
+        await cargarDemo(almacen);
+      }
+      // Quien la carga quiere verla: los números pasan a ser los de la demostración. Con carros del taller en el
+      // teléfono, el interruptor de arriba vuelve a lo suyo.
+      preferir('demo');
     }
     await recargar();
   } catch (e) {
@@ -669,9 +733,11 @@ async function cargar() {
   if (!almacen) return;
   carros = await almacen.listar();
   empleados = await almacen.listarEmpleados();
+  numeros = numerosDeQuien(carros, empleados, preferida);
 }
 
 async function pintar() {
+  pintarVista();
   if (pestana === 'vehiculos') pintarVehiculos();
   else if (pestana === 'empleados') pintarEmpleados();
   else if (pestana === 'historial') pintarHistorial();
@@ -706,6 +772,9 @@ window.__tablero = {
   },
   get empleados() {
     return empleados;
+  },
+  get numeros() {
+    return numeros;
   },
   get almacen() {
     return almacen;

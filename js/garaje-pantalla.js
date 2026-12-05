@@ -12,7 +12,8 @@ import { CARROCERIAS, normalizarCarroceria } from './carrocerias.js';
 import { catalogoOrdenado, datosDeEntrada, entradaEscrita, entradaExacta, familiaDe, marcaDelCatalogo, mejorDeFamilia, nombreDeLinea } from './catalogo.js';
 import { colorDeFoto, nombreDeColor } from './color-foto.js';
 import { reducirFoto } from './fotos.js';
-import { cargarDemo, estadoDemo, ofertaDeLaDemo, quitarLaDemostracion } from './demo.js';
+import { actualizarLaDemostracion, cargarDemo, estadoDemo, ofertaDeLaDemo, quitarLaDemostracion } from './demo.js';
+import { GRUPOS, faltaEntregarlo, fechaDeEntrada, grupoInicial, huellaDeTrabajos, partirTrabajos, quienTrabaja, textoDeGrupoVacio, textoDeLosDeAntes } from './trabajos.js';
 import { pesos } from './tablero.js';
 import { logoQueQueda, puntoEnFoto } from './logo.js';
 import { zonaDelLogo } from './placa-foto.js';
@@ -29,6 +30,12 @@ const ui = {
   marca: document.getElementById('marca'),
   lista: document.getElementById('carros'),
   vacio: document.getElementById('vacio'),
+  // Pendientes · En curso · Hechos: cada botón con su cuenta de carros.
+  grupos: document.getElementById('grupos'),
+  botonesDeGrupo: GRUPOS.map((g) => ({ id: g.id, boton: document.getElementById('grupo-' + g.id), cuantos: document.getElementById('cuantos-' + g.id) })),
+  grupoVacio: document.getElementById('grupo-vacio'),
+  hechosAntes: document.getElementById('hechos-antes'),
+  hechosAntesTexto: document.getElementById('hechos-antes-texto'),
   borrador: document.getElementById('borrador'),
   aviso: document.getElementById('aviso'),
   nuevoConFoto: document.getElementById('nuevo-con-foto'),
@@ -121,7 +128,7 @@ function cuenta(estado, n, singular, plural) {
 let urlsPortadas = [];
 const comoPorPlaca = new Map(); // el renglón "3D de verdad / carrocería de referencia" de cada fila, para cuando llegue lo de los escaneos
 
-function fila(carro) {
+function fila(carro, empleados = []) {
   const item = document.createElement('li');
 
   const enlace = document.createElement('a');
@@ -174,9 +181,10 @@ function fila(carro) {
     placa.append(' ', insignia);
   }
   const fecha = document.createElement('time');
-  // Un carro entregado muestra su fecha de entrega, no la del último toque.
-  fecha.dateTime = carro.entregado || carro.actualizado;
-  fecha.textContent = carro.entregado ? 'entregado ' + fechaCorta(carro.entregado) : fechaCorta(carro.actualizado);
+  // Un carro entregado muestra su fecha de entrega. Uno que sigue en el taller, el día en que entró: hasta el
+  // 5-dic-2026 mostraba el último toque, que no dice cuál lleva más tiempo esperando.
+  fecha.dateTime = carro.entregado || carro.creado;
+  fecha.textContent = carro.entregado ? 'entregado ' + fechaCorta(carro.entregado) : fechaDeEntrada(carro);
 
   const descripcion = document.createElement('span');
   descripcion.className = 'carro-marca';
@@ -209,6 +217,27 @@ function fila(carro) {
     cobro.textContent = carro.cobro ? 'cobrado ' + pesos(carro.cobro) : 'entregado sin cobro anotado';
     cuentas.append(cobro);
   }
+  if (faltaEntregarlo(carro)) {
+    const listo = document.createElement('span');
+    listo.className = 'cuenta cuenta-latoneria listo';
+    listo.textContent = 'todo terminado, falta entregarlo';
+    cuentas.append(listo);
+  }
+
+  // Quién lo pinta y cuántas piezas no tienen a nadie (trabajos.js): los nombres van en claro y lo que falta, en el
+  // naranja de «pendiente». Si no hay nada que decir queda vacío, y vacío no ocupa renglón.
+  const quien = document.createElement('span');
+  quien.className = 'quien';
+  for (const parte of quienTrabaja(carro, empleados).partes) {
+    if (parte.tipo === 'texto') {
+      quien.append(parte.texto);
+      continue;
+    }
+    const trozo = document.createElement(parte.tipo === 'nombre' ? 'b' : 'span');
+    if (parte.tipo === 'falta') trozo.className = 'falta';
+    trozo.textContent = parte.texto;
+    quien.append(trozo);
+  }
 
   // Cómo sale al abrirlo: en 3D de verdad (el modelo de su línea), con su propio escaneo, o con la carrocería de referencia.
   // Joan pidió carros "reales, no carritos de juguete", y de la demostración solo DEM006 tiene modelo: sin esto, 5 de 6 filas
@@ -222,7 +251,7 @@ function fila(carro) {
     como.className = 'carro-3d de-verdad';
   }
 
-  enlace.append(portada, placa, fecha, descripcion, cuentas, como);
+  enlace.append(portada, placa, fecha, descripcion, cuentas, quien, como);
 
   const borrar = document.createElement('button');
   borrar.type = 'button';
@@ -236,17 +265,84 @@ function fila(carro) {
   return item;
 }
 
+// ---------- Los tres grupos: Pendientes, En curso y Hechos ----------
+
+// El grupo que se ve. Se decide al abrir (grupoInicial, en trabajos.js) y de ahí en adelante solo lo cambia la persona:
+// borrar un carro o cargar la demostración no la sacan de donde está.
+let grupoALaVista = null;
+const CLAVE_GRUPO = 'taller-pintura:grupo';
+
+// Lo que la persona escogió la última vez, mientras dure la pestaña del navegador. Sin almacenamiento (una ventana de
+// incógnito estricta) no se recuerda, y la pantalla abre donde le toca.
+function grupoRecordado() {
+  try {
+    return JSON.parse(sessionStorage.getItem(CLAVE_GRUPO));
+  } catch {
+    return null;
+  }
+}
+
+function recordarGrupo(grupo, carros) {
+  try {
+    sessionStorage.setItem(CLAVE_GRUPO, JSON.stringify({ grupo, huella: huellaDeTrabajos(carros) }));
+  } catch {
+    // La próxima vez abre donde le toca.
+  }
+}
+
+function pintarGrupos(partes, hayCarros) {
+  // Sin ningún carro, tres botones en cero no dicen nada: lo que se lee es «Todavía no hay carros».
+  ui.grupos.hidden = !hayCarros;
+  for (const g of ui.botonesDeGrupo) {
+    g.cuantos.textContent = String(partes[g.id].length);
+    g.boton.setAttribute('aria-pressed', String(g.id === grupoALaVista));
+  }
+  ui.grupoVacio.textContent = textoDeGrupoVacio(grupoALaVista, partes);
+  ui.grupoVacio.hidden = !hayCarros || partes[grupoALaVista].length > 0;
+  // Hechos lista los entregados de las últimas semanas; si hay más viejos, se dice cuántos y dónde están.
+  const antes = grupoALaVista === 'hechos' ? textoDeLosDeAntes(partes) : '';
+  ui.hechosAntesTexto.textContent = antes;
+  ui.hechosAntes.hidden = !antes;
+}
+
+for (const g of ui.botonesDeGrupo) {
+  g.boton.addEventListener('click', async () => {
+    grupoALaVista = g.id;
+    try {
+      if (almacen) recordarGrupo(g.id, await almacen.listar());
+      await pintar();
+    } catch (e) {
+      avisar('No se pudo: ' + mensajeParaLaPantalla(e, 'vuelve a intentarlo.'));
+    }
+  });
+}
+
 async function pintar() {
   pintarBorrador();
   if (!almacen) return;
   for (const url of urlsPortadas) URL.revokeObjectURL(url);
   urlsPortadas = [];
   const carros = await almacen.listar();
+  const empleados = await almacen.listarEmpleados();
   ui.vacio.hidden = carros.length > 0;
   comoPorPlaca.clear();
-  ui.lista.replaceChildren(...carros.map(fila));
-  marcarComoSeVe(carros);
+  const partes = partirTrabajos(carros);
+  if (!grupoALaVista) grupoALaVista = grupoInicial(carros, grupoRecordado());
+  pintarGrupos(partes, carros.length > 0);
+  const lista = partes[grupoALaVista];
+  ui.lista.replaceChildren(...lista.map((carro) => fila(carro, empleados)));
+  marcarComoSeVe(lista);
   await pintarDemo();
+}
+
+// Se volvió con «atrás» a esta página tal como el navegador la tenía guardada: lo que se le marcó al carro no está en
+// la lista, y el carro pudo cambiar de grupo. Se pinta otra vez y el grupo se decide de nuevo.
+if (typeof window.addEventListener === 'function') {
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    grupoALaVista = null;
+    pintar().catch(() => {});
+  });
 }
 
 // Lo que no se sabe sin la base de los escaneos: si el carro tiene el suyo, que manda sobre el modelo de la línea
@@ -295,6 +391,10 @@ async function demoHacer(accion, boton) {
     if (accion === 'quitar') {
       if (!confirm('¿Quitar los carros y empleados de demostración? Lo real se queda.')) return;
       await quitarLaDemostracion(almacen);
+    } else if (accion === 'actualizar') {
+      // La que hay es de otra semana o de una versión anterior (demo.js, `deAntes`): se cambia entera.
+      if (!confirm('¿Poner la demostración al día? Se quitan sus carros y empleados y se cargan de nuevo con las fechas de hoy: lo que hayas marcado en ellos se pierde. Lo real se queda.')) return;
+      await actualizarLaDemostracion(almacen);
     } else {
       await cargarDemo(almacen);
     }

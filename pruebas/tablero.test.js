@@ -22,6 +22,7 @@ import {
   nominaSemanal,
   pagoDePieza,
   pesos,
+  pesosCortos,
   semanaDe,
   textoParaQuitar,
 } from '../js/tablero.js';
@@ -56,6 +57,27 @@ test('pesos escribe los miles con punto y el signo adelante', () => {
   assert.equal(pesos(1350000), '$ 1.350.000');
   assert.equal(pesos(0), '$ 0');
   assert.equal(pesos(-45000), '-$ 45.000');
+});
+
+test('pesosCortos cabe encima de una barra: millones con una decimal y coma, miles en «mil»', () => {
+  // Las ocho semanas de la demostración: con el número entero se montaban unos sobre otros en un celular.
+  assert.deepEqual([4600000, 5900000, 4100000, 5200000, 4400000, 6300000, 5400000, 2900000].map(pesosCortos),
+    ['4,6 M', '5,9 M', '4,1 M', '5,2 M', '4,4 M', '6,3 M', '5,4 M', '2,9 M']);
+  assert.equal(pesosCortos(5000000), '5 M', 'sin «,0»');
+  assert.equal(pesosCortos(12350000), '12,4 M');
+  assert.equal(pesosCortos(150000000), '150 M', 'de cien millones para arriba, sin decimal');
+  assert.equal(pesosCortos(850000), '850 mil');
+  assert.equal(pesosCortos(999499), '999 mil');
+  assert.equal(pesosCortos(999500), '1 M', 'nunca «1.000 mil»');
+  assert.equal(pesosCortos(1400000), '1,4 M');
+  assert.equal(pesosCortos(900), '900');
+  assert.equal(pesosCortos(0), '0');
+  assert.equal(pesosCortos(undefined), '0');
+  assert.equal(pesosCortos(-45000), '-45 mil');
+  // Lo más largo que puede salir son siete letras.
+  for (const n of [0, 999, 1000, 54321, 999499, 999500, 1049999, 99949999, 99950000, 999999999]) {
+    assert.ok(pesosCortos(n).length <= 7, n + ' → ' + pesosCortos(n));
+  }
 });
 
 test('toda pieza terminada paga la misma tarifa: pintura o latonería, exterior o interior', () => {
@@ -254,19 +276,19 @@ test('los indicadores juntan carros, piezas, cobrado, pagado y una serie por sem
 
 test('la demostración trae carros de marcas y colores distintos, entregados y en taller, y empleados con piezas', () => {
   const carros = carrosDemo(HOY);
-  // Seis desde el 9-nov: DEM006 es la Captiva de la pestaña Vehículos (sus pruebas, en vehiculos.test.js). Ocho desde el
-  // 12-nov: DEM007 y DEM008, los de muestra del Logan y la Spark hechos en lote.
-  assert.equal(carros.length, 8);
+  // Desde el 5-dic-2026 es un taller completo, de ocho semanas (js/demo-taller.js; sus cuentas, en demo-taller.test.js).
+  // DEM006, DEM007 y DEM008 siguen siendo los carros de muestra de la pestaña Vehículos (vehiculos.test.js).
+  assert.equal(carros.length, 34);
   assert.ok(carros.every((c) => c.demo));
-  assert.equal(new Set(carros.map((c) => c.marca)).size, 5);
-  assert.equal(new Set(carros.map((c) => c.color)).size, 6);
+  assert.equal(new Set(carros.map((c) => c.marca)).size, 7);
+  assert.equal(new Set(carros.map((c) => c.color)).size, 9);
   assert.equal(new Set(carros.map((c) => c.carroceria)).size, 4);
   const entregados = carros.filter((c) => c.entregado);
-  assert.equal(entregados.length, 3);
+  assert.equal(entregados.length, 26);
   assert.ok(entregados.every((c) => c.cobro > 0));
   assert.ok(carros.some((c) => Object.values(c.piezas).some((p) => p.estado === 'en-proceso')));
-  // Ninguna pieza inventada: crearCarro las habría descartado en silencio.
-  assert.deepEqual(carros.map((c) => Object.keys(c.piezas).length), [3, 5, 4, 3, 2, 3, 2, 2]);
+  // Ninguna pieza inventada: crearCarro las habría descartado en silencio (y demo-taller.js revienta antes de llegar ahí).
+  assert.equal(carros.reduce((s, c) => s + Object.keys(c.piezas).length, 0), 185);
   const empleados = empleadosDemo(HOY);
   assert.equal(empleados.length, EMPLEADOS_DEMO.length);
   assert.ok(empleados.every((e) => e.demo && e.nombre));
@@ -284,11 +306,11 @@ test('el almacén guarda empleados, carga la demostración sin pisar lo real y l
   const real = crearCarro({ placa: 'DEM001', marca: 'Fiat' });
   await almacen.guardar(real);
   const cargado = await cargarDemo(almacen, HOY);
-  assert.equal(cargado.carros, 7); // DEM001 era real: no se pisa
-  assert.equal(cargado.empleados, 3);
+  assert.equal(cargado.carros, 33); // DEM001 era real: no se pisa
+  assert.equal(cargado.empleados, 5);
   assert.equal((await almacen.obtener('DEM001')).marca, 'Fiat');
   const empleados = await almacen.listarEmpleados();
-  assert.deepEqual(empleados.map((e) => e.nombre), ['Andrés Mora', 'Carlos Pérez', 'Yeison Rojas']);
+  assert.deepEqual(empleados.map((e) => e.nombre), ['Andrés Mora', 'Carlos Pérez', 'Luisa Gómez', 'Wilmer Díaz', 'Yeison Rojas']);
 
   const nuevo = await almacen.guardarEmpleado({ nombre: '  Marta Díaz ', rol: 'pintor' });
   assert.ok(nuevo.id.startsWith('emp-'));
@@ -297,7 +319,7 @@ test('el almacén guarda empleados, carga la demostración sin pisar lo real y l
   await assert.rejects(() => almacen.guardarEmpleado({ nombre: '   ' }));
 
   const quitado = await almacen.quitarDemo();
-  assert.deepEqual(quitado, { carros: 7, empleados: 3 });
+  assert.deepEqual(quitado, { carros: 33, empleados: 5 });
   assert.equal((await almacen.listar()).length, 1);
   assert.deepEqual((await almacen.listarEmpleados()).map((e) => e.nombre), ['Marta Díaz']);
   almacen.cerrar();
