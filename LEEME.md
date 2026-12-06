@@ -13,7 +13,9 @@ de `PLAN-NEGOCIO.md` (el control del taller: demostración completa, gastos de i
 dos locales con recibos, panel de ganancias y modos Ayudante y Administrador), que va hasta el
 16-dic-2026. **La fase 2 quedó hecha el mismo 5-dic, sin publicar**: Trabajos en tres grupos
 (Pendientes, En curso y Hechos) con quién pinta cada carro, y un taller de demostración completo
-(34 carros de ocho semanas y 5 empleados) cuyos números nunca se suman con los del taller. **Por dentro nada se renombró**: la carpeta, el repositorio, la dirección `/taller/`,
+(34 carros de ocho semanas y 5 empleados) cuyos números nunca se suman con los del taller. **La fase 3 también quedó hecha el 5-dic, sin publicar**: la pestaña
+**Gastos**, con las compras de insumos y la foto de su recibo, el arriendo de los dos locales con el recibo de cada mes, y los
+servicios; desde ese día las pestañas son Trabajos · Gastos · Empleados · Historial · Indicadores. **Por dentro nada se renombró**: la carpeta, el repositorio, la dirección `/taller/`,
 `garaje.html`, la base `taller-pintura` y las claves `taller-…` siguen igual, porque cambiarlas le
 borra los datos o la app instalada a quien ya la tiene. En este documento, «el Garaje» es la
 pantalla que hoy se llama Trabajos.
@@ -33,7 +35,8 @@ entregados con lo cobrado, e **Indicadores** para el dueño, en
 `tablero.html`; con una demostración (desde el 5-dic, un taller completo: 34 carros y 5 empleados) que se carga
 y se quita en bloque. Y desde el 9 de noviembre, la pestaña **Vehículos**: los carros
 que la app tiene en 3D de verdad (desde el 12-nov, la Captiva, el Logan II y la Spark GT; los dos últimos, hechos con la
-herramienta de carros en lote y sin publicar todavía), con "Ver en 3D".
+herramienta de carros en lote y sin publicar todavía), con "Ver en 3D". Desde el 5-dic-2026 esa pantalla ya no es una
+pestaña: se abre con el botón «Modelos en 3D» de Trabajos, y su lugar en la barra lo tomó **Gastos**.
 
 ## Lo que NO va a hacer esta app, y por qué
 
@@ -165,7 +168,9 @@ que sean reales, no carritos de juguete". Dos causas posibles, y desde aquí no 
 no existía o no tenía la línea (Safari y la app instalada en la pantalla de inicio guardan aparte, y el enlace crea un JPX248 vacío, que
 sale con la carrocería de referencia), o el enlace entró a los 40 s a la versión vieja, que no conoce la Captiva. Lo que entró, sin publicar:
 
-- **La pestaña Vehículos** (`tablero.html?p=vehiculos`), segunda en la barra: Garaje, Vehículos, Empleados, Historial, Indicadores. Vive
+- **La pestaña Vehículos** (`tablero.html?p=vehiculos`), segunda en la barra: Garaje, Vehículos, Empleados, Historial, Indicadores. (Desde el
+  5-dic-2026 ya no es pestaña: la misma pantalla se titula «Modelos en 3D» y se abre con el botón de ese nombre en Trabajos; donde este
+  documento dice «la pestaña Vehículos», es esa pantalla.) Vive
   en el tablero y no en una página nueva: ya está en la precarga, ya abre el registro (para crear el carro de "Ver en 3D") y ya tiene el
   bloque de la demostración. Sale de la tabla `MODELOS`, una tarjeta por entrada: la miniatura, "En 3D de verdad", el nombre, para qué
   años (`anosDelModelo`), cuántas piezas (`piezas`) y cuánto baja la primera vez (`megas`), "Ver en 3D", "Usar en un carro" (ver la
@@ -739,6 +744,62 @@ el de vitrina.
 
 ## Lo que sí hace hoy
 
+- **Gastos: lo que se compra cada día, con la foto del recibo** (5-dic-2026, fase 3 de `PLAN-NEGOCIO.md`; `gastos.html`).
+  La mitad «Insumos» es de quien compra. **«＋ Anotar gasto»** abre una hoja que pregunta qué se compró (Pintura, Barniz,
+  Thinner, Lija, Masilla, Cinta, Pulimento u «Otro», que pide el nombre), un detalle opcional («base gris, 1 galón»),
+  cuánto costó (se escribe «290000» y se lee «290.000»: con los puntos se ve si sobra un cero), cuándo, para cuál local,
+  para cuál carro si fue para uno solo (la lista ofrece los carros que están en el taller) y **la foto del recibo**,
+  tomada con la cámara o escogida de la galería. Se puede guardar sin foto y ponerla después: hasta entonces la fila
+  dice «falta el recibo», en naranja. Las compras salen **por semana** (de lunes a domingo, como la nómina) con su
+  total: abiertas esta semana y la pasada; las demás, cerradas con su cifra a la vista. Mientras la pantalla siga
+  abierta, la app respeta las que la persona abrió o cerró, y al guardar una compra abre su semana. Arriba, filtros
+  por local y **«Sin recibo»** (con cuántas son), que solo salen cuando hay qué filtrar. Tocar una
+  compra la abre para corregirla, ver la foto en grande o borrarla (pregunta antes, y dice que la foto se va con ella).
+  Una compra no puede tener fecha de mañana.
+- **El arriendo de cada local, con el recibo de cada mes** (5-dic-2026). La otra mitad, «Arriendo y servicios», es lo
+  fijo. Cada local es una tarjeta con su nombre y para qué es («Local 2 · Pintura y cabina»), lo que paga, qué día, y
+  cómo va **este mes**: «Diciembre: pagado · El jue 3-dic · recibo guardado» (con «Ver recibo»), «Diciembre: falta
+  pagarlo · Vence el jue 10-dic · faltan 5 días» o «está vencido». El botón **«Marcar pagado y guardar el recibo»** abre
+  la hoja con lo que el local paga y la fecha de hoy ya puestos: solo falta la foto del recibo o el pantallazo de la
+  transferencia. Debajo van los tres meses anteriores, cada uno «pagado» o «sin pago»; tocarlos abre ese pago o deja
+  anotarlo. Un mes de antes de que el local estuviera en la app no sale como deuda (no se sabe si se pagó), y un local
+  creado después de su día de pago dice «falta anotarlo», no «está vencido». Los locales se agregan y se corrigen ahí
+  mismo («＋ Agregar local»: nombre, para qué es, arriendo al mes y día de pago; un local propio deja el arriendo vacío
+  y no debe nada). Quitar un local que ya tiene gastos anotados no lo borra: se deja de usar, y sus gastos lo siguen
+  nombrando.
+- **Servicios: luz, agua, internet, gas u otro** (5-dic-2026). Van mes por mes. Un servicio se puede anotar **antes de
+  pagarlo** (llegó el recibo): queda con el día en que vence, «Vence el mar 15-dic · faltan 10 días», y va de primero
+  en su mes. Al marcar «Ya se pagó» la fecha pasa a ser la de hoy, y lo pagado no puede ser de mañana. El botón
+  «Arriendo y servicios» lleva en un círculo naranja **cuántas cosas esperan pago** (arriendos del mes sin pagar y
+  servicios sin pagar), para que se vea estando en Insumos.
+- **Lo del taller y lo de la demostración tampoco se suman en Gastos** (5-dic-2026). La demostración trae dos locales
+  y los gastos de ocho semanas (cargada el 5-dic-2026: 79 gastos entre compras, arriendos y servicios, 77 de ellos con
+  un recibo **dibujado** que dice «RECIBO DE DEMOSTRACIÓN · Inventado: no es un documento de verdad»). Cargada en la
+  semana del 30-nov-2026 da las cifras del plan: en noviembre, $ 3.460.000 en insumos, $ 3.200.000 de arriendo y
+  $ 660.000 en servicios; en la semana en curso, 7 compras por $ 961.000, una sin recibo; el Local 1 pagado el 3-dic y
+  el Local 2 por vencer el 10. Se carga, se quita y se pone al día junto con los carros y los empleados, y las
+  preguntas de «quitar» y de «poner al día» lo dicen. Gastos usa el mismo interruptor «Del taller · Demostración» del
+  tablero, con la misma memoria. **Un gasto es de donde se anota**: mirando la demostración es de práctica (se va con
+  ella), y la hoja lo dice antes de guardar y trae la casilla «Anotarlo en lo del taller, de verdad»; al marcarla dejan
+  de ofrecerse los locales y los carros inventados, y al guardar la pantalla pasa a «Del taller» y avisa por qué. El
+  pago del arriendo de un local es de donde sea el local. A una demostración cargada antes de la fase 3 se le ofrece
+  «Cargar los gastos de demostración», sin tocar lo que ya tenía.
+- **Las pestañas son Trabajos · Gastos · Empleados · Historial · Indicadores** (5-dic-2026). «Vehículos» dejó de ser
+  pestaña porque seis no caben en un celular de 320 px: es el botón **«Modelos en 3D»** de Trabajos, al lado de «Nuevo
+  carro con foto», y abre la misma pantalla de antes (`tablero.html?p=vehiculos`), que ahora se titula así. «Panel»
+  llega con la fase 4, en el lugar de Indicadores.
+- **Gastos dice lo que es y lo que no**: «Es el control interno del taller: no es contabilidad ni factura electrónica
+  (DIAN). Los gastos y las fotos de los recibos se guardan solo en este teléfono.» Va en la página, siempre a la vista,
+  no en una hoja que haya que abrir. Gastos no calcula ganancias ni descuenta nada todavía: eso es el Panel (fase 4).
+- **Gastos: cómo se probó** (5-dic-2026). Tres capas. (1) `pruebas/gastos.test.js` (23 pruebas): el modelo, la base de
+  verdad sobre `fake-indexeddb` (incluida **la subida de la versión 2 a la 3 sin perder carros, fotos ni empleados**),
+  las cuentas por semana y por mes y la demostración con las cifras del plan, en cualquier día del mes. (2)
+  `pruebas/gastos-pantalla.test.js` (12 pruebas): la pantalla entera, con el módulo de verdad corriendo sobre
+  `gastos.html` leída del disco (`pruebas/dom-de-mentira.js`, un navegador de mentira que no deja «tocar» lo que una
+  persona no podría tocar) y el reloj parado en el 5-dic-2026. (3) La app de verdad en Edge sin ventana, con clics de
+  verdad y una foto escogida de verdad (`pruebas/datos-externos/fase3-gastos/capturar.mjs app | medir | hojas`, fuera
+  de git): de 320 a 412 px ningún texto se corta ni se monta, las cinco pestañas caben en un renglón, y la foto del
+  recibo se reduce, se guarda y se vuelve a ver. **No se ha mirado en un iPhone ni en un Android de verdad.**
 - **Trabajos en tres grupos** (5-dic-2026, fase 2 de `PLAN-NEGOCIO.md`). La lista ya no trae todos los carros juntos:
   tres botones, **Pendientes · En curso · Hechos**, cada uno con su número, y debajo solo los carros de ese grupo
   (`js/trabajos.js`, puro). Pendiente es el carro al que nadie le ha empezado nada; en curso, el que tiene alguna pieza
@@ -1269,32 +1330,41 @@ npm test
 | Archivo | Qué hace |
 |---|---|
 | `index.html` | El visor: barra con el enlace al Garaje, placa y marca; el lienzo 3D con la ficha del carro; botones de vista; «Probar color» y su panel; la hoja con los chips, la tira de fotos y los dos botones; el menú de estado, la cámara (`input type=file capture`) y el diálogo de la foto grande. |
-| `garaje.html` | El Garaje: las pestañas de la app, el botón "Nuevo carro con foto" y su ficha (foto, color, sugerencias, marca y línea, carrocería, placa), el formulario por placa, la lista de carros y el bloque de la demostración. |
-| `tablero.html` | Las otras cuatro pestañas: Vehículos (los modelos que la app tiene en 3D, con "Ver en 3D"), Empleados (la nómina de la semana y la lista de empleados), Historial (entregados y cobrado) e Indicadores (todo junto, con dos gráficas). `?p=` dice cuál se abre. |
+| `garaje.html` | El Garaje (en pantalla, «Trabajos»): las pestañas de la app (Trabajos · Gastos · Empleados · Historial · Indicadores), el botón «Modelos en 3D» (desde el 5-dic-2026, el camino a lo que era la pestaña Vehículos), el botón "Nuevo carro con foto" y su ficha (foto, color, sugerencias, marca y línea, carrocería, placa), el formulario por placa, la lista de carros y el bloque de la demostración. |
+| `tablero.html` | Tres pestañas y una pantalla: Empleados (la nómina de la semana y la lista de empleados), Historial (entregados y cobrado), Indicadores (todo junto, con dos gráficas) y «Modelos en 3D» (los modelos que la app tiene en 3D, con "Ver en 3D"; hasta el 5-dic-2026 era la pestaña Vehículos, hoy se abre desde Trabajos y ninguna pestaña queda marcada). `?p=` dice cuál se abre. |
 | `js/marca.js` | El nombre de la app (`NOMBRE_APP`, «Cabina») y el del taller: limpiarlo, guardarlo y leerlo de `localStorage` (`CLAVE_TALLER`), con qué letra arranca según su largo (`tallaDelNombre`) y qué dice el letrero (`textosDelLetrero`). Puro, sin DOM. Los caracteres raros van por su número (`String.fromCharCode`), no con secuencias de escape (ver «Trampas conocidas»). |
 | `js/letrero.js` | Pinta el letrero en `#letrero` (Trabajos y tablero), baja la letra hasta que el nombre quepa y arma, al primer toque, la ficha donde se escribe. Tiene su propia etiqueta `<script>`, antes de la de la pantalla, para pintarse sin esperar al registro. Lo que escribe la persona entra siempre como texto, nunca como HTML. |
 | `pruebas/letrero.test.js` | Vigila que «Cabina» esté en todos sus sitios, que ninguna pantalla muestre ya «Garaje» ni «Taller de Pintura», que el negro del letrero y el carbón del fondo sean los mismos en el CSS, las páginas, el manifest, el 3D y el icono, y prueba el letrero sobre una página de mentira (guardar, quitar, navegador que no guarda, nombre con etiquetas). |
-| `probar-carro.html` | El enlace para probar el carro nuevo en un teléfono (`?placa=...`). Fuera de la precarga: trae la versión nueva y entra; si tarda, lo dice, espera y ofrece "Entrar igual"; si se cae, no entra a la vieja. Si en ese teléfono la placa no se vería (no está, vacía, o "Chevrolet Captiva" sin año), entra a la pestaña Vehículos, que lo explica (`js/enlace-prueba.js`). |
+| `probar-carro.html` | El enlace para probar el carro nuevo en un teléfono (`?placa=...`). Fuera de la precarga: trae la versión nueva y entra; si tarda, lo dice, espera y ofrece "Entrar igual"; si se cae, no entra a la vieja. Si en ese teléfono la placa no se vería (no está, vacía, o "Chevrolet Captiva" sin año), entra a la pantalla «Modelos en 3D» (antes, la pestaña Vehículos), que lo explica (`js/enlace-prueba.js`). |
 | `js/enlace-prueba.js` | A dónde entra el enlace de prueba: `porQueNoSeVeria(carro)` y `destinoDelEnlace(placa)`, que lee el registro sin crear nada. Sin DOM. |
-| `vehiculos/` | Las miniaturas de los modelos de catálogo (JPEG de 700 x 380, unos 23 KB), con el nombre del GLB: la tarjeta de la pestaña Vehículos y la portada en el Garaje. Dentro de la precarga (solo los `.jpg`). `CREDITOS.txt`, al lado: de qué fotos salen. |
+| `vehiculos/` | Las miniaturas de los modelos de catálogo (JPEG de 700 x 380, unos 23 KB), con el nombre del GLB: la tarjeta de «Modelos en 3D» (antes, la pestaña Vehículos) y la portada en el Garaje. Dentro de la precarga (solo los `.jpg`). `CREDITOS.txt`, al lado: de qué fotos salen. |
 | `manifest.webmanifest` | Lo que el celular lee para instalar la app: nombre, `start_url` y `scope` relativos (la app vive en `/taller/`, no en la raíz del dominio), `display: standalone`, colores e iconos (192 y 512, normales y maskable). |
-| `sw.js` | El service worker: al instalar precarga lo propio (36 archivos, 2,5 MB: páginas, CSS, módulos, Three.js, etiquetas, el bundle de Transformers.js, manifest e iconos) y desde ahí lo sirve de la caché; el motor ONNX (`ort-*`, 39 MB) se guarda al primer uso en su propia caché; Hugging Face no se toca. Las páginas y los scripts de los workers salen con COOP/COEP (los hilos del motor); el `.wasm` sale tal cual para no perder su código compilado. Contesta su versión cuando la ficha se la pregunta. La versión del nombre de la caché la escribe `npm run sellar`. En el PC va primero a la red. |
-| `js/instalable.js` | Registra el service worker con ruta relativa (solo https o localhost) y enciende en el Garaje el botón "Hay una versión nueva, toca para actualizar" cuando hay una esperando; tocarlo la activa y recarga. Lo cargan las tres páginas. |
+| `sw.js` | El service worker: al instalar precarga lo propio (86 archivos y 3,96 MiB el 5-dic-2026, a 47 KB del tope de 4 MiB que vigila `pruebas/instalable.test.js` (ver «Trampas conocidas»): páginas, CSS, módulos, Three.js, etiquetas, el bundle de Transformers.js, las miniaturas de `vehiculos/`, manifest e iconos) y desde ahí lo sirve de la caché; el motor ONNX (`ort-*`, 39 MB) se guarda al primer uso en su propia caché; Hugging Face no se toca. Las páginas y los scripts de los workers salen con COOP/COEP (los hilos del motor); el `.wasm` sale tal cual para no perder su código compilado. Contesta su versión cuando la ficha se la pregunta. La versión del nombre de la caché la escribe `npm run sellar`. En el PC va primero a la red. |
+| `js/instalable.js` | Registra el service worker con ruta relativa (solo https o localhost) y enciende en el Garaje el botón "Hay una versión nueva, toca para actualizar" cuando hay una esperando; tocarlo la activa y recarga. Lo cargan las cuatro páginas (el visor, Trabajos, el tablero y Gastos). |
 | `iconos/` | Los iconos de la app (dibujo propio: carro naranja de perfil con la línea de la puerta y una gota de pintura): 192 y 512 normales y maskable, 180 para iPhone, y el `icono.svg` original. Se regeneran con `npm run iconos`. |
 | `herramientas/generar-iconos.mjs` | Dibuja el SVG y lo convierte a PNG con `sharp`, que ya está en `node_modules` porque lo trae Transformers.js (no es una dependencia nueva). |
 | `herramientas/sellar-version.mjs` | `npm run sellar`: escribe en `sw.js` la lista de archivos a precargar y una huella SHA-256 de su contenido (y otra del motor). Sin eso el navegador no ve que hay versión nueva. Exporta lo que usa la prueba. |
 | `js/tablero.js` | Los números: la semana del taller (lunes a domingo), `pagoDePieza`, `nominaSemanal`, `historial`, `indicadores` (con serie por semana), `pesos`, `pesosCortos` (la cifra que cabe encima de una barra: «4,6 M») y `textoParaQuitar` (la pregunta antes de desmarcar, con la plata, el pintor y la semana). Funciones puras, sin DOM, probadas en Node. Un carro de demostración solo le cuenta a un empleado de demostración. |
-| `js/tablero-pantalla.js` | La pantalla del tablero: pinta las cuatro pestañas (Vehículos sale de `MODELOS`; las otras, de lo que calcula `tablero.js`), "Ver en 3D" (no abre un carro real de placa DEM006), "Usar en un carro", el aviso del enlace de prueba, agrega y retira empleados, carga, quita o pone al día la demostración, y escoge de quién son los números (el interruptor «Del taller · Demostración» y su nota: lo real y la demostración nunca se suman). |
-| `js/demo.js` | La demostración, por fuera: `cargarDemo` (solo lo que falta: no pisa nada que ya esté; al carro de muestra que nadie tocó le pone sus piezas y pintores), `estadoDemo` y lo que se ofrece (`ofertaDeLaDemo`, siempre, también a medias, de otra semana o de una versión anterior, con `comoSeVen`: cuántos en 3D de verdad), `quitarLaDemostracion` (con escaneos y borrador), `actualizarLaDemostracion` (quitar y cargar de nuevo con las fechas de hoy), `numerosDeQuien` (los carros y empleados que cuentan: los del taller o los de la demostración, nunca juntos) y el carro de muestra de cada modelo (`carroDeMuestra`, sin pintores; `asegurarCarroDeMuestra`). Los carros y los empleados salen de `demo-taller.js`. |
+| `js/tablero-pantalla.js` | La pantalla del tablero: pinta sus tres pestañas y la pantalla «Modelos en 3D» (esta sale de `MODELOS`; las otras, de lo que calcula `tablero.js`), "Ver en 3D" (no abre un carro real de placa DEM006), "Usar en un carro", el aviso del enlace de prueba, agrega y retira empleados, carga, quita o pone al día la demostración, y escoge de quién son los números (el interruptor «Del taller · Demostración» y su nota: lo real y la demostración nunca se suman). |
+| `js/demo.js` | La demostración, por fuera: `cargarDemo` (solo lo que falta: no pisa nada que ya esté; al carro de muestra que nadie tocó le pone sus piezas y pintores), `estadoDemo` y lo que se ofrece (`ofertaDeLaDemo`, siempre, también a medias, de otra semana o de una versión anterior, con `comoSeVen`: cuántos en 3D de verdad), `quitarLaDemostracion` (con escaneos y borrador), `actualizarLaDemostracion` (quitar y cargar de nuevo con las fechas de hoy), `numerosDeQuien` (los carros y empleados que cuentan: los del taller o los de la demostración, nunca juntos) y el carro de muestra de cada modelo (`carroDeMuestra`, sin pintores; `asegurarCarroDeMuestra`). Los carros y los empleados salen de `demo-taller.js`. Desde el 5-dic-2026 (fase 3) cargar, quitar y poner al día incluyen los locales, los gastos y los recibos dibujados de `demo-gastos.js`; a una demostración cargada antes se le ofrece «Cargar los gastos de demostración»; `numerosDeQuien` recibe además `{ gastos, locales }` y los devuelve partidos igual; y las preguntas `PREGUNTA_AL_QUITAR` y `PREGUNTA_AL_PONER_AL_DIA` viven aquí, para que Trabajos, el tablero y Gastos pregunten lo mismo. |
 | `js/demo-taller.js` | El taller de demostración, por dentro (5-dic-2026): las tablas de los 34 carros (26 entregados en ocho semanas, 5 en curso, 3 pendientes), con el pintor o el latonero y la fecha de cada pieza, y los 5 empleados; `carrosDelTaller(ahora)` pone las fechas relativas a hoy. Todo con `demo: true`, placas DEM y nombres inventados. `pruebas/demo-taller.test.js` vigila las cuentas en seis fechas distintas (cualquier día de la semana), las cifras de noviembre del plan y que cada semana tenga quien cobre. |
 | `js/trabajos.js` | Trabajos en tres grupos (5-dic-2026), puro: `grupoDelCarro`, `partirTrabajos` (pendientes, en curso y hechos, con su orden y el corte de cinco semanas), `grupoInicial` (cuál se abre), `quienTrabaja` (el renglón «Latonería: … · Pinta: …» y las piezas sin pintor), `fechaDeEntrada` y los textos de un grupo vacío y de los entregados viejos. `pruebas/trabajos.test.js`. |
+| `gastos.html` | La pestaña Gastos (5-dic-2026): el letrero y las pestañas, el interruptor «Del taller · Demostración», las dos mitades («Insumos» y «Arriendo y servicios»; `?p=fijos` abre la segunda), la nota de que es control interno y no contabilidad, el bloque de la demostración, y tres hojas: la del gasto (una sola para la compra, el servicio y el pago del arriendo; también es donde se mira un gasto ya anotado), la del local y la foto del recibo a pantalla entera. El campo de la foto no lleva `capture` (ver «Trampas conocidas»). |
+| `js/gastos.js` | El modelo y la base de los gastos, sin DOM: `crearGasto` (insumo, arriendo, servicio u otro; solo un servicio puede estar sin pagar), `faltaEnElGasto` (lo que falta, con palabras del taller), `crearLocal`, las listas `INSUMOS` y `SERVICIOS`, `mesDe`, y las operaciones que `garaje.js` suma al almacén (`listarGastos`, `guardarGasto`, que guarda el gasto y la foto de su recibo en UNA transacción, `borrarGasto`, `verRecibo`, `listarLocales`, `guardarLocal`, `borrarLocal`, `quitarGastosDemo`). Crea los almacenes `gastos`, `locales` y `recibos` de **la versión 3 de la base** (`crearAlmacenesDeGastos`), sin tocar carros, fotos ni empleados. La foto del recibo va aparte del gasto, como las fotos de las piezas, y como bytes (`conexion-bd.js`). |
+| `js/gastos-cuentas.js` | Las cuentas y los textos de Gastos, puros: fechas («vie 4-dic», «Diciembre de 2026»), plata escrita (`pesosEscritos`, `miles`), cómo se nombra un gasto y sus letras, las compras por semana (`semanasDeCompras`) y sus filtros, el estado del arriendo de un local este mes (`estadoDelArriendo`: pagado, falta pagarlo, vencido, falta anotarlo o propio) y sus meses anteriores, los servicios por mes, lo que espera pago (`porPagar`) y **`salidasPorGastos(gastos, { inicio, fin })`**, lo que salió por gastos pagados en un período, partido en insumos, arriendo, servicios y otros: es lo que va a sumar el Panel de la fase 4. |
+| `js/gastos-pantalla.js` | La pantalla Gastos: lee el registro, escoge de quién son los gastos (`numerosDeQuien`), pinta las semanas, los locales y los servicios, y atiende las hojas (anotar, corregir, pagar el arriendo, la foto del recibo con `reducirFoto`, borrar). Un gasto o un local es de la vista donde se anota: mirando la demostración es de práctica, y la hoja lo dice y deja pasarlo a lo del taller. Sin Three.js. Deja `window.__gastos` para las pruebas. |
+| `js/demo-gastos.js` | Los gastos del taller de demostración (5-dic-2026): los dos locales, las compras de insumos de ocho semanas (por semanas hacia atrás desde hoy, como los carros), el arriendo y los servicios (por mes de calendario), y `reciboDibujado`, el recibo de cada uno: un dibujo SVG que dice «RECIBO DE DEMOSTRACIÓN», nunca la foto ni el nombre de un negocio de verdad. Todo con `demo: true`. Lo cargan y lo quitan `cargarDemo`, `quitarLaDemostracion` y `actualizarLaDemostracion` (`demo.js`). |
+| `css/negocio.css` | Los estilos de lo del negocio (Gastos, y desde la fase 4 el Panel), aparte de `estilos.css`, que ya pasa de 1.500 renglones: los botones de anotar, los grupos que se abren y se cierran, la fila de un gasto, la tarjeta de un local, las hojas y la foto del recibo. Solo con los colores de `:root`. |
+| `pruebas/gastos.test.js` | 23 pruebas: el modelo, la base (guardar con recibo, reemplazarlo, borrarlo; **subir de la versión 2 a la 3 sin perder nada**), las cuentas, y la demostración con las cifras del plan, sin sumarse nunca con lo real. |
+| `pruebas/gastos-pantalla.test.js` | 12 pruebas de la pantalla Gastos entera, con el módulo de verdad sobre `gastos.html` y el reloj parado en el 5-dic-2026: anotar con foto, corregir, borrar, la demostración con sus cifras, pagar el arriendo y un servicio, lo de práctica y lo de verdad, los locales, la vista compartida con el tablero y el navegador sin registro. |
+| `pruebas/dom-de-mentira.js` | El navegador de mentira de las pruebas de pantalla (no es una prueba): arma los nodos **leyendo el `.html` de verdad**, así un id mal escrito da `null` como en el navegador; `tocar()` no deja tocar lo que no se ve, lo apagado ni lo que queda debajo de una hoja abierta; los `<dialog>` avisan «close» después, como el navegador. No mira estilos: eso es de Edge sin ventana. Sirve tal cual para la pantalla del Panel. |
 | `css/estilos.css` | Colores como variables `--*` (incluidos los tres de estado), tema oscuro (luz de taller). Empieza con `[hidden] { display: none !important }` por una trampa conocida. |
 | `js/piezas.js` | El catálogo de piezas. Sin Three.js: lo usan el registro y la nómina. |
 | `js/carrocerias.js` | Los cuatro tipos de carrocería: medidas típicas, qué nombre toma cada pieza en cada uno (compuerta, costado del platón), y cómo se limpian las medidas del catálogo para dibujar (`RANGO_PARA_DIBUJAR`: fuera de él, la medida típica). Sin Three.js. |
 | `js/catalogo-carros.js` | GENERADO. Los carros que ruedan en Colombia: marca, línea, carrocería, medidas en mm, años, presencia y fuente. Se regenera con `herramientas/generar-catalogo.mjs`. |
 | `js/catalogo.js` | Buscar en el catálogo ("onix", "sedan onix", sin tildes), la entrada exacta de un carro y lo que el registro guarda de ella. |
 | `js/estado.js` | El texto de la orden para el asistente (con el nombre de pieza de la carrocería; numeradas solo las que faltan y las terminadas aparte) y la placa normalizada. Su modelo de selección fue el del visor del 15 de octubre; hoy lo reemplaza `garaje.js`, pero sigue probado. |
-| `js/garaje.js` | El registro: el modelo del carro (placa, marca, línea, carrocería, color, medidas, cobro, fecha de entrega, piezas con estado, trabajo, pintor y fecha) y del empleado como funciones puras, la tarifa (`TARIFA_PIEZA`), la regla de desmarcar (`seQuitaConUnToque`, `quitarPieza`), y el almacén en IndexedDB versión 2 (carros, fotos y empleados; `quitarDemo`). Sin DOM; probado en Node con `fake-indexeddb`. |
+| `js/garaje.js` | El registro: el modelo del carro (placa, marca, línea, carrocería, color, medidas, cobro, fecha de entrega, piezas con estado, trabajo, pintor y fecha) y del empleado como funciones puras, la tarifa (`TARIFA_PIEZA`), la regla de desmarcar (`seQuitaConUnToque`, `quitarPieza`), y el almacén en IndexedDB **versión 3** (carros, fotos y empleados; desde el 5-dic-2026, también gastos, locales y recibos, cuyas operaciones vienen de `js/gastos.js`; `quitarDemo` se lleva también los gastos de demostración, con sus recibos, y sus locales). Sin DOM; probado en Node con `fake-indexeddb`. |
 | `js/fotos.js` | Reducir una foto a 1280 px y sacarle la miniatura con canvas. La cuenta de medidas es pura y se prueba en Node. |
 | `js/color-foto.js` | El color de la pintura a partir de la foto (k-medias sobre el centro, descartando vidrios y llantas) y su nombre de taller (plateado, vinotinto...). La parte pura se prueba en Node. |
 | `js/reconocer.js` | El reconocedor en el navegador: CLIP (visión) sobre la foto, comparado con los vectores de texto de `js/etiquetas-clip.json`. `reconocerCarro` (carrocerías, líneas y marcas por la foto entera, más el vector de la foto), `reconocerMarcaPorLogo` (recortes alrededor del toque contra los logos), `reconocerMarcaCercaDePlaca` (la zona encima de la placa), `reconocerMarcaBarriendo` (la rejilla sin placa; se puede abortar), `reconocerMarcaEnFotoDeCerca` y `lineasDeMarca` (las familias de una marca ordenadas por parecido). Cede el turno al navegador antes de cada pasada (`cederTurno`) y decide cuántos hilos usa el motor (`hilosDelMotor`). |
@@ -1424,7 +1494,8 @@ Decisiones que conviene conocer:
 
 **Desde el 5-dic-2026 el plan vigente es `PLAN-NEGOCIO.md`** (el control del taller, en seis
 fases hasta el 16-dic-2026; la fase 1, nombre y diseño, y la fase 2, la demostración completa y Trabajos en
-tres grupos, quedaron hechas el 5-dic, sin publicar). La tabla de abajo
+tres grupos, quedaron hechas el 5-dic, sin publicar; la fase 3, Gastos con el arriendo y los recibos, también; sigue la fase 4,
+el Panel, con tope el lun 14-dic). La tabla de abajo
 es la del plan original de octubre, ya cumplido salvo la nube.
 
 Las fechas asumen que las decisiones de la sección siguiente están tomadas
@@ -1484,8 +1555,41 @@ escaneo
 
 ## Trampas conocidas
 
+- **La base pasó a la versión 3 y no tiene vuelta atrás** (5-dic-2026, fase 3). `VERSION_BD = 3` en `js/garaje.js` suma los
+  almacenes `gastos`, `locales` y `recibos`. Un teléfono que ya abrió la versión 3 no puede volver a abrir la base con una versión
+  de la app que pida la 2: IndexedDB contesta `VersionError` y la app no ve nada (los datos siguen ahí, pero esa versión no los
+  lee). Por eso, una vez publicada la fase 3, **no se publica encima una versión anterior**; un arreglo va siempre hacia adelante.
+  `pruebas/gastos.test.js` arma una base de la versión 2 a mano y comprueba que la subida conserva carros, fotos y empleados.
+- **La precarga quedó a 47 KB de su tope** (5-dic-2026). Con los seis archivos de Gastos pesa 4.147.196 bytes (86 archivos) y
+  `pruebas/instalable.test.js` falla al pasar de 4 MiB (4.194.304). El Panel de la fase 4 no cabe en ese margen. **Lo primero de la
+  fase 4** es quitar las cuatro miniaturas viejas de `vehiculos/` que ninguna entrada de la tabla usa (unos 105 KB; está anotado
+  más abajo, en la trampa de las miniaturas) con su parte de `vehiculos/CREDITOS.txt`. Subir el tope sin mirar es la salida mala:
+  todo lo de la precarga se baja de una vez al instalar.
+- **El campo de la foto del recibo no lleva `capture`** (`gastos.html`), a propósito: con `capture` el celular solo deja tomar la
+  foto, y el recibo del arriendo suele ser un pantallazo de la transferencia que ya está en la galería. El de las fotos de las
+  piezas sí lo lleva, porque esas siempre se toman en el momento.
+- **Un recibo en PDF no entra**: la hoja contesta «Eso no es una foto. Si el recibo está en PDF, tómale un pantallazo y escoge el
+  pantallazo». La app guarda imágenes, reducidas a 1.280 px como las fotos de las piezas; si el celular no tiene memoria de imagen
+  para reducirla, la guarda como vino (puede pesar varios megas) en vez de perderla.
+- **Los gastos y los recibos viven solo en el teléfono, y todavía no hay copia de seguridad** (es de la fase 5). Borrar los datos
+  del navegador, desinstalar la app en iPhone o perder el teléfono se lleva los recibos. La nota de la pantalla lo dice («se
+  guardan solo en este teléfono»); no promete más.
+- **Abrir una hoja con `showModal()` pone el cursor en el primer campo**, y en el celular eso saca el teclado. En el pago del
+  arriendo el primer campo es el valor, que ya viene escrito: el teclado tapaba media hoja cuando lo que faltaba era la foto. Por
+  eso el título de la hoja lleva `tabindex="-1"` y recibe el foco al abrir (`abrirForma`, en `js/gastos-pantalla.js`). Una hoja
+  nueva cuyo primer campo sí hay que escribir (el nombre de un local) se deja con el cursor en el campo.
+- **El aviso «close» de un `<dialog>` llega después de `close()`**, no adentro: lo que la pantalla limpia al cerrar (la hoja en
+  curso, la dirección de la foto) pasa una vuelta más tarde. `pruebas/dom-de-mentira.js` lo imita, para que una prueba no pase en
+  verde por un orden que el navegador no da.
+- **`js/demo.js` y `pruebas/tablero.test.js` están en CRLF; casi todo lo demás, en LF.** Y `grep -c $'\r'` de Git Bash contesta 0
+  aunque el archivo sea CRLF: los finales de renglón se miran leyendo los bytes (con Python o con Node), no con `grep`. Un parche
+  que busca un texto de varios renglones tiene que comparar sin los `\r` y escribir con los que el archivo ya tenía.
+- **La demostración de Gastos tiene dos relojes** (`js/demo-gastos.js`): las compras van por semanas hacia atrás desde hoy, como
+  los carros, y el arriendo y los servicios van por mes de calendario. Las cifras del plan (noviembre, la semana del 30-nov) solo
+  salen exactas cargándola en esa semana; `pruebas/gastos.test.js` vigila además que cualquier día del mes dé algo coherente (nada
+  pagado en el futuro, un solo pago de arriendo por local y mes).
 - **El nombre y los colores viven en más de un sitio** (5-dic-2026). «Cabina» está en `js/marca.js`, en el `<title>` y el
-  `apple-mobile-web-app-title` de las tres páginas y en el manifest. El negro del letrero (`--letrero`) y el carbón del fondo
+  `apple-mobile-web-app-title` de las cuatro páginas (desde el 5-dic, también `gastos.html`) y en el manifest. El negro del letrero (`--letrero`) y el carbón del fondo
   (`--fondo`) están además escritos a mano donde el CSS no llega: el `theme-color` de las páginas, el manifest, `js/visor.js`,
   `js/piso-vitrina.js` y `herramientas/generar-iconos.mjs` (después de cambiarlos ahí, `npm run iconos`).
   `pruebas/letrero.test.js` falla si alguno se separa. Lo que NO se renombra nunca: el `id` del manifest (`taller-pintura`), la

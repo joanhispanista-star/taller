@@ -21,6 +21,7 @@ import { PIEZAS } from '../js/piezas.js';
 import { nombreDeColor } from '../js/color-foto.js';
 import { nominaSemanal, semanaDe } from '../js/tablero.js';
 import { actualizarLaDemostracion, asegurarCarroDeMuestra, cargarDemo, carroDeMuestra, carrosDemo, comoSeVen, empleadosDemo, estadoDemo, numerosDeQuien, ofertaDeLaDemo, quitarLaDemostracion } from '../js/demo.js';
+import { gastosDelTaller } from '../js/demo-gastos.js';
 import { lineaConLaMarcaDeMas } from '../js/ficha-carro.js';
 
 const CAPTIVA = MODELOS[0];
@@ -184,7 +185,7 @@ test('la demostración dice lo que hay y ofrece lo que falta: nada, a medias, en
   assert.equal(oferta.accion, 'cargar');
   assert.equal(oferta.boton, 'Cargar demostración');
   // Dice cuántos salen en 3D de verdad: Joan pidió carros reales. Desde el 5-dic son 15, las Spark, los Logan y las Captiva del taller de demostración.
-  assert.equal(oferta.texto, 'Para ver la app como la tendría un taller andando puedes cargar la demostración: 34 carros de las últimas ocho semanas (pendientes, en curso y entregados) y 5 empleados, con quién pintó cada pieza. De los carros, 15 en 3D de verdad (la Spark, el Logan y la Captiva) y 19 con la carrocería de referencia. Todo es inventado y se quita en bloque cuando quieras.');
+  assert.equal(oferta.texto, 'Para ver la app como la tendría un taller andando puedes cargar la demostración: 34 carros de las últimas ocho semanas (pendientes, en curso y entregados), 5 empleados, con quién pintó cada pieza, y los gastos de esas semanas (insumos, arriendo de dos locales y servicios). De los carros, 15 en 3D de verdad (la Spark, el Logan y la Captiva) y 19 con la carrocería de referencia. Todo es inventado y se quita en bloque cuando quieras.');
   assert.equal('oculto' in oferta, false, 'se ofrece siempre, también en el Garaje con carros reales: decisión de Joan');
 
   // Solo DEM006 (de "Ver en 3D"), con un carro real: se puede cargar el resto o quitarla, y dice cómo se ven los que faltan.
@@ -194,14 +195,15 @@ test('la demostración dice lo que hay y ofrece lo que falta: nada, a medias, en
   assert.equal(oferta.boton, 'Cargar el resto');
   assert.equal(oferta.accion, 'cargar');
   assert.equal(oferta.quitarAparte, true);
-  assert.equal(oferta.texto, 'Hay 1 carro de demostración (el marcado «demo»). Puedes cargar los otros: 33 carros y 5 empleados (de esos, 14 en 3D de verdad: la Spark, el Logan y la Captiva, y 19 con la carrocería de referencia). Lo real no se toca, ni al cargar ni al quitar.');
+  assert.equal(oferta.texto, 'Hay 1 carro de demostración (el marcado «demo»). Puedes cargar los otros: 33 carros y 5 empleados (de esos, 14 en 3D de verdad: la Spark, el Logan y la Captiva, y 19 con la carrocería de referencia), y los gastos del taller de demostración. Lo real no se toca, ni al cargar ni al quitar.');
   assert.ok(!/Falta/.test(oferta.texto), '"falta" suena a que algo se dañó');
 
   await cargarDemo(almacen, HOY);
   oferta = ofertaDeLaDemo(await estadoDemo(almacen, HOY), { ahora: HOY });
   assert.equal(oferta.accion, 'quitar');
   assert.equal(oferta.quitarAparte, false);
-  assert.equal(oferta.texto, 'Hay 34 carros y 5 empleados de demostración (los marcados «demo»). Lo real no se toca al quitarlos.');
+  // Desde la fase 3 la demostración trae gastos, y quitarla se los lleva: el texto lo dice.
+  assert.equal(oferta.texto, 'Hay 34 carros y 5 empleados de demostración, con sus gastos (los marcados «demo»). Lo real no se toca al quitarlos.');
   almacen.cerrar();
 });
 
@@ -220,7 +222,7 @@ test('una demostración de otra semana, o de la versión anterior, se ofrece pon
   assert.equal(estado.semanaDeCarga, '9 nov al 15 nov');
   let oferta = ofertaDeLaDemo(estado, { ahora: LUNES });
   assert.deepEqual({ accion: oferta.accion, boton: oferta.boton, quitarAparte: oferta.quitarAparte }, { accion: 'actualizar', boton: 'Poner la demostración al día', quitarAparte: true });
-  assert.equal(oferta.texto, 'Hay 34 carros y 5 empleados de demostración (los marcados «demo»), cargados la semana del 9 nov al 15 nov: sus fechas ya no son de esta semana. Ponerla al día la quita y la carga de nuevo con las fechas de hoy: lo que hayas marcado en esos carros se pierde. Lo real no se toca.');
+  assert.equal(oferta.texto, 'Hay 34 carros y 5 empleados de demostración, con sus gastos (los marcados «demo»), cargados la semana del 9 nov al 15 nov: sus fechas ya no son de esta semana. Ponerla al día la quita y la carga de nuevo con las fechas de hoy: lo que hayas marcado o anotado en ella se pierde. Lo real no se toca.');
 
   // Alguien le marcó el bómper a DEM003: ponerla al día se lo lleva (la pantalla lo avisa antes), y lo real queda igual.
   const dem = await almacen.obtener('DEM003');
@@ -228,7 +230,7 @@ test('una demostración de otra semana, o de la versión anterior, se ofrece pon
   await almacen.guardar(dem);
   const local = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
   const hecho = await actualizarLaDemostracion(almacen, { local, abrirEscaneos: async () => ({ borrar: async () => {} }) }, LUNES);
-  assert.deepEqual(hecho, { carros: 34, empleados: 5, puestosAlDia: 0 });
+  assert.deepEqual(hecho, { carros: 34, empleados: 5, puestosAlDia: 0, gastos: gastosDelTaller(LUNES).length, locales: 2 });
   assert.equal((await almacen.obtener('DEM003')).piezas['bomper-del'], undefined);
   assert.deepEqual(await almacen.obtener('JPX248'), antes);
   estado = await estadoDemo(almacen, LUNES);
@@ -247,7 +249,7 @@ test('una demostración de otra semana, o de la versión anterior, se ofrece pon
   assert.equal(estado.semanaDeCarga, '');
   oferta = ofertaDeLaDemo(estado, { ahora: HOY });
   assert.equal(oferta.accion, 'actualizar');
-  assert.equal(oferta.texto, 'Hay 8 carros y 3 empleados de demostración (los marcados «demo»), de una versión anterior de la app: la de ahora es un taller completo, con 34 carros de ocho semanas y 5 empleados. Ponerla al día la quita y la carga de nuevo con las fechas de hoy: lo que hayas marcado en esos carros se pierde. Lo real no se toca.');
+  assert.equal(oferta.texto, 'Hay 8 carros y 3 empleados de demostración (los marcados «demo»), de una versión anterior de la app: la de ahora es un taller completo, con 34 carros de ocho semanas, 5 empleados y sus gastos. Ponerla al día la quita y la carga de nuevo con las fechas de hoy: lo que hayas marcado o anotado en ella se pierde. Lo real no se toca.');
   viejo.cerrar();
 
   // Solo carros de muestra de «Ver en 3D», sin empleados: no hay demostración cargada, así que no es «de antes».
@@ -267,7 +269,7 @@ test('quitar la demostración se lleva DEM006, sus escaneos y su borrador, y dej
   const local = { getItem: (k) => guardado.get(k) ?? null, setItem: (k, v) => guardado.set(k, v), removeItem: (k) => guardado.delete(k) };
   const borrados = [];
   const quitado = await quitarLaDemostracion(almacen, { local, abrirEscaneos: async () => ({ borrar: async (placa) => borrados.push(placa) }) });
-  assert.deepEqual(quitado, { carros: 34, empleados: 5 });
+  assert.deepEqual(quitado, { carros: 34, empleados: 5, gastos: gastosDelTaller(HOY).length, locales: 2 });
   assert.deepEqual((await almacen.listar()).map((c) => c.placa), ['JPX248']);
   assert.deepEqual(await almacen.obtener('JPX248'), antes);
   assert.equal(guardado.has(CLAVE_GUARDADO), false, 'el visor sin placa la volvería a crear');
@@ -370,7 +372,7 @@ test('la pestaña Vehículos: una tarjeta por modelo, sin "Los que siguen", y "V
 
   assert.equal(nodo('vehiculos').hidden, false);
   assert.equal(nodo('empleados').hidden, true);
-  assert.equal(nodo('subtitulo').textContent, 'Vehículos');
+  assert.equal(nodo('subtitulo').textContent, 'Modelos en 3D');
   const tarjetas = nodo('vehiculos-lista').children;
   assert.equal(tarjetas.length, MODELOS.length);
   const foto = tarjetas[0].buscar((n) => n.tagName === 'IMG');
@@ -437,9 +439,9 @@ test('"Cargar el resto" no pisa lo que se marcó en DEM006, ni vuelve a cargar l
   dem.piezas.techo = { estado: 'pendiente', desde: HOY.toISOString(), trabajo: 'pintura', pintor: '' };
   await almacen.guardar(dem, '2026-11-09T15:00:00.000Z');
   const antes = await almacen.obtener('DEM006');
-  assert.deepEqual(await cargarDemo(almacen, HOY), { carros: 33, empleados: 5, puestosAlDia: 0 });
+  assert.deepEqual(await cargarDemo(almacen, HOY), { carros: 33, empleados: 5, puestosAlDia: 0, gastos: gastosDelTaller(HOY).length, locales: 2 });
   assert.deepEqual(await almacen.obtener('DEM006'), antes, 'el techo y su fecha se quedan');
-  assert.deepEqual(await cargarDemo(almacen, HOY), { carros: 0, empleados: 0, puestosAlDia: 0 });
+  assert.deepEqual(await cargarDemo(almacen, HOY), { carros: 0, empleados: 0, puestosAlDia: 0, gastos: 0, locales: 0 });
   almacen.cerrar();
 });
 
@@ -450,7 +452,7 @@ test('el carro de muestra que nadie tocó recibe a sus pintores al cargar la dem
   await asegurarCarroDeMuestra(almacen, CAPTIVA, HOY);
   // Cambiarle el color o la versión en la ficha no es marcarle piezas: se pone al día y eso se queda.
   await almacen.guardar({ ...(await almacen.obtener('DEM006')), color: '#b8232a', version: 'Premier' });
-  assert.deepEqual(await cargarDemo(almacen, HOY), { carros: 33, empleados: 5, puestosAlDia: 1 });
+  assert.deepEqual(await cargarDemo(almacen, HOY), { carros: 33, empleados: 5, puestosAlDia: 1, gastos: gastosDelTaller(HOY).length, locales: 2 });
   const dem = await almacen.obtener('DEM006');
   assert.deepEqual(dem.piezas, carrosDemo(HOY).find((c) => c.placa === 'DEM006').piezas);
   assert.ok(Object.values(dem.piezas).every((p) => p.pintor));
@@ -458,7 +460,7 @@ test('el carro de muestra que nadie tocó recibe a sus pintores al cargar la dem
   assert.equal(dem.version, 'Premier');
   assert.equal(dem.demo, true);
   // Ya está al día: otra carga no lo vuelve a tocar.
-  assert.deepEqual(await cargarDemo(almacen, HOY), { carros: 0, empleados: 0, puestosAlDia: 0 });
+  assert.deepEqual(await cargarDemo(almacen, HOY), { carros: 0, empleados: 0, puestosAlDia: 0, gastos: 0, locales: 0 });
   almacen.cerrar();
 
   // El de la versión publicada hasta el 4-dic traía otras piezas, las del lado derecho. Sin tocar, también se pone al día...
@@ -590,7 +592,7 @@ test('los números son los del taller o los de la demostración, nunca los dos s
   const resumen = (n) => [n.vista, n.elegir, n.carros.length, n.empleados.length, Boolean(n.nota)];
 
   // Un teléfono sin nada: lo del taller, vacío, sin nada que escoger ni que advertir.
-  assert.deepEqual(numerosDeQuien([], []), { vista: 'real', elegir: false, carros: [], empleados: [], nota: '' });
+  assert.deepEqual(numerosDeQuien([], []), { vista: 'real', elegir: false, carros: [], empleados: [], gastos: [], locales: [], nota: '' });
   // Solo lo del taller: aunque alguien haya escogido «Demostración» antes de quitarla.
   assert.deepEqual(resumen(numerosDeQuien([real], [marta], 'demo')), ['real', false, 1, 1, false]);
   // Solo la demostración: son sus números, y se dice que son inventados.

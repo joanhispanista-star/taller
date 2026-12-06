@@ -13,7 +13,7 @@ import { CLAVE_GUARDADO, normalizarPlaca } from './estado.js';
 import { tituloDePagina } from './marca.js';
 import { MODELOS, MODELOS_EN_OBRA, anosDelModelo, colorQueSeVe, datosParaUsarModelo, modeloParecido, modeloQueLeToca, partesDelCredito, textosDeLaTarjeta } from './modelos-catalogo.js';
 import { etiquetaDeSemana, historial, indicadores, nominaSemanal, pesos, pesosCortos, semanaDe } from './tablero.js';
-import { actualizarLaDemostracion, asegurarCarroDeMuestra, cargarDemo, carroDeMuestra, estadoDemo, numerosDeQuien, ofertaDeLaDemo, quitarLaDemostracion } from './demo.js';
+import { PREGUNTA_AL_PONER_AL_DIA, PREGUNTA_AL_QUITAR, actualizarLaDemostracion, asegurarCarroDeMuestra, cargarDemo, carroDeMuestra, estadoDemo, numerosDeQuien, ofertaDeLaDemo, quitarLaDemostracion } from './demo.js';
 import { porQueNoSeVeria } from './enlace-prueba.js';
 
 const $ = (id) => document.getElementById(id);
@@ -72,7 +72,9 @@ const ui = {
 };
 
 const PESTANAS = ['vehiculos', 'empleados', 'historial', 'indicadores'];
-const TITULOS = { vehiculos: 'Vehículos', empleados: 'Empleados', historial: 'Historial', indicadores: 'Indicadores' };
+// «Modelos en 3D»: la sección se sigue llamando `vehiculos` (y su enlace, ?p=vehiculos), pero en pantalla dejó de
+// ser la pestaña «Vehículos» el 5-dic-2026: se llega desde el botón de Trabajos.
+const TITULOS = { vehiculos: 'Modelos en 3D', empleados: 'Empleados', historial: 'Historial', indicadores: 'Indicadores' };
 
 let almacen = null;
 let carros = [];
@@ -701,13 +703,13 @@ async function demoHacer(accion, boton) {
   boton.disabled = true;
   try {
     if (accion === 'quitar') {
-      if (!confirm('¿Quitar los carros y empleados de demostración? Lo real se queda.')) return;
+      if (!confirm(PREGUNTA_AL_QUITAR)) return;
       await quitarLaDemostracion(almacen);
       preferir('real');
     } else {
       if (accion === 'actualizar') {
         // La que hay es de otra semana o de una versión anterior (demo.js, `deAntes`): se cambia entera.
-        if (!confirm('¿Poner la demostración al día? Se quitan sus carros y empleados y se cargan de nuevo con las fechas de hoy: lo que hayas marcado en ellos se pierde. Lo real se queda.')) return;
+        if (!confirm(PREGUNTA_AL_PONER_AL_DIA)) return;
         await actualizarLaDemostracion(almacen);
       } else {
         await cargarDemo(almacen);

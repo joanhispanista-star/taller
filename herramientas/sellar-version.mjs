@@ -43,7 +43,7 @@ function listar(raiz, carpeta, filtro) {
 export function archivosApp(raiz = RAIZ) {
   return [
     './',
-    ...listar(raiz, '', (n) => /^(index|garaje|tablero)\.html$/.test(n) || n === 'manifest.webmanifest'),
+    ...listar(raiz, '', (n) => /^(index|garaje|tablero|gastos)\.html$/.test(n) || n === 'manifest.webmanifest'),
     ...listar(raiz, 'css', (n) => n.endsWith('.css')),
     ...listar(raiz, 'js', (n) => n.endsWith('.js') || n.endsWith('.json')),
     // El carro nuevo, en prueba: listar() no entra a subcarpetas, y sin esto el enlace no abriría sin señal.

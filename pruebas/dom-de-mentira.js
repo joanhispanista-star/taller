@@ -1,0 +1,331 @@
+// Un navegador de mentira para probar una pantalla entera sin abrir ninguno: el módulo de verdad de la pantalla
+// (js/…-pantalla.js) corriendo sobre la página de verdad, leída de su .html. No es una prueba (el nombre no termina
+// en .test.js): es la herramienta de las pruebas de pantalla. Nació con la de Gastos (fase 3, 5-dic-2026).
+//
+// Por qué leer el .html y no fabricar los nodos a medida que la pantalla los pide (como hace vehiculos.test.js): así
+// un id mal escrito da null, como en el navegador, y el módulo revienta al cargar en vez de pasar en verde sobre un
+// nodo inventado. Y lo que arranca escondido en la página (`hidden`) arranca escondido aquí.
+//
+// Lo que imita:
+// - Los oyentes (click, input, change, submit, close) y el foco.
+// - `tocar()` hace de dedo y no de programa: no deja tocar lo que no se ve (ni lo escondido, ni lo que está dentro de
+//   una hoja cerrada o de un grupo cerrado), ni un botón apagado, ni lo que queda debajo de una hoja abierta. Una
+//   prueba que «toca» algo que la persona no puede tocar no prueba nada.
+// - Los <dialog>: showModal() dos veces seguidas falla, como en el navegador, y el aviso «close» llega DESPUÉS de
+//   close(), no adentro (el navegador lo deja para la siguiente vuelta).
+// - Los <details>: el toque en el <summary> abre o cierra el grupo después de avisar a los oyentes.
+// - El botón de enviar (type="submit") envía su formulario; la casilla cambia y avisa.
+//
+// Lo que NO imita: las hojas de estilo. Que algo de verdad no se vea, que quepa en un celular de 320 px o que se
+// pueda leer lo mira Edge sin ventana (pruebas/datos-externos/fase3-gastos/capturar.mjs), no esto.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const SIN_CIERRE = new Set(['meta', 'link', 'input', 'img', 'br', 'hr']);
+// Espacios, tabuladores y saltos de renglón, seguidos: en la página valen por un solo espacio.
+const BLANCOS = new RegExp('[ ' + String.fromCharCode(9, 10, 13) + ']+', 'g');
+
+export class Nodo {
+  constructor(etiqueta = 'div', documento = null) {
+    this.tagName = etiqueta.toUpperCase();
+    this.documento = documento;
+    this.id = '';
+    this.padre = null;
+    this.children = [];
+    this.oyentes = {};
+    this.style = {};
+    this.dataset = {};
+    this.atributos = {};
+    this.hidden = false;
+    this.disabled = false;
+    this.className = '';
+    this.type = '';
+    this.value = '';
+    this.checked = false;
+    this.open = false;
+    this.files = null;
+    this.toques = 0;
+    this.suTexto = '';
+  }
+
+  // Como en el navegador: leerlo da todo el texto de adentro; ponerlo borra lo que había adentro.
+  get textContent() {
+    return this.suTexto + this.children.map((h) => h.textContent).join('');
+  }
+  set textContent(valor) {
+    for (const h of this.children) h.padre = null;
+    this.children = [];
+    this.suTexto = valor === null || valor === undefined ? '' : String(valor);
+  }
+
+  addEventListener(tipo, oyente) {
+    (this.oyentes[tipo] ||= []).push(oyente);
+  }
+
+  // Avisa a todos los oyentes, uno tras otro y sin esperar (como el navegador), y devuelve lo que cada uno devolvió:
+  // las promesas de los que guardan o borran, para que la prueba pueda esperar a que terminen.
+  despachar(tipo) {
+    const evento = { type: tipo, target: this, preventDefault() {} };
+    return (this.oyentes[tipo] || []).map((oyente) => oyente(evento));
+  }
+
+  // El click que da un programa (el.click()), no el dedo: el dedo es tocar(). La pantalla lo usa para abrir el
+  // selector de archivos; aquí solo queda anotado en `toques`.
+  click() {
+    this.toques += 1;
+    this.despachar('click');
+  }
+
+  focus() {
+    if (this.documento) this.documento.activeElement = this;
+  }
+
+  append(...nodos) {
+    for (const n of nodos) {
+      const hijo = typeof n === 'string' ? Object.assign(new Nodo('#texto', this.documento), { suTexto: n }) : n;
+      if (hijo.padre) hijo.padre.children = hijo.padre.children.filter((h) => h !== hijo);
+      hijo.padre = this;
+      this.children.push(hijo);
+    }
+  }
+
+  replaceChildren(...nodos) {
+    for (const h of this.children) h.padre = null;
+    this.children = [];
+    this.append(...nodos);
+  }
+
+  setAttribute(nombre, valor) {
+    this.atributos[nombre] = String(valor);
+  }
+  getAttribute(nombre) {
+    return this.atributos[nombre] ?? null;
+  }
+  removeAttribute(nombre) {
+    delete this.atributos[nombre];
+  }
+  querySelectorAll() {
+    return [];
+  }
+
+  showModal() {
+    if (this.open) throw new Error('InvalidStateError: showModal() sobre una hoja que ya está abierta (' + this.senas + ')');
+    this.open = true;
+    if (this.documento) this.documento.modales.push(this);
+  }
+
+  close() {
+    if (!this.open) return;
+    this.open = false;
+    if (this.documento) this.documento.modales = this.documento.modales.filter((m) => m !== this);
+    // El navegador no avisa «close» dentro de close(): lo deja para después. Quien cuente con lo contrario falla aquí.
+    setTimeout(() => this.despachar('close'), 0);
+  }
+
+  dentroDe(otro) {
+    for (let n = this; n; n = n.padre) if (n === otro) return true;
+    return false;
+  }
+
+  // Si la persona lo tiene a la vista: ni él ni nada de lo que lo contiene está escondido, cerrado o suelto (un nodo
+  // que la pantalla creó y nunca puso en la página no se ve).
+  get seVe() {
+    if (this.hidden) return false;
+    if (this.tagName === 'DIALOG' && !this.open) return false;
+    const p = this.padre;
+    if (!p) return Boolean(this.documento) && this.documento.raiz === this;
+    if (p.tagName === 'DETAILS' && !p.open && this.tagName !== 'SUMMARY') return false;
+    return p.seVe;
+  }
+
+  // Si se puede tocar: con una hoja abierta, solo lo que está dentro de la de encima.
+  get alAlcance() {
+    const encima = this.documento ? this.documento.modales.at(-1) : null;
+    return !encima || this.dentroDe(encima);
+  }
+
+  // Lo que se lee: el texto de adentro sin lo escondido, sin las hojas cerradas y sin lo de adentro de un grupo
+  // cerrado (de ese solo se lee su título). Los pedazos van separados por un espacio.
+  get texto() {
+    const partes = [this.suTexto.replace(BLANCOS, ' ').trim()];
+    for (const h of this.children) {
+      if (h.hidden) continue;
+      if (h.tagName === 'DIALOG' && !h.open) continue;
+      if (this.tagName === 'DETAILS' && !this.open && h.tagName !== 'SUMMARY') continue;
+      partes.push(h.texto);
+    }
+    return partes.filter(Boolean).join(' ');
+  }
+
+  // Unas señas del nodo, para que un fallo diga cuál fue.
+  get senas() {
+    const texto = this.textContent.replace(BLANCOS, ' ').trim();
+    return '<' + this.tagName.toLowerCase() + (this.id ? '#' + this.id : '') + (this.className ? '.' + this.className.split(' ').join('.') : '') + '>' + (texto ? ' «' + texto.slice(0, 50) + '»' : '');
+  }
+
+  buscar(condicion) {
+    if (condicion(this)) return this;
+    for (const h of this.children) {
+      const r = h.buscar(condicion);
+      if (r) return r;
+    }
+    return null;
+  }
+
+  todos(condicion, hallados = []) {
+    if (condicion(this)) hallados.push(this);
+    for (const h of this.children) h.todos(condicion, hallados);
+    return hallados;
+  }
+}
+
+// La página, de texto a árbol. Es un analizador de juguete: sirve para las páginas de esta app (etiquetas bien
+// cerradas, atributos entre comillas dobles, sin entidades), y si algún día no sirve, lo dice en vez de adivinar.
+function analizar(html, documento) {
+  const sinComentarios = html
+    .split('<!--')
+    .map((trozo, i) => {
+      if (!i) return trozo;
+      const fin = trozo.indexOf('-->');
+      assert.ok(fin >= 0, 'un comentario de la página no cierra');
+      return trozo.slice(fin + 3);
+    })
+    .join('');
+  const etiquetas = /<([/]?)([a-zA-Z][a-zA-Z0-9]*)((?:"[^"]*"|[^>"])*)>/g;
+  const atributo = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)(?:="([^"]*)")?/g;
+  const raiz = new Nodo('#documento', documento);
+  const pila = [raiz];
+  let ultimo = 0;
+  const ponerTexto = (hasta) => {
+    const texto = sinComentarios.slice(ultimo, hasta).replace(BLANCOS, ' ');
+    // El <!doctype html> y los espacios entre etiquetas no son texto de la página.
+    if (texto.trim() && !texto.trim().startsWith('<!')) pila.at(-1).append(texto);
+  };
+  let m;
+  while ((m = etiquetas.exec(sinComentarios))) {
+    ponerTexto(m.index);
+    ultimo = etiquetas.lastIndex;
+    const etiqueta = m[2].toLowerCase();
+    if (m[1]) {
+      const abierta = pila.pop();
+      assert.equal(abierta.tagName.toLowerCase(), etiqueta, 'la página cierra </' + etiqueta + '> donde tocaba cerrar ' + abierta.senas);
+      continue;
+    }
+    const nodo = new Nodo(etiqueta, documento);
+    let a;
+    atributo.lastIndex = 0;
+    while ((a = atributo.exec(m[3]))) {
+      const [, nombre, valor = ''] = a;
+      nodo.atributos[nombre] = valor;
+      if (nombre === 'id') nodo.id = valor;
+      else if (nombre === 'class') nodo.className = valor;
+      else if (nombre === 'hidden') nodo.hidden = true;
+      else if (nombre === 'disabled') nodo.disabled = true;
+      else if (nombre === 'checked') nodo.checked = true;
+      else if (['type', 'value', 'placeholder', 'href', 'src', 'accept', 'max', 'alt'].includes(nombre)) nodo[nombre] = valor;
+    }
+    pila.at(-1).append(nodo);
+    if (!SIN_CIERRE.has(etiqueta)) pila.push(nodo);
+  }
+  assert.equal(pila.length, 1, 'a la página le quedó abierta ' + pila.at(-1).senas);
+  return raiz;
+}
+
+// Pone la página como si el navegador la acabara de abrir: document, location, history, los dos almacenes y confirm.
+// `local` y `sesion` son Map (lo que habría en localStorage y en sessionStorage). `confirmar(pregunta)` contesta los
+// confirm(); las preguntas quedan en `pagina.preguntas`, para mirar qué se le preguntó a la persona.
+// Devuelve { documento, n(id), preguntas }: n(id) da el nodo, y falla si la página no lo tiene.
+export function ponerPagina({ archivo, url, local = new Map(), sesion = new Map(), confirmar = () => true }) {
+  const documento = { raiz: null, title: '', activeElement: null, modales: [] };
+  documento.raiz = analizar(readFileSync(archivo, 'utf8'), documento);
+  const repetidos = documento.raiz.todos((x) => x.id).map((x) => x.id).filter((id, i, todos) => todos.indexOf(id) !== i);
+  assert.deepEqual(repetidos, [], 'la página repite ids');
+  const titulo = documento.raiz.buscar((x) => x.tagName === 'TITLE');
+  documento.title = titulo ? titulo.textContent : '';
+  documento.body = documento.raiz.buscar((x) => x.tagName === 'BODY');
+  documento.getElementById = (id) => documento.raiz.buscar((x) => x.id === id);
+  documento.createElement = (etiqueta) => new Nodo(etiqueta, documento);
+
+  const almacenDe = (mapa) => ({
+    getItem: (clave) => mapa.get(clave) ?? null,
+    setItem: (clave, valor) => mapa.set(clave, String(valor)),
+    removeItem: (clave) => mapa.delete(clave),
+  });
+  const preguntas = [];
+  globalThis.window = globalThis;
+  globalThis.document = documento;
+  globalThis.location = { href: url };
+  globalThis.history = { replaceState: (estado, nada, nueva) => (globalThis.location.href = String(nueva)) };
+  globalThis.localStorage = almacenDe(local);
+  globalThis.sessionStorage = almacenDe(sesion);
+  globalThis.confirm = (pregunta) => {
+    preguntas.push(pregunta);
+    return Boolean(confirmar(pregunta));
+  };
+
+  const n = (id) => {
+    const nodo = documento.getElementById(id);
+    assert.ok(nodo, 'la página no tiene #' + id);
+    return nodo;
+  };
+  return { documento, n, preguntas };
+}
+
+export const espera = (ms = 5) => new Promise((listo) => setTimeout(listo, ms));
+
+function sePuedeUsar(nodo, que) {
+  assert.ok(nodo, 'no hay qué ' + que);
+  assert.ok(nodo.seVe, 'no se puede ' + que + ' lo que no se ve: ' + nodo.senas);
+  assert.ok(!nodo.disabled, 'no se puede ' + que + ' lo que está apagado: ' + nodo.senas);
+  assert.ok(nodo.alAlcance, 'no se puede ' + que + ' lo que queda debajo de una hoja abierta: ' + nodo.senas);
+}
+
+// Espera a lo que los oyentes dejaron andando (guardar, recargar, pintar) y a los avisos que el navegador da después
+// (el «close» de una hoja).
+async function terminar(pendientes) {
+  await Promise.all(pendientes);
+  await espera();
+}
+
+// El dedo. Toca el nodo como lo tocaría una persona y espera a que la pantalla termine lo que el toque desató.
+export async function tocar(nodo) {
+  sePuedeUsar(nodo, 'tocar');
+  // La casilla ya cambió cuando sus oyentes se enteran.
+  const casilla = nodo.tagName === 'INPUT' && nodo.type === 'checkbox';
+  if (casilla) nodo.checked = !nodo.checked;
+  nodo.toques += 1;
+  const pendientes = nodo.despachar('click');
+  if (casilla) pendientes.push(...nodo.despachar('input'), ...nodo.despachar('change'));
+  if (nodo.tagName === 'SUMMARY' && nodo.padre && nodo.padre.tagName === 'DETAILS') nodo.padre.open = !nodo.padre.open;
+  if (nodo.tagName === 'BUTTON' && nodo.type === 'submit') {
+    let forma = nodo.padre;
+    while (forma && forma.tagName !== 'FORM') forma = forma.padre;
+    if (forma) pendientes.push(...forma.despachar('submit'));
+  }
+  await terminar(pendientes);
+}
+
+// Escribir en un campo: queda lo escrito (reemplaza lo que había) y el campo avisa, como al teclear.
+export async function escribir(nodo, texto) {
+  sePuedeUsar(nodo, 'escribir en');
+  nodo.value = String(texto);
+  await terminar(nodo.despachar('input'));
+}
+
+// Escoger en una lista (<select>) o cambiar un campo de fecha: queda el valor y el campo avisa el cambio.
+export async function escoger(nodo, valor) {
+  sePuedeUsar(nodo, 'escoger en');
+  if (nodo.tagName === 'SELECT') {
+    assert.ok(nodo.children.some((opcion) => opcion.value === valor), 'la lista no ofrece «' + valor + '»: ' + nodo.children.map((o) => o.value).join(', '));
+  }
+  nodo.value = valor;
+  await terminar([...nodo.despachar('input'), ...nodo.despachar('change')]);
+}
+
+// Lo que pasa cuando la persona escoge una foto en el selector del celular. El campo de archivos está escondido en
+// la página (lo abre un botón), así que aquí no se pide que se vea: se pide que la pantalla lo haya abierto antes.
+export async function ponerArchivo(nodo, archivo) {
+  assert.ok(nodo.toques > 0, 'nadie abrió el selector de archivos: ' + nodo.senas);
+  nodo.files = [archivo];
+  await terminar(nodo.despachar('change'));
+}

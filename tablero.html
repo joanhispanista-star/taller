@@ -28,15 +28,15 @@
     <h1 class="solo-lector" id="subtitulo">Tablero</h1>
   </header>
 
-  <!-- Las mismas pestañas que en Trabajos: la primera es un enlace a la
-       otra página; las otras cuatro cambian de sección aquí mismo, sin
-       recargar (los datos ya están leídos). Vehículos vive aquí y no en
-       una página nueva: ya está en la precarga, ya tiene el registro
-       abierto (para crear el carro de "Ver en 3D") y el bloque de la
-       demostración. -->
+  <!-- Las mismas pestañas que en Trabajos y en Gastos: las dos primeras son enlaces a
+       las otras páginas; las otras tres cambian de sección aquí mismo, sin recargar (los
+       datos ya están leídos). Los modelos en 3D viven aquí (?p=vehiculos) y no en una
+       página nueva: ya está en la precarga, ya tiene el registro abierto (para crear el
+       carro de "Ver en 3D") y el bloque de la demostración. Desde el 5-dic-2026 no tienen
+       pestaña: se llega por el botón «Modelos en 3D» de Trabajos. -->
   <nav class="pestanas" aria-label="Secciones">
     <a href="garaje.html">Trabajos</a>
-    <a href="tablero.html?p=vehiculos" data-pestana="vehiculos">Vehículos</a>
+    <a href="gastos.html">Gastos</a>
     <a href="tablero.html?p=empleados" data-pestana="empleados">Empleados</a>
     <a href="tablero.html?p=historial" data-pestana="historial">Historial</a>
     <a href="tablero.html?p=indicadores" data-pestana="indicadores">Indicadores</a>
@@ -47,7 +47,7 @@
 
     <!-- De quién son los números de Empleados, Historial e Indicadores. Solo sale cuando en este teléfono hay
          carros o empleados del taller y además la demostración: la plata inventada nunca se suma con la de
-         verdad (js/demo.js, numerosDeQuien). Con solo la demostración sale la nota, sin botones. En Vehículos no
+         verdad (js/demo.js, numerosDeQuien). Con solo la demostración sale la nota, sin botones. En los modelos en 3D no
          sale nada de esto: ahí no hay números. La clase es `rangos` y nada más: `vistas` es la de los botones de
          vista del 3D (Frente, Izquierdo...) y le metía su relleno. -->
     <div class="rangos" id="vistas" role="group" aria-label="De quién son los números" hidden>
@@ -56,11 +56,13 @@
     </div>
     <p id="vista-nota" class="ayuda vista-nota" hidden></p>
 
-    <!-- ===== Vehículos: los modelos que la app ya trae en 3D ===== -->
+    <!-- ===== Modelos en 3D: los carros que la app ya trae (la sección se sigue llamando `vehiculos`) ===== -->
     <!-- Las tarjetas salen de la tabla MODELOS (js/modelos-catalogo.js) y
          "Los que siguen" de MODELOS_EN_OBRA, que con la tabla vacía no se
          muestra: no se anuncian carros que nadie está haciendo. -->
-    <section id="vehiculos" class="pestana" hidden aria-label="Vehículos">
+    <section id="vehiculos" class="pestana" hidden aria-label="Modelos en 3D">
+      <!-- El título a la vista: ninguna pestaña dice ya dónde se está. -->
+      <h2>Modelos en 3D</h2>
       <!-- Solo al llegar del enlace de prueba con una placa que en este teléfono no se vería: dice por qué (js/enlace-prueba.js). -->
       <p id="vehiculos-enlace" class="aviso-enlace" hidden></p>
       <!-- "Tiene" y no "ya trae": el modelo se baja la primera vez que se abre (lo dice cada tarjeta, con su peso). -->

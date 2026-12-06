@@ -31,12 +31,14 @@
 // navegador seguiría mostrando el viejo y nadie entendería por qué.
 
 /* SELLO-INICIO: lo escribe `npm run sellar` (herramientas/sellar-version.mjs). No editar a mano. */
-const VERSION = 'b904c027c7bc';
+const VERSION = '4677150670bf';
 const VERSION_MOTOR = 'a4950633eb87';
 const ARCHIVOS = [
   "./",
   "css/estilos.css",
+  "css/negocio.css",
   "garaje.html",
+  "gastos.html",
   "iconos/icono-180.png",
   "iconos/icono-192-maskable.png",
   "iconos/icono-192.png",
@@ -49,6 +51,7 @@ const ARCHIVOS = [
   "js/catalogo.js",
   "js/color-foto.js",
   "js/conexion-bd.js",
+  "js/demo-gastos.js",
   "js/demo-taller.js",
   "js/demo.js",
   "js/encuadre.js",
@@ -68,6 +71,9 @@ const ARCHIVOS = [
   "js/fotos.js",
   "js/garaje-pantalla.js",
   "js/garaje.js",
+  "js/gastos-cuentas.js",
+  "js/gastos-pantalla.js",
+  "js/gastos.js",
   "js/generico/adentro.js",
   "js/generico/carro-nuevo.js",
   "js/generico/detalle.js",

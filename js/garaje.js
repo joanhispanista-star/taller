@@ -18,6 +18,7 @@ import { PIEZAS, PIEZAS_POR_ID } from './piezas.js';
 import { crearEstado, normalizarPlaca } from './estado.js';
 import { aBlob, aBytes, conTope, conexionViva } from './conexion-bd.js';
 import { normalizarCarroceria } from './carrocerias.js';
+import { crearAlmacenesDeGastos, operacionesDeGastos } from './gastos.js';
 
 // Las fotos van por pieza; esta "pieza" especial es la foto del carro
 // entero (la que toma el dueño al registrarlo).
@@ -43,7 +44,11 @@ export const NOMBRE_BD = 'taller-pintura';
 // Versión 2 (15-oct-2026): se suma el almacén de empleados. Subir la versión
 // dispara `onupgradeneeded` en los teléfonos que ya tenían la 1, sin tocar
 // los carros ni las fotos que ya estaban.
-export const VERSION_BD = 2;
+// Versión 3 (5-dic-2026): se suman los gastos, los locales y las fotos de los recibos (gastos.js). Igual que la 2:
+// los almacenes que ya estaban no se tocan. Ojo con el camino de vuelta: un teléfono que ya abrió la 3 no puede
+// volver a abrir la base con el código de la 2 (el navegador responde VersionError), así que esta versión no se
+// puede «despublicar» devolviendo el código anterior.
+export const VERSION_BD = 3;
 
 // Lo que se paga por pieza terminada, la misma para pintura y latonería,
 // exterior e interior (decisión de Joan del 15-oct-2026, dos veces: la
@@ -428,6 +433,7 @@ export function abrirAlmacen({ indexedDB: fabrica = globalThis.indexedDB, nombre
       if (!bd.objectStoreNames.contains('empleados')) {
         bd.createObjectStore('empleados', { keyPath: 'id' });
       }
+      crearAlmacenesDeGastos(bd);
     };
     peticion.onsuccess = () => resolver(peticion.result);
     peticion.onerror = () => rechazar(peticion.error || new Error('No se pudo abrir el registro'));
@@ -567,17 +573,23 @@ function crearAlmacen(conexion) {
     await pedir(empleados('readwrite').delete(id));
   }
 
+  // ---- Gastos, locales y recibos (gastos.js) ----
+
+  const deGastos = operacionesDeGastos({ transaccion, pedir, esperarTransaccion });
+
   // Quita de un tajo todo lo que entró como demostración: carros (con sus
-  // fotos) y empleados. Lo real no se toca.
+  // fotos), empleados, y gastos y locales (con las fotos de sus recibos). Lo
+  // real no se toca.
   async function quitarDemo() {
     const carrosDemo = (await listar()).filter((c) => c.demo);
     for (const c of carrosDemo) await borrar(c.placa);
     const empleadosDemo = (await listarEmpleados()).filter((e) => e.demo);
     for (const e of empleadosDemo) await borrarEmpleado(e.id);
-    return { carros: carrosDemo.length, empleados: empleadosDemo.length };
+    return { carros: carrosDemo.length, empleados: empleadosDemo.length, ...(await deGastos.quitarGastosDemo()) };
   }
 
   const operaciones = {
+    ...deGastos,
     obtener,
     guardar,
     abrirOCrear,

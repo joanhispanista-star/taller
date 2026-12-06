@@ -29,11 +29,11 @@
 
   <!-- Las secciones de la app. Trabajos es esta página (por dentro se llama
        "garaje": así se llamó en pantalla hasta el 5-dic-2026, y los archivos
-       no se renombraron); las otras cuatro viven en tablero.html y se abren
-       en la pestaña pedida. -->
+       no se renombraron); Gastos es gastos.html, y las otras tres viven en
+       tablero.html y se abren en la pestaña pedida. -->
   <nav class="pestanas" aria-label="Secciones">
     <a href="garaje.html" aria-current="page">Trabajos</a>
-    <a href="tablero.html?p=vehiculos">Vehículos</a>
+    <a href="gastos.html">Gastos</a>
     <a href="tablero.html?p=empleados">Empleados</a>
     <a href="tablero.html?p=historial">Historial</a>
     <a href="tablero.html?p=indicadores">Indicadores</a>
@@ -51,6 +51,10 @@
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>
         Nuevo carro con foto
       </button>
+      <!-- Los modelos que la app ya trae en 3D. Hasta el 5-dic-2026 era la pestaña «Vehículos»: salió de las
+           pestañas para hacerle sitio a Gastos (seis no caben en un celular de 320) y quedó aquí, a un toque y
+           al lado de «Nuevo carro». Es un enlace: lleva a la misma sección del tablero. -->
+      <a id="modelos-3d" class="boton-modelos" href="tablero.html?p=vehiculos">Modelos en 3D</a>
     </div>
     <input id="foto-carro" type="file" accept="image/*" capture="environment" hidden>
 

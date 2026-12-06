@@ -14,7 +14,7 @@ import vm from 'node:vm';
 import { RAIZ, archivosMotor, leerSello, rutaEnDisco, sellos } from '../herramientas/sellar-version.mjs';
 
 const leer = (archivo) => fs.readFileSync(path.join(RAIZ, archivo), 'utf8');
-const PAGINAS = ['index.html', 'garaje.html', 'tablero.html'];
+const PAGINAS = ['index.html', 'garaje.html', 'tablero.html', 'gastos.html'];
 
 // Ancho y alto de un PNG, de su cabecera (IHDR): sin librerías.
 function medidasPng(archivo) {

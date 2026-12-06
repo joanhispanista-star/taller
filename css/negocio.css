@@ -1,0 +1,378 @@
+/* Lo del negocio: la pantalla Gastos (fase 3, 5-dic-2026) y, desde la fase 4, el panel de plata. Va aparte de
+   estilos.css, que ya pasa de 1.500 renglones, y se carga después: usa sus colores (--panel, --acento...) y sus
+   piezas (.rangos, .campo, .acciones, .ficha-nueva, .chip-sugerencia, .ayuda), y aquí solo está lo nuevo.
+
+   Los nombres de clase de esta hoja no existen en estilos.css (comprobado el 5-dic): .semana, .vistas y .barra ya
+   eran de otra cosa, y por eso aquí los grupos se llaman .grupo-gastos. */
+
+/* ---------- Los botones de la pantalla ---------- */
+
+/* «＋ Anotar gasto»: la puerta grande de la pantalla, como «Nuevo carro con foto» en Trabajos. */
+.boton-grande {
+  width: 100%;
+  min-height: 50px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--acento);
+  background: var(--acento);
+  color: var(--acento-texto);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* «＋ Agregar local», «＋ Anotar servicio»: lo que se hace de vez en cuando. 44 px: lo mínimo para un dedo. */
+.boton-linea {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--borde);
+  background: none;
+  color: var(--texto);
+  font-size: 14px;
+}
+
+.boton-grande:disabled, .boton-linea:disabled { opacity: 0.45; cursor: default; }
+
+/* «Insumos · Arriendo y servicios»: los mismos botones de «Del taller · Demostración», más altos. */
+.partes button {
+  min-height: 44px;
+  /* En un celular de 320 el círculo de pendientes no cabe al lado de «Arriendo y servicios» y baja a otro renglón.
+     Con flex baja entero y con aire; en línea se montaba en la cola de la «y». */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 6px;
+}
+
+/* Cuántas cosas esperan pago en «Arriendo y servicios», en el naranja de lo pendiente. Letra oscura: sobre el
+   naranja, el blanco no llega a leerse. */
+.cuenta-pendiente {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--estado-pendiente);
+  color: #1a0d00;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* ---------- La lista de gastos ---------- */
+
+.filtros { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.filtros button {
+  min-height: 38px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: var(--panel-2);
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+.filtros button[aria-pressed="true"] {
+  border-color: var(--acento);
+  color: var(--texto);
+  box-shadow: inset 0 0 0 1px var(--acento);
+}
+
+.grupos-de-gastos { display: flex; flex-direction: column; gap: 10px; }
+
+/* Una semana de compras, o un mes de servicios: el renglón de arriba dice cuántas y cuánto, y se abre y se cierra. */
+.grupo-gastos {
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: var(--panel);
+  overflow: hidden;
+}
+
+.grupo-gastos > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.grupo-gastos > summary::-webkit-details-marker { display: none; }
+
+/* La flechita que dice si está abierto: una sola, igual en todos los navegadores (la de fábrica cambia de uno a otro). */
+.grupo-gastos > summary::before {
+  content: '›';
+  flex: none;
+  width: 10px;
+  color: var(--texto-suave);
+  font-size: 16px;
+  line-height: 1;
+  transition: transform 0.15s;
+}
+
+.grupo-gastos[open] > summary::before { transform: rotate(90deg); }
+
+.grupo-titulo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.grupo-titulo small {
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.grupo-titulo .falta { color: var(--estado-pendiente); }
+
+.grupo-gastos > summary > b { flex: none; font-size: 14px; white-space: nowrap; }
+
+.gastos { list-style: none; margin: 0; padding: 0; }
+.gastos li { border-top: 1px solid var(--borde); }
+
+/* Una fila: el cuadro con las letras, qué fue y dónde, y a la derecha la plata con el estado del recibo. Es un botón
+   entero: tocarla abre el gasto. El texto del medio se parte en los renglones que haga falta; la plata nunca. */
+.gasto {
+  width: 100%;
+  min-height: 58px;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  color: var(--texto);
+  text-align: left;
+}
+
+.gasto-cuadro {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--borde);
+  border-radius: 9px;
+  background: var(--panel-2);
+  color: var(--texto-suave);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.gasto-texto { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.gasto-texto b { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.gasto-texto small { font-size: 12px; color: var(--texto-suave); }
+
+.gasto-plata { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.gasto-plata b { font-size: 14px; white-space: nowrap; }
+
+.estado-recibo { font-size: 11px; white-space: nowrap; color: var(--estado-terminada); }
+.estado-recibo.falta { color: var(--estado-pendiente); }
+
+/* ---------- Arriendo: una tarjeta por local ---------- */
+
+/* «Diciembre de 2026» a la izquierda y lo que se paga de arriendo al mes a la derecha. */
+.mes-cabeza { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.mes-cabeza b { font-weight: 600; text-transform: none; letter-spacing: 0; white-space: nowrap; }
+
+.locales { display: flex; flex-direction: column; gap: 10px; }
+
+.local {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.local-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.local-cabeza h3 { margin: 0; min-width: 0; font-size: 15px; overflow-wrap: anywhere; }
+/* «Editar»: letra de enlace, pero con alto de dedo. */
+.local-cabeza .enlace { flex: none; min-height: 44px; padding: 0 2px 0 14px; font-size: 13px; }
+
+.local-arriendo {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+.local-arriendo b { flex: none; font-size: 17px; color: var(--texto); white-space: nowrap; }
+
+/* Cómo va este mes: verde si ya se pagó, naranja si falta, rojo si se venció. El color va en la raya de la
+   izquierda y lo dice también el texto: nadie tiene que distinguir colores para enterarse. */
+.local-mes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--tono, var(--borde));
+  border-radius: 0 10px 10px 0;
+  background: var(--panel-2);
+}
+
+.local-mes.pago { --tono: var(--estado-terminada); }
+.local-mes.debe { --tono: var(--estado-pendiente); }
+.local-mes.vencido { --tono: var(--peligro); }
+.local-mes b { font-size: 14px; }
+.local-mes small { font-size: 12px; color: var(--texto-suave); }
+.local-mes .enlace { min-height: 40px; padding: 0; font-size: 13px; }
+
+.local-mes .primario {
+  align-self: stretch;
+  min-height: 46px;
+  margin-top: 5px;
+  padding: 10px 12px;
+  border: 1px solid var(--acento);
+  border-radius: 10px;
+  background: var(--acento);
+  color: var(--acento-texto);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Los tres meses anteriores: «Sep pagado · Oct pagado · Nov sin pago». Tocar uno abre su pago, o deja anotarlo. */
+.meses { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.mes-chip {
+  /* 40 px de alto: se toca con el dedo (abre el pago de ese mes), no es un adorno. */
+  min-height: 40px;
+  padding: 6px 11px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: none;
+  color: var(--texto-suave);
+  font-size: 12px;
+}
+
+.mes-chip.pago::before { content: '✓ '; color: var(--estado-terminada); }
+.mes-chip.debe { color: var(--estado-pendiente); }
+
+/* ---------- Las hojas: anotar un gasto, agregar un local ---------- */
+
+/* 16 px en lo que se escribe: con menos, el iPhone agranda la página al tocar el campo y hay que devolverla a mano. */
+.hoja-negocio .campo input, .hoja-negocio .campo select {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--texto);
+  font-size: 16px;
+  font-family: inherit;
+}
+
+/* El campo de fecha de iPhone no respeta el ancho de su caja si no se le quita la apariencia de fábrica. */
+.hoja-negocio .campo input[type="date"] { -webkit-appearance: none; appearance: none; color-scheme: dark; }
+
+.hoja-negocio .chip-sugerencia { min-height: 40px; align-items: center; }
+
+.caja { display: flex; flex-direction: column; gap: 6px; }
+.caja-titulo { font-size: 11px; color: var(--texto-suave); }
+
+.dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.dos .campo { min-width: 0; }
+
+.marca-pagado { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; }
+.marca-pagado input, .practica input { flex: none; width: 22px; height: 22px; accent-color: var(--acento); }
+
+/* «Estás en la demostración»: con la raya partida de todo lo que es de demostración. */
+.practica {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px dashed var(--borde);
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+
+.practica p { margin: 0; }
+.practica label { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--texto); }
+
+.foto-recibo { display: flex; align-items: center; gap: 12px; }
+
+/* La foto, chica, en un papel claro: los recibos son blancos y un marco oscuro se los come. Tocarla la abre entera. */
+.foto-recibo-ver {
+  flex: none;
+  width: 84px;
+  height: 112px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: #f4f2ea;
+}
+
+.foto-recibo-ver img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.foto-recibo-lado { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+
+.foto-recibo-lado button {
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--texto);
+  font-size: 14px;
+}
+
+/* «Borrar este gasto», «Quitar este local»: aparte de «Guardar» y en el rojo de lo que no se deshace. */
+.enlace.peligroso { align-self: center; min-height: 44px; padding: 0 12px; color: var(--peligro); font-size: 13px; }
+
+/* La foto del recibo a pantalla entera, sobre negro. */
+.foto-entera {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #000;
+}
+
+.foto-entera::backdrop { background: #000; }
+.foto-entera img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+.foto-entera button {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top));
+  right: 10px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: rgba(19, 20, 22, 0.86);
+  color: var(--texto);
+  font-size: 14px;
+}
+
+/* «Es el control interno del taller: no es contabilidad…»: abajo y a la vista en las dos mitades. */
+/* El título de una hoja recibe el foco al abrirla (para que no salte el teclado): no es un botón, no lleva aro. */
+.hoja-negocio .titulo-dialogo:focus { outline: none; }
+
+.nota-control { padding-top: 6px; }

@@ -22,8 +22,8 @@ import { montarLetrero } from '../js/letrero.js';
 
 const leer = (archivo) => fs.readFileSync(path.join(RAIZ, archivo), 'utf8');
 const letra = (codigo) => String.fromCharCode(codigo);
-const PAGINAS = ['index.html', 'garaje.html', 'tablero.html'];
-const CON_LETRERO = ['garaje.html', 'tablero.html'];
+const PAGINAS = ['index.html', 'garaje.html', 'tablero.html', 'gastos.html'];
+const CON_LETRERO = ['garaje.html', 'tablero.html', 'gastos.html'];
 
 // Un localStorage de mentira que recuerda lo que se le guarda.
 function almacenFalso(inicial = {}) {
@@ -202,8 +202,13 @@ test('ningún texto del código dice el nombre viejo (los comentarios pueden con
 });
 
 test('la pantalla de entrada se llama Trabajos en las pestañas y en el camino de vuelta, y ya nadie lee «Garaje»', () => {
-  const esperadas = ['Trabajos', 'Vehículos', 'Empleados', 'Historial', 'Indicadores'];
+  // Desde el 5-dic-2026 la segunda es Gastos. «Vehículos» salió de las pestañas (seis no caben en un celular de
+  // 320) y es el botón «Modelos en 3D» de Trabajos: sigue a un toque, y lleva a la misma sección del tablero.
+  const esperadas = ['Trabajos', 'Gastos', 'Empleados', 'Historial', 'Indicadores'];
   for (const pagina of CON_LETRERO) assert.deepEqual(pestanasDe(leer(pagina)), esperadas, pagina);
+  assert.ok(leer('garaje.html').includes('<a id="modelos-3d" class="boton-modelos" href="tablero.html?p=vehiculos">'), 'los modelos en 3D se abren desde Trabajos');
+  assert.ok(sinComentarios(leer('tablero.html')).includes('<h2>Modelos en 3D</h2>'), 'la sección dice cómo se llama, ahora que ninguna pestaña la nombra');
+  for (const pagina of CON_LETRERO) assert.ok(!sinComentarios(leer(pagina)).includes('Vehículos'), pagina + ' todavía muestra «Vehículos»');
   assert.ok(leer('index.html').includes('<a class="marca-app" href="garaje.html">‹ Trabajos</a>'), 'el visor vuelve a Trabajos');
   // «Garaje» sigue siendo el nombre de los archivos y de los comentarios; lo que no puede
   // es salir en pantalla, donde la persona ya no tiene nada que se llame así.
@@ -272,7 +277,7 @@ test('Trabajos y el tablero llevan el letrero vacío (lo llena el módulo), y el
     // Vacío: ni «Cabina» ni el nombre de ningún taller escrito en la página.
     assert.ok(html.includes('<button type="button" id="letrero" class="letrero-marca" aria-label="El nombre del taller"></button>'), pagina + ': el letrero no viene vacío');
     const letreroJs = html.indexOf('<script type="module" src="js/letrero.js"></script>');
-    const pantalla = html.indexOf('<script type="module" src="js/' + (pagina === 'garaje.html' ? 'garaje' : 'tablero') + '-pantalla.js"></script>');
+    const pantalla = html.indexOf('<script type="module" src="js/' + pagina.replace('.html', '') + '-pantalla.js"></script>');
     assert.ok(letreroJs > 0 && letreroJs < pantalla, pagina + ': letrero.js va antes que la pantalla, para pintarse sin esperarla');
   }
   const visor = leer('index.html');

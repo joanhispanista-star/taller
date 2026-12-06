@@ -102,8 +102,9 @@ const EN_EL_TALLER = [
 const MINUTO = 60000;
 
 // El lunes de hace `semanas` semanas, más `dia` días, a esa hora. Con setDate y no con milisegundos: una semana
-// con cambio de hora (no en Colombia, sí donde corran las pruebas) seguiría cayendo en su día.
-function alDia(lunes, semanas, dia, hora, minuto = 0) {
+// con cambio de hora (no en Colombia, sí donde corran las pruebas) seguiría cayendo en su día. Lo usan también los
+// gastos de la demostración (demo-gastos.js), que cuentan sus semanas igual.
+export function alDia(lunes, semanas, dia, hora, minuto = 0) {
   const d = new Date(lunes);
   d.setDate(d.getDate() - 7 * semanas + dia);
   d.setHours(hora, minuto, 0, 0);
@@ -120,7 +121,7 @@ function hace(ahora, dias, hora, minuto = 0) {
 
 // Lo mismo, sin salirse de esta semana: lo que la demostración dice que pasó «esta semana» cuenta en la nómina y
 // en la gráfica de esta semana, también un lunes o un martes.
-function estaSemana(ahora, lunes, dias, hora, minuto = 0) {
+export function estaSemana(ahora, lunes, dias, hora, minuto = 0) {
   const pedida = hace(ahora, dias, hora, minuto).getTime();
   const piso = Math.min(alDia(lunes, 0, 0, 7, minuto).getTime(), ahora.getTime() - MINUTO);
   return new Date(Math.max(lunes.getTime(), pedida, piso));

@@ -755,7 +755,27 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
 
 /* ---------- Nuevo carro con foto ---------- */
 
-.acciones-garaje { display: flex; }
+.acciones-garaje { display: flex; gap: 8px; }
+
+/* «Modelos en 3D», al lado de «Nuevo carro con foto»: angosto y en dos renglones, para que en un celular de 320 el
+   botón grande siga diciendo su nombre entero. Es un enlace con forma de botón. */
+.acciones-garaje .boton-modelos {
+  flex: none;
+  width: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: var(--panel-2);
+  color: var(--texto);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
 
 .acciones-garaje button {
   flex: 1;

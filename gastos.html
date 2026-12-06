@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0b0c">
+  <title>Cabina · Gastos</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <!-- Lo del negocio (gastos, y desde la fase 4 el panel) va en su propia hoja: estilos.css ya pasa de 1.500 renglones. -->
+  <link rel="stylesheet" href="css/negocio.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="iconos/icono-192.png">
+  <!-- iPhone no lee los iconos ni el "standalone" del manifest: lo suyo son
+       estas etiquetas. Las rutas son relativas porque en GitHub Pages la app
+       vive en /taller/, no en la raíz del dominio. -->
+  <link rel="apple-touch-icon" href="iconos/icono-180.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Cabina">
+</head>
+<body class="pagina-garaje">
+  <!-- El letrero, igual que en las otras pantallas: lo llena js/letrero.js. -->
+  <header class="barra letrero">
+    <button type="button" id="letrero" class="letrero-marca" aria-label="El nombre del taller"></button>
+    <h1 class="solo-lector" id="subtitulo">Gastos</h1>
+  </header>
+
+  <!-- Las mismas cinco pestañas en las tres páginas. «Vehículos» dejó de ser pestaña el 5-dic-2026 para hacerle
+       sitio a Gastos (seis no caben en un celular de 320): ahora es el botón «Modelos en 3D» de Trabajos. -->
+  <nav class="pestanas" aria-label="Secciones">
+    <a href="garaje.html">Trabajos</a>
+    <a href="gastos.html" aria-current="page">Gastos</a>
+    <a href="tablero.html?p=empleados">Empleados</a>
+    <a href="tablero.html?p=historial">Historial</a>
+    <a href="tablero.html?p=indicadores">Indicadores</a>
+  </nav>
+
+  <main class="garaje tablero">
+    <p id="aviso" class="aviso" hidden></p>
+
+    <!-- De quién son los gastos: lo del taller o lo de la demostración, nunca sumados (js/demo.js, numerosDeQuien).
+         Mismos ids y misma memoria que en el tablero: lo que se escoge allá vale aquí. -->
+    <div class="rangos" id="vistas" role="group" aria-label="De quién son los gastos" hidden>
+      <button type="button" id="vista-real" aria-pressed="true">Del taller</button>
+      <button type="button" id="vista-demo" aria-pressed="false">Demostración</button>
+    </div>
+    <p id="vista-nota" class="ayuda vista-nota" hidden></p>
+
+    <!-- Las dos mitades: lo que se compra cada día (lo anota el ayudante) y lo fijo de cada mes. -->
+    <div class="rangos partes" role="group" aria-label="Cuáles gastos">
+      <button type="button" id="parte-insumos" aria-pressed="true">Insumos</button>
+      <button type="button" id="parte-fijos" aria-pressed="false">Arriendo y servicios <b id="fijos-cuenta" class="cuenta-pendiente" hidden></b></button>
+    </div>
+
+    <!-- ===== Insumos: las compras, por semana ===== -->
+    <section id="insumos" class="pestana" aria-label="Insumos">
+      <button type="button" id="anotar-gasto" class="boton-grande">＋ Anotar gasto</button>
+      <div id="filtros" class="filtros" role="group" aria-label="Cuáles compras" hidden></div>
+      <div id="semanas" class="grupos-de-gastos"></div>
+      <p id="insumos-vacio" class="vacio" hidden>Todavía no hay compras anotadas. Cuando compres pintura, lija o lo que sea, toca «Anotar gasto» y tómale la foto al recibo.</p>
+    </section>
+
+    <!-- ===== Arriendo y servicios: lo fijo de cada mes ===== -->
+    <section id="fijos" class="pestana" hidden aria-label="Arriendo y servicios">
+      <h2 class="mes-cabeza"><span id="mes-titulo"></span><b id="mes-arriendo"></b></h2>
+      <div id="locales" class="locales"></div>
+      <p id="locales-vacio" class="vacio" hidden>Todavía no hay locales. Agrega el tuyo para llevar el arriendo de cada mes con su recibo.</p>
+      <button type="button" id="agregar-local" class="boton-linea">＋ Agregar local</button>
+
+      <h2>Servicios: luz, agua, internet…</h2>
+      <div id="servicios" class="grupos-de-gastos"></div>
+      <p id="servicios-vacio" class="vacio" hidden>Todavía no hay servicios anotados.</p>
+      <button type="button" id="anotar-servicio" class="boton-linea">＋ Anotar servicio</button>
+    </section>
+
+    <!-- Lo que esto es y lo que no. Va siempre a la vista: nadie debe creer que con anotar aquí ya declaró. -->
+    <p class="ayuda nota-control">Es el control interno del taller: no es contabilidad ni factura electrónica (DIAN). Los gastos y las fotos de los recibos se guardan solo en este teléfono.</p>
+
+    <!-- La demostración, igual que en Trabajos y en el tablero: se dice que lo es y se quita en bloque. -->
+    <div id="demo" class="demo" hidden>
+      <p class="ayuda" id="demo-texto"></p>
+      <div class="demo-botones">
+        <button type="button" id="demo-boton"></button>
+        <button type="button" id="demo-quitar" hidden>Quitar la demostración</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Un gasto: la compra, el servicio o el pago del arriendo. Es una sola hoja para las tres cosas (cambia lo que
+       pregunta), y también es donde se mira un gasto ya anotado, con la foto de su recibo. -->
+  <dialog id="hoja-gasto" class="ficha-nueva hoja-negocio" aria-labelledby="gasto-titulo">
+    <!-- Sin `required` ni validación del navegador: su aviso tapa el campo en el celular. Lo que falta lo dice
+         #gasto-falta, con palabras del taller. -->
+    <form id="gasto-forma" class="ficha-cuerpo" autocomplete="off" novalidate>
+      <!-- tabindex="-1": al abrir, el foco va aquí y no al primer campo (gastos-pantalla.js, abrirForma). -->
+      <h2 id="gasto-titulo" class="titulo-dialogo" tabindex="-1">Anotar gasto</h2>
+      <!-- Un renglón de ayuda, solo donde hace falta: de cuál local es el arriendo, o qué hacer con un servicio sin pagar. -->
+      <p id="gasto-nota" class="ayuda" hidden></p>
+
+      <!-- Mirando la demostración, lo que se anota es de práctica y se va con ella. Se dice antes de guardar, y se
+           puede pasar a lo del taller. -->
+      <div id="gasto-practica" class="practica" hidden>
+        <p id="gasto-practica-texto"></p>
+        <label id="gasto-de-verdad-caja"><input type="checkbox" id="gasto-de-verdad"> Anotarlo en lo del taller, de verdad</label>
+      </div>
+
+      <div id="gasto-que-caja" class="caja">
+        <span id="gasto-que-titulo" class="caja-titulo">¿Qué se compró?</span>
+        <div id="gasto-que" class="sugerencias" role="group" aria-labelledby="gasto-que-titulo"></div>
+      </div>
+
+      <label id="gasto-detalle-caja" class="campo">
+        <span id="gasto-detalle-titulo">Detalle</span>
+        <input id="gasto-detalle" type="text" maxlength="60" placeholder="base gris, 1 galón">
+      </label>
+
+      <div class="dos">
+        <label class="campo">
+          <span id="gasto-valor-titulo">¿Cuánto costó?</span>
+          <input id="gasto-valor" type="text" inputmode="numeric" placeholder="290.000">
+        </label>
+        <label class="campo">
+          <span id="gasto-fecha-titulo">¿Cuándo?</span>
+          <input id="gasto-fecha" type="date">
+        </label>
+      </div>
+
+      <!-- Solo en un servicio: el recibo de la luz puede haber llegado y no estar pago todavía. -->
+      <label id="gasto-pagado-caja" class="marca-pagado" hidden><input type="checkbox" id="gasto-pagado"> Ya se pagó</label>
+
+      <div id="gasto-local-caja" class="caja">
+        <span id="gasto-local-titulo" class="caja-titulo">¿Para cuál local?</span>
+        <div id="gasto-local" class="sugerencias" role="group" aria-labelledby="gasto-local-titulo"></div>
+      </div>
+
+      <label id="gasto-placa-caja" class="campo">
+        <span>¿Para cuál carro? (si fue para uno solo)</span>
+        <select id="gasto-placa"></select>
+      </label>
+
+      <div class="caja">
+        <span class="caja-titulo">Foto del recibo</span>
+        <div class="foto-recibo">
+          <button type="button" id="gasto-recibo-ver" class="foto-recibo-ver" aria-label="Ver la foto del recibo en grande" hidden><img id="gasto-recibo-foto" alt=""></button>
+          <div class="foto-recibo-lado">
+            <p id="gasto-recibo-texto" class="ayuda"></p>
+            <button type="button" id="gasto-recibo-boton">Tomar o escoger la foto</button>
+          </div>
+        </div>
+      </div>
+      <!-- Sin `capture`: el recibo del arriendo suele ser un pantallazo de la transferencia, y con `capture` el
+           celular solo deja tomar la foto, no escogerla. -->
+      <input id="gasto-recibo-archivo" type="file" accept="image/*" hidden>
+
+      <p id="gasto-falta" class="aviso" role="alert" hidden></p>
+      <div class="acciones">
+        <button type="button" id="gasto-cancelar">Cancelar</button>
+        <button type="submit" id="gasto-guardar" class="primario">Guardar gasto</button>
+      </div>
+      <button type="button" id="gasto-borrar" class="enlace peligroso" hidden>Borrar este gasto</button>
+    </form>
+  </dialog>
+
+  <!-- Un local del taller: su nombre, para qué es, lo que paga de arriendo y qué día. -->
+  <dialog id="hoja-local" class="ficha-nueva hoja-negocio" aria-labelledby="local-titulo">
+    <form id="local-forma" class="ficha-cuerpo" autocomplete="off" novalidate>
+      <h2 id="local-titulo" class="titulo-dialogo" tabindex="-1">Agregar local</h2>
+      <div id="local-practica" class="practica" hidden>
+        <p id="local-practica-texto"></p>
+        <label id="local-de-verdad-caja"><input type="checkbox" id="local-de-verdad"> Agregarlo en lo del taller, de verdad</label>
+      </div>
+      <div class="dos">
+        <label class="campo">
+          <span>Nombre</span>
+          <input id="local-nombre" type="text" maxlength="24" placeholder="Local 1">
+        </label>
+        <label class="campo">
+          <span>¿Para qué es?</span>
+          <input id="local-uso" type="text" maxlength="30" placeholder="Latonería">
+        </label>
+      </div>
+      <div class="dos">
+        <label class="campo">
+          <span>Arriendo al mes</span>
+          <input id="local-arriendo" type="text" inputmode="numeric" placeholder="1.800.000">
+        </label>
+        <label class="campo">
+          <span>Se paga el día</span>
+          <input id="local-dia" type="text" inputmode="numeric" maxlength="2" placeholder="5">
+        </label>
+      </div>
+      <p class="ayuda">Si el local es propio, deja el arriendo vacío.</p>
+      <p id="local-falta" class="aviso" role="alert" hidden></p>
+      <div class="acciones">
+        <button type="button" id="local-cancelar">Cancelar</button>
+        <button type="submit" id="local-guardar" class="primario">Guardar local</button>
+      </div>
+      <button type="button" id="local-quitar" class="enlace peligroso" hidden>Quitar este local</button>
+    </form>
+  </dialog>
+
+  <!-- La foto de un recibo, a pantalla entera: un recibo hay que poderlo leer. -->
+  <dialog id="foto-entera" class="foto-entera" aria-label="La foto del recibo">
+    <img id="foto-entera-foto" alt="La foto del recibo">
+    <button type="button" id="foto-entera-cerrar">Cerrar</button>
+  </dialog>
+
+  <!-- Primero el letrero: es chico y no espera al registro para pintarse. -->
+  <script type="module" src="js/letrero.js"></script>
+  <script type="module" src="js/gastos-pantalla.js"></script>
+  <!-- Lo instalable: registra el service worker (solo bajo https o localhost). -->
+  <script type="module" src="js/instalable.js"></script>
+</body>
+</html>

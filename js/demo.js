@@ -1,15 +1,18 @@
-// Los carros y los empleados de demostración: para ver Trabajos, la nómina, el
-// historial y los indicadores con algo adentro antes de que el taller los
-// llene. Todo lo que se crea lleva `demo: true` y se quita en bloque; lo real
-// nunca se toca. Qué carros y qué empleados son, con sus fechas y sus cuentas,
-// está en demo-taller.js; aquí está lo que se hace con ellos: cargarlos, decir
-// qué hay, ponerlos al día, quitarlos, y el carro de muestra de cada modelo en 3D.
+// Los carros, los empleados y los gastos de demostración: para ver Trabajos, la
+// nómina, el historial, los indicadores y los gastos con algo adentro antes de
+// que el taller los llene. Todo lo que se crea lleva `demo: true` y se quita en
+// bloque; lo real nunca se toca. Qué carros y qué empleados son, con sus fechas
+// y sus cuentas, está en demo-taller.js, y los gastos (locales, compras,
+// arriendo y servicios) en demo-gastos.js; aquí está lo que se hace con ellos:
+// cargarlos, decir qué hay, ponerlos al día, quitarlos, y el carro de muestra
+// de cada modelo en 3D.
 //
 // Sin DOM: lo usan Trabajos, el tablero y las pruebas.
 import { CLAVE_GUARDADO } from './estado.js';
 import { crearCarro, crearEmpleado, deserializarCarro } from './garaje.js';
 import { modeloDeLaLinea, modeloQueLeToca } from './modelos-catalogo.js';
 import { EMPLEADOS_DEL_TALLER, PLACAS_DE_MUESTRA, carrosDelTaller } from './demo-taller.js';
+import { gastosDelTaller, localesDelTaller, reciboDibujado } from './demo-gastos.js';
 import { etiquetaDeSemana, inicioDeSemana, semanaDe } from './tablero.js';
 
 export const EMPLEADOS_DEMO = EMPLEADOS_DEL_TALLER;
@@ -88,7 +91,35 @@ export async function cargarDemo(almacen, ahora = new Date()) {
     await almacen.guardarEmpleado(e);
     empleados += 1;
   }
-  return { carros, empleados, puestosAlDia };
+  return { carros, empleados, puestosAlDia, ...(await cargarGastosDemo(almacen, ahora)) };
+}
+
+// Los gastos del taller de demostración (demo-gastos.js): sus dos locales y lo que falte de sus compras, su arriendo y
+// sus servicios, cada uno con su recibo dibujado. Como con los carros, lo que ya está no se pisa.
+//
+// El arriendo tiene además su propia regla: si ese local ya tiene pagado ese mes, no se le carga otro pago. La tabla de
+// la demostración «paga» el arriendo el día 9; quien lo marcó pagado el 7 para probar tiene ya su pago, con otro id, y
+// con los dos el mes saldría pagado dos veces.
+async function cargarGastosDemo(almacen, ahora) {
+  const locales = localesDelTaller(ahora);
+  const localesQueHay = new Set((await almacen.listarLocales()).map((l) => l.id));
+  let localesNuevos = 0;
+  for (const local of locales) {
+    if (localesQueHay.has(local.id)) continue;
+    await almacen.guardarLocal(local);
+    localesNuevos += 1;
+  }
+  const guardados = await almacen.listarGastos();
+  const gastosQueHay = new Set(guardados.map((g) => g.id));
+  const arriendosPagados = new Set(guardados.filter((g) => g.tipo === 'arriendo').map((g) => g.local + ' ' + g.mes));
+  let gastos = 0;
+  for (const { gasto, conRecibo } of gastosDelTaller(ahora)) {
+    if (gastosQueHay.has(gasto.id)) continue;
+    if (gasto.tipo === 'arriendo' && arriendosPagados.has(gasto.local + ' ' + gasto.mes)) continue;
+    await almacen.guardarGasto(gasto, conRecibo ? reciboDibujado(gasto, locales, ahora) : null, gasto.creado);
+    gastos += 1;
+  }
+  return { gastos, locales: localesNuevos };
 }
 
 // Qué hay de demostración en el almacén, para el botón de cargar/quitar:
@@ -102,9 +133,16 @@ export async function cargarDemo(almacen, ahora = new Date()) {
 // ya no son de esta: la nómina de «esta semana» saldría en cero. Cuándo se cargó lo dicen sus empleados, que se
 // crean en ese momento. Sin empleados no hay demostración cargada, solo carros de muestra de «Ver en 3D», y eso no
 // es «de antes»: se le carga el resto, como siempre.
+//
+// `faltanGastos` (fase 3): la demostración que hay se cargó cuando la app todavía no tenía gastos, y no trae ninguno.
+// Solo ese caso: con algún gasto de demostración ya guardado no «falta» nada, aunque la tabla de hoy traiga uno que
+// ayer no traía (un recibo de la luz que acaba de llegar) o alguien haya borrado uno para probar. Si eso contara, el
+// bloque pasaría la semana ofreciendo «cargar el resto».
 export async function estadoDemo(almacen, ahora = new Date()) {
   const carros = await almacen.listar();
   const empleados = await almacen.listarEmpleados();
+  const gastosDemo = (await almacen.listarGastos()).filter((g) => g.demo).length;
+  const localesDemo = (await almacen.listarLocales()).filter((l) => l.demo).length;
   const placas = new Set(carros.map((c) => c.placa));
   const ids = new Set(empleados.map((e) => e.id));
   const deDemo = empleados.filter((e) => e.demo);
@@ -119,6 +157,9 @@ export async function estadoDemo(almacen, ahora = new Date()) {
     faltanCarros: carrosDemo(ahora).filter((c) => !placas.has(c.placa)).length,
     placas: [...placas],
     faltanEmpleados,
+    gastos: gastosDemo,
+    locales: localesDemo,
+    faltanGastos: gastosDemo + localesDemo === 0 ? gastosDelTaller(ahora).length : 0,
     deAntes: deDemo.length > 0 && (faltanEmpleados > 0 || deOtraSemana),
     // Para decirlo: «cargados la semana del 30 nov al 6 dic». Vacío cuando lo que pasa es que es de otra versión.
     semanaDeCarga: faltanEmpleados === 0 && deOtraSemana ? etiquetaDeSemana(semanaDe(new Date(cargada))) : '',
@@ -152,28 +193,41 @@ export function ofertaDeLaDemo(estado, { ahora = new Date() } = {}) {
   const demo = carrosDemo(ahora);
   if (estado.carros + estado.empleados === 0) {
     return {
-      texto: 'Para ver la app como la tendría un taller andando puedes cargar la demostración: ' + plural(demo.length, 'carro', 'carros') + ' de las últimas ocho semanas (pendientes, en curso y entregados) y ' + plural(EMPLEADOS_DEMO.length, 'empleado', 'empleados') + ', con quién pintó cada pieza. De los carros, ' + comoSeVen(demo) + '. Todo es inventado y se quita en bloque cuando quieras.',
+      texto: 'Para ver la app como la tendría un taller andando puedes cargar la demostración: ' + plural(demo.length, 'carro', 'carros') + ' de las últimas ocho semanas (pendientes, en curso y entregados), ' + plural(EMPLEADOS_DEMO.length, 'empleado', 'empleados') + ', con quién pintó cada pieza, y los gastos de esas semanas (insumos, arriendo de dos locales y servicios). De los carros, ' + comoSeVen(demo) + '. Todo es inventado y se quita en bloque cuando quieras.',
       accion: 'cargar',
       boton: 'Cargar demostración',
-      quitarAparte: false,
+      // Sin carros ni empleados de demostración puede haber quedado un gasto suyo (una carga que se cortó a la mitad):
+      // con el botón de quitar al lado se puede limpiar sin tener que cargarla entera primero.
+      quitarAparte: (estado.gastos || 0) + (estado.locales || 0) > 0,
     };
   }
   const lo = [estado.carros && plural(estado.carros, 'carro', 'carros'), estado.empleados && plural(estado.empleados, 'empleado', 'empleados')].filter(Boolean).join(' y ');
-  const hay = 'Hay ' + lo + ' de demostración (' + (estado.carros + estado.empleados === 1 ? 'el marcado' : 'los marcados') + ' «demo»).';
+  // «con sus gastos»: quitar la demostración se los lleva también, y el texto de al lado del botón tiene que decirlo.
+  const conGastos = (estado.gastos || 0) + (estado.locales || 0) > 0 ? ', con sus gastos' : '';
+  const hay = 'Hay ' + lo + ' de demostración' + conGastos + ' (' + (estado.carros + estado.empleados === 1 ? 'el marcado' : 'los marcados') + ' «demo»).';
   // La que hay no es la de hoy (estadoDemo, `deAntes`): cargarle «el resto» dejaría carros de dos demostraciones
   // distintas, con cuentas que no cuadran. Se ofrece cambiarla entera, diciendo antes lo que se pierde.
   if (estado.deAntes) {
     const porque = estado.semanaDeCarga
       ? ', cargados la semana del ' + estado.semanaDeCarga + ': sus fechas ya no son de esta semana'
-      : ', de una versión anterior de la app: la de ahora es un taller completo, con ' + plural(demo.length, 'carro', 'carros') + ' de ocho semanas y ' + plural(EMPLEADOS_DEMO.length, 'empleado', 'empleados');
+      : ', de una versión anterior de la app: la de ahora es un taller completo, con ' + plural(demo.length, 'carro', 'carros') + ' de ocho semanas, ' + plural(EMPLEADOS_DEMO.length, 'empleado', 'empleados') + ' y sus gastos';
     return {
-      texto: hay.slice(0, -1) + porque + '. Ponerla al día la quita y la carga de nuevo con las fechas de hoy: lo que hayas marcado en esos carros se pierde. Lo real no se toca.',
+      texto: hay.slice(0, -1) + porque + '. Ponerla al día la quita y la carga de nuevo con las fechas de hoy: lo que hayas marcado o anotado en ella se pierde. Lo real no se toca.',
       accion: 'actualizar',
       boton: 'Poner la demostración al día',
       quitarAparte: true,
     };
   }
   if (estado.faltanCarros + estado.faltanEmpleados === 0) {
+    // Carros y empleados completos, pero cargados antes de que la app tuviera gastos: se le cargan, sin tocar lo demás.
+    if (estado.faltanGastos) {
+      return {
+        texto: hay + ' Todavía no tiene los gastos del taller de demostración (insumos, arriendo de dos locales y servicios): puedes cargarlos. Lo real no se toca, ni al cargar ni al quitar.',
+        accion: 'cargar',
+        boton: 'Cargar los gastos de demostración',
+        quitarAparte: true,
+      };
+    }
     return { texto: hay + ' Lo real no se toca al quitarlos.', accion: 'quitar', boton: 'Quitar la demostración', quitarAparte: false };
   }
   const otros = [estado.faltanCarros && plural(estado.faltanCarros, 'carro', 'carros'), estado.faltanEmpleados && plural(estado.faltanEmpleados, 'empleado', 'empleados')].filter(Boolean).join(' y ');
@@ -185,7 +239,7 @@ export function ofertaDeLaDemo(estado, { ahora = new Date() } = {}) {
   const dicho = /^\d/.test(como) ? 'de esos, ' + como.replace(/ \(([^)]*)\) y /, ': $1, y ') : (faltan.length === 1 ? 'ese carro ' : 'esos carros ') + como;
   const seVen = faltan.length && faltan.length === estado.faltanCarros ? ' (' + dicho + ')' : '';
   return {
-    texto: hay + ' Puedes cargar ' + (estado.faltanCarros + estado.faltanEmpleados === 1 ? 'el otro' : 'los otros') + ': ' + otros + seVen + '. Lo real no se toca, ni al cargar ni al quitar.',
+    texto: hay + ' Puedes cargar ' + (estado.faltanCarros + estado.faltanEmpleados === 1 ? 'el otro' : 'los otros') + ': ' + otros + seVen + (estado.faltanGastos ? ', y los gastos del taller de demostración' : '') + '. Lo real no se toca, ni al cargar ni al quitar.',
     accion: 'cargar',
     boton: 'Cargar el resto',
     quitarAparte: true,
@@ -216,8 +270,14 @@ export async function quitarLaDemostracion(almacen, { local = globalThis.localSt
   return quitado;
 }
 
+// Lo que se le pregunta a quien va a quitarla o a ponerla al día. Es el mismo texto en las tres pantallas que traen
+// el bloque de la demostración (Trabajos, el tablero y Gastos), y dice TODO lo que se va: desde la fase 3 también los
+// gastos, los locales y los recibos, y lo que alguien haya anotado en ella para practicar.
+export const PREGUNTA_AL_QUITAR = '¿Quitar la demostración? Se van sus carros, sus empleados y sus gastos, con lo que hayas marcado o anotado en ella. Lo real se queda.';
+export const PREGUNTA_AL_PONER_AL_DIA = '¿Poner la demostración al día? Se quitan sus carros, sus empleados y sus gastos y se cargan de nuevo con las fechas de hoy: lo que hayas marcado o anotado en ella se pierde. Lo real se queda.';
+
 // Cambia la demostración que hay por la de hoy: la quita entera y la carga otra vez. Lo que alguien marcó en esos
-// carros se pierde (la pantalla lo dice antes de llamar); lo real no se toca.
+// carros o anotó en sus gastos se pierde (la pantalla lo dice antes de llamar); lo real no se toca.
 export async function actualizarLaDemostracion(almacen, opciones = {}, ahora = new Date()) {
   await quitarLaDemostracion(almacen, opciones);
   return cargarDemo(almacen, ahora);
@@ -234,10 +294,13 @@ export async function actualizarLaDemostracion(almacen, opciones = {}, ahora = n
 // - sin nada real, los números son los de la demostración, y se dice (`nota`);
 // - sin demostración que contar, son los del taller. Un carro de muestra de «Ver en 3D» solo, sin nada terminado ni
 //   entregado, no es una demostración que contar: en un taller con carros de verdad no entra en ninguna cuenta.
-export function numerosDeQuien(carros, empleados, preferida = 'real') {
-  const hayReal = carros.some((c) => !c.demo) || empleados.some((e) => !e.demo);
-  const hayDemo = carros.some((c) => c.demo) || empleados.some((e) => e.demo);
-  const demoCuenta = empleados.some((e) => e.demo) || carros.some((c) => c.demo && (c.entregado || Object.values(c.piezas).some((p) => p.estado === 'terminada')));
+//
+// Los gastos y los locales (fase 3) entran en la misma decisión y salen partidos igual: la pantalla Gastos y el Panel
+// los pasan en `otros`; Empleados, Historial e Indicadores no los cuentan y no los pasan.
+export function numerosDeQuien(carros, empleados, preferida = 'real', { gastos = [], locales = [] } = {}) {
+  const hayReal = [carros, empleados, gastos, locales].some((lista) => lista.some((x) => !x.demo));
+  const hayDemo = [carros, empleados, gastos, locales].some((lista) => lista.some((x) => x.demo));
+  const demoCuenta = [empleados, gastos, locales].some((lista) => lista.some((x) => x.demo)) || carros.some((c) => c.demo && (c.entregado || Object.values(c.piezas).some((p) => p.estado === 'terminada')));
   const elegir = hayReal && demoCuenta;
   const vista = (!hayReal && hayDemo) || (elegir && preferida === 'demo') ? 'demo' : 'real';
   const suyo = (x) => Boolean(x.demo) === (vista === 'demo');
@@ -246,6 +309,8 @@ export function numerosDeQuien(carros, empleados, preferida = 'real') {
     elegir,
     carros: carros.filter(suyo),
     empleados: empleados.filter(suyo),
+    gastos: gastos.filter(suyo),
+    locales: locales.filter(suyo),
     nota: vista === 'demo' ? 'Estos números son de la demostración: carros y empleados inventados.' : '',
   };
 }

@@ -12,7 +12,7 @@ import { CARROCERIAS, normalizarCarroceria } from './carrocerias.js';
 import { catalogoOrdenado, datosDeEntrada, entradaEscrita, entradaExacta, familiaDe, marcaDelCatalogo, mejorDeFamilia, nombreDeLinea } from './catalogo.js';
 import { colorDeFoto, nombreDeColor } from './color-foto.js';
 import { reducirFoto } from './fotos.js';
-import { actualizarLaDemostracion, cargarDemo, estadoDemo, ofertaDeLaDemo, quitarLaDemostracion } from './demo.js';
+import { PREGUNTA_AL_PONER_AL_DIA, PREGUNTA_AL_QUITAR, actualizarLaDemostracion, cargarDemo, estadoDemo, ofertaDeLaDemo, quitarLaDemostracion } from './demo.js';
 import { GRUPOS, faltaEntregarlo, fechaDeEntrada, grupoInicial, huellaDeTrabajos, partirTrabajos, quienTrabaja, textoDeGrupoVacio, textoDeLosDeAntes } from './trabajos.js';
 import { pesos } from './tablero.js';
 import { logoQueQueda, puntoEnFoto } from './logo.js';
@@ -389,11 +389,11 @@ async function demoHacer(accion, boton) {
   boton.disabled = true;
   try {
     if (accion === 'quitar') {
-      if (!confirm('¿Quitar los carros y empleados de demostración? Lo real se queda.')) return;
+      if (!confirm(PREGUNTA_AL_QUITAR)) return;
       await quitarLaDemostracion(almacen);
     } else if (accion === 'actualizar') {
       // La que hay es de otra semana o de una versión anterior (demo.js, `deAntes`): se cambia entera.
-      if (!confirm('¿Poner la demostración al día? Se quitan sus carros y empleados y se cargan de nuevo con las fechas de hoy: lo que hayas marcado en ellos se pierde. Lo real se queda.')) return;
+      if (!confirm(PREGUNTA_AL_PONER_AL_DIA)) return;
       await actualizarLaDemostracion(almacen);
     } else {
       await cargarDemo(almacen);

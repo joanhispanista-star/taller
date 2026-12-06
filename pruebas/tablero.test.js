@@ -27,6 +27,7 @@ import {
   textoParaQuitar,
 } from '../js/tablero.js';
 import { EMPLEADOS_DEMO, cargarDemo, carrosDemo, empleadosDemo } from '../js/demo.js';
+import { gastosDelTaller } from '../js/demo-gastos.js';
 
 // Jueves 15 de octubre de 2026, 10:00 hora local.
 const HOY = new Date(2026, 9, 15, 10, 0, 0);
@@ -319,7 +320,9 @@ test('el almacén guarda empleados, carga la demostración sin pisar lo real y l
   await assert.rejects(() => almacen.guardarEmpleado({ nombre: '   ' }));
 
   const quitado = await almacen.quitarDemo();
-  assert.deepEqual(quitado, { carros: 33, empleados: 5 });
+  // Desde la versión 3 de la base la demostración trae gastos y locales, y se van con ella.
+  assert.deepEqual(quitado, { carros: 33, empleados: 5, gastos: gastosDelTaller(HOY).length, locales: 2 });
+  assert.deepEqual([await almacen.listarGastos(), await almacen.listarLocales()], [[], []]);
   assert.equal((await almacen.listar()).length, 1);
   assert.deepEqual((await almacen.listarEmpleados()).map((e) => e.nombre), ['Marta Díaz']);
   almacen.cerrar();
