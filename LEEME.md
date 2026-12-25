@@ -10,12 +10,13 @@ provisional; lo decidió Joan) y se viste como la fachada de un taller: letrero 
 blancas, línea cian y pared carbón. Arriba va **el nombre del taller**, que cada taller escribe en
 su teléfono; debajo, «con Cabina». La pantalla «Garaje» se llama ahora **Trabajos**. Es la fase 1
 de `PLAN-NEGOCIO.md` (el control del taller: demostración completa, gastos de insumos, arriendo de
-dos locales con recibos, panel de ganancias y modos Ayudante y Administrador), que va hasta el
-16-dic-2026. **La fase 2 quedó hecha el mismo 5-dic, sin publicar**: Trabajos en tres grupos
+dos locales con recibos, panel de ganancias y modos Ayudante y Administrador), que iba hasta el
+16-dic-2026 (las fases 4 y 5 se corrieron: ver el plan). **La fase 2 quedó hecha el mismo 5-dic**: Trabajos en tres grupos
 (Pendientes, En curso y Hechos) con quién pinta cada carro, y un taller de demostración completo
-(34 carros de ocho semanas y 5 empleados) cuyos números nunca se suman con los del taller. **La fase 3 también quedó hecha el 5-dic, sin publicar**: la pestaña
+(34 carros de ocho semanas y 5 empleados) cuyos números nunca se suman con los del taller. **La fase 3 también quedó hecha el 5-dic**: la pestaña
 **Gastos**, con las compras de insumos y la foto de su recibo, el arriendo de los dos locales con el recibo de cada mes, y los
-servicios; desde ese día las pestañas son Trabajos · Gastos · Empleados · Historial · Indicadores. **Por dentro nada se renombró**: la carpeta, el repositorio, la dirección `/taller/`,
+servicios; desde ese día las pestañas son Trabajos · Gastos · Empleados · Historial · Indicadores. **Las tres fases se publicaron el
+vie 25-dic-2026**, cuando Joan dijo «Sí, publica» (versión `4677150670bf`; cómo se comprobó, en `PLAN-NEGOCIO.md`, «Publicado»). **Por dentro nada se renombró**: la carpeta, el repositorio, la dirección `/taller/`,
 `garaje.html`, la base `taller-pintura` y las claves `taller-…` siguen igual, porque cambiarlas le
 borra los datos o la app instalada a quien ya la tiene. En este documento, «el Garaje» es la
 pantalla que hoy se llama Trabajos.
@@ -1493,9 +1494,9 @@ Decisiones que conviene conocer:
 ## Plan, con fechas
 
 **Desde el 5-dic-2026 el plan vigente es `PLAN-NEGOCIO.md`** (el control del taller, en seis
-fases hasta el 16-dic-2026; la fase 1, nombre y diseño, y la fase 2, la demostración completa y Trabajos en
-tres grupos, quedaron hechas el 5-dic, sin publicar; la fase 3, Gastos con el arriendo y los recibos, también; sigue la fase 4,
-el Panel, con tope el lun 14-dic). La tabla de abajo
+fases; la fase 1, nombre y diseño, la fase 2, la demostración completa y Trabajos en
+tres grupos, y la fase 3, Gastos con el arriendo y los recibos, quedaron hechas el 5-dic y se publicaron el vie 25-dic-2026; sigue la fase 4,
+el Panel, que tenía tope el lun 14-dic y al 25-dic no ha arrancado: su fecha nueva es el dom 27-dic). La tabla de abajo
 es la del plan original de octubre, ya cumplido salvo la nube.
 
 Las fechas asumen que las decisiones de la sección siguiente están tomadas
@@ -1558,7 +1559,7 @@ escaneo
 - **La base pasó a la versión 3 y no tiene vuelta atrás** (5-dic-2026, fase 3). `VERSION_BD = 3` en `js/garaje.js` suma los
   almacenes `gastos`, `locales` y `recibos`. Un teléfono que ya abrió la versión 3 no puede volver a abrir la base con una versión
   de la app que pida la 2: IndexedDB contesta `VersionError` y la app no ve nada (los datos siguen ahí, pero esa versión no los
-  lee). Por eso, una vez publicada la fase 3, **no se publica encima una versión anterior**; un arreglo va siempre hacia adelante.
+  lee). Por eso, una vez publicada la fase 3 (lo está desde el vie 25-dic-2026), **no se publica encima una versión anterior**; un arreglo va siempre hacia adelante.
   `pruebas/gastos.test.js` arma una base de la versión 2 a mano y comprueba que la subida conserva carros, fotos y empleados.
 - **La precarga quedó a 47 KB de su tope** (5-dic-2026). Con los seis archivos de Gastos pesa 4.147.196 bytes (86 archivos) y
   `pruebas/instalable.test.js` falla al pasar de 4 MiB (4.194.304). El Panel de la fase 4 no cabe en ese margen. **Lo primero de la
@@ -1645,6 +1646,15 @@ escaneo
   teléfono la próxima vez que abre la app con internet (GitHub Pages tarda
   hasta 10 minutos en servir lo nuevo) y se aplica cuando la persona toca la
   franja naranja del Garaje.
+- **Si encima de lo aprobado hay commits de otra sesión, se sube el commit por su nombre** (25-dic-2026, al publicar las fases 1 a 3
+  de Cabina con un commit del mecánico encima y el árbol de trabajo a medio editar). `git push origin <commit>:refs/heads/master`
+  sube hasta ese commit y deja lo demás en el PC. Las pruebas y el sello se corren antes en una copia limpia de ESE commit
+  (`git -c core.autocrlf=false archive <commit> | tar -x -C <carpeta>`, con `node_modules` enlazado; el enlace se quita con
+  `cmd /c rmdir` antes de borrar la copia), no en el árbol de trabajo. Y si entre probar y publicar pasaron días, se vuelve a mirar
+  con la fecha del día: la demostración se arma con fechas relativas a hoy (el 5-dic había un arriendo por pagar; el 25, ninguno).
+  Las herramientas quedaron en `pruebas/datos-externos/publicar-25-dic/` (fuera de git): `fechas.mjs` (la demostración cargada en
+  diez fechas, cruzando el año), `vivo.mjs` (cada archivo de la dirección pública contra el del commit, byte por byte) y
+  `vivo-fotos.mjs` (la dirección pública en un Edge sin ventana: que guarde entera la precarga, cargue la demostración y abra sin internet).
 - En el PC (`127.0.0.1`) el service worker va **primero a la red** y usa su
   caché solo si el servidor está apagado; en la dirección pública es al
   revés (caché primero). Si fuera caché primero también en el PC, editar un

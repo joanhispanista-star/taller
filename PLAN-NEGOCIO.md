@@ -2,8 +2,8 @@
 
 Plan escrito el sáb 5-dic-2026 y **aprobado por Joan ese mismo día**: a la pregunta «¿Arranco a construir con el
 nombre Cabina y el letrero de la opción A?» contestó «Sí, arranca». **Las fases 1, 2 y 3 quedaron hechas el 5-dic** (ver
-los tres «Estado», abajo), en el PC de Joan y **sin publicar**: publicar pide su «publica». Las fases 4 y 5 siguen
-siendo plan y bocetos.
+los tres «Estado», abajo) **y se publicaron el vie 25-dic-2026**, cuando Joan contestó «Sí, publica» (ver «Publicado»,
+abajo). Las fases 4 y 5 siguen siendo plan y bocetos, y publicarlas pide otro «publica».
 
 ## El pedido, en palabras de Joan (5-dic, con la foto de la fachada de un taller)
 
@@ -59,21 +59,22 @@ con sus recibos. Faltan la ganancia y su gráfica (el Panel, fase 4) y los modos
 
 ## Fases y fechas (Joan dijo «arranca» el sáb 5-dic; el mar 8 es festivo)
 
-| Fase | Qué queda funcionando en la app, en el PC de Joan y sin publicar | Lista |
+| Fase | Qué queda funcionando en la app | Lista |
 |---|---|---|
-| 1 | Nombre y diseño: colores, letrero, «nombre del taller», pestañas con sus nombres nuevos, iconos | **hecha el sáb 5-dic** (era para el lun 7) |
-| 2 | Taller de demostración completo (5 empleados y 34 carros en ocho semanas, cada pieza con su pintor) y Trabajos en tres grupos | **hecha el sáb 5-dic** (era para el mié 9) |
-| 3 | Gastos: insumos con foto del recibo; arriendo de los dos locales con su recibo de cada mes; servicios | **hecha el sáb 5-dic** (era para el vie 11) |
-| 4 | Panel del administrador: entró, salió y ganancia; gráfica por semana; en qué se fue la plata; por cobrar y avisos | lun 14-dic |
-| 5 | Ayudante y Administrador con clave; copia de seguridad (sacar y volver a meter todo en un archivo) | mar 15-dic |
-| — | Publicar, **solo con el «publica» de Joan**: `npm test`, `npm run sellar`, `git push`, y mirarlo en un iPhone | mié 16-dic |
+| 1 | Nombre y diseño: colores, letrero, «nombre del taller», pestañas con sus nombres nuevos, iconos | **hecha el sáb 5-dic** (era para el lun 7) · **publicada el vie 25-dic** |
+| 2 | Taller de demostración completo (5 empleados y 34 carros en ocho semanas, cada pieza con su pintor) y Trabajos en tres grupos | **hecha el sáb 5-dic** (era para el mié 9) · **publicada el vie 25-dic** |
+| 3 | Gastos: insumos con foto del recibo; arriendo de los dos locales con su recibo de cada mes; servicios | **hecha el sáb 5-dic** (era para el vie 11) · **publicada el vie 25-dic** |
+| 4 | Panel del administrador: entró, salió y ganancia; gráfica por semana; en qué se fue la plata; por cobrar y avisos | dom 27-dic (era lun 14-dic; al 25-dic no ha arrancado) |
+| 5 | Ayudante y Administrador con clave; copia de seguridad (sacar y volver a meter todo en un archivo) | mar 29-dic (era mar 15-dic) |
+| — | Publicar las fases 4 y 5, **solo con el «publica» de Joan**: `npm test`, `npm run sellar`, `git push`, y mirarlo en un iPhone | mié 30-dic (era mié 16-dic) |
 
 Cada fase termina con las pruebas en verde, una hoja de pantallazos de la app DE VERDAD para Joan y un commit local.
-Con las fases 1 a 3 (hechas el sáb 5-dic; la tercera, seis días antes de su tope) ya se le puede mostrar a un taller
-con los gastos y el arriendo funcionando de verdad: lo único de plata que todavía se muestra con las hojas del boceto
-es el Panel de ganancias. Las fechas de las fases 4 y 5 no se movieron: son el tope, no la meta.
+Con las fases 1 a 3 (hechas el sáb 5-dic y publicadas el vie 25-dic) ya se le puede mostrar a un taller, en su propio
+teléfono, con los gastos y el arriendo funcionando de verdad: lo único de plata que todavía se muestra con las hojas del
+boceto es el Panel de ganancias. Las fechas de las fases 4 y 5 sí se movieron, trece y catorce días: nadie las arrancó
+mientras las tres primeras esperaban el «publica».
 
-## Estado: fase 1 hecha (sáb 5-dic-2026), sin publicar
+## Estado: fase 1 hecha (sáb 5-dic-2026), publicada el vie 25-dic
 
 Para arrancar la fase 2 desde cero, esto es lo que hay:
 
@@ -100,7 +101,7 @@ Para arrancar la fase 2 desde cero, esto es lo que hay:
 - **No comprobado**: cómo se ve en un iPhone y en un Android de verdad (solo Edge sin ventana en el PC), y el
   registro de marcas de la SIC para «Cabina».
 
-## Estado: fase 2 hecha (sáb 5-dic-2026), sin publicar
+## Estado: fase 2 hecha (sáb 5-dic-2026), publicada el vie 25-dic
 
 Para arrancar la fase 3 desde cero, esto es lo que hay además de lo de la fase 1:
 
@@ -139,7 +140,7 @@ Para arrancar la fase 3 desde cero, esto es lo que hay además de lo de la fase 
   miniaturas de modelos anteriores (unos 105 KB) que ninguna entrada de la tabla usa.
 - **No comprobado**: un iPhone y un Android de verdad (solo Edge sin ventana en el PC).
 
-## Estado: fase 3 hecha (sáb 5-dic-2026), sin publicar
+## Estado: fase 3 hecha (sáb 5-dic-2026), publicada el vie 25-dic
 
 Para arrancar la fase 4 desde cero, esto es lo que hay además de lo de las fases 1 y 2:
 
@@ -219,22 +220,57 @@ Para arrancar la fase 4 desde cero, esto es lo que hay además de lo de las fase
 - **Sin vuelta atrás al publicar**: un teléfono que abra esta versión sube su base a la versión 3 y ya no puede abrirla
   con una versión anterior de la app. Los arreglos, después de publicar, van siempre hacia adelante.
 
+## Publicado: fases 1 a 3 (vie 25-dic-2026)
+
+A la pregunta «¿Publico ya las fases 1 a 3 de Cabina?» Joan contestó «Sí, publica» el vie 25-dic. Esto es lo que salió y
+cómo se comprobó:
+
+- **Qué se subió**: hasta el commit `e639fc0` (fase 3), con `git push origin e639fc0…:refs/heads/master`. Van con él
+  `9f838cc` (solo textos de «Probar color»; el botón sigue sin ofrecerse en el Logan y la Spark), `9b09834` (fase 1) y
+  `c5e490d` (fase 2). **No se subió** `a2e7065` (lo que entiende lo dictado por un mecánico, de otra sesión, hecho ese mismo
+  día): no era parte de la pregunta, ninguna pantalla lo usa y espera su propio «publica». La versión en vivo pasó de
+  `d8ea6de1774b` a `4677150670bf` (86 archivos en la precarga; el motor no cambió).
+- **Antes de subir**, sobre una copia limpia de ese commit (no sobre el árbol de trabajo, que otra sesión estaba editando):
+  la suite completa, 600 pruebas (599 pasan y 1 se salta, la de siempre); el sello, que ya estaba al día; y, porque habían
+  pasado veinte días desde el 5-dic, la demostración cargada en diez fechas, del 25-dic al 1-mar-2027, cruzando el año
+  (nada raro), y un recorrido de la app con un Edge sin ventana y la fecha del día (sin errores de página). Cargada el
+  25-dic, la demostración muestra los dos arriendos de diciembre pagados y un solo pago pendiente: la luz del Local 2 de
+  enero, que vence el 2-ene. «Marcar pagado y guardar el recibo» vuelve a verse del 1.º al 9 de cada mes (la demostración
+  paga el Local 1 el día 3 y el Local 2 el día 9, a las 10:30).
+- **Después de subir** (GitHub Pages sirvió lo nuevo en menos de un minuto): los 105 archivos que cambian o van en la
+  precarga, comparados byte por byte con los del commit, iguales tanto saltándose la caché de la red como con la
+  dirección tal cual la pide un teléfono; y la dirección pública abierta en un Edge sin ventana con un perfil nuevo: título
+  y manifest «Cabina», las cinco pestañas, la precarga completa guardada (`taller-app-4677150670bf`, 86 archivos), la
+  demostración cargada, y Gastos e Indicadores abriendo sin internet. Las herramientas están en
+  `pruebas/datos-externos/publicar-25-dic/` (fuera de git); cómo se usan, en el LEEME, «Trampas conocidas».
+- **No comprobado**: un iPhone y un Android de verdad. Es lo que le toca a Joan: abrirla, tocar la franja «Hay una versión
+  nueva», cargar la demostración, anotar un gasto con «Foto del recibo» (que deje escoger cámara o galería y que el
+  teclado no tape la hoja) y mirar Arriendo y servicios. En el iPhone, el nombre «Cabina» bajo el ícono solo cambia
+  quitando la app de la pantalla de inicio y agregándola otra vez (Android a veces lo refresca solo, días después), **y
+  quitarla se lleva lo que esa app tenga guardado** (sus carros y sus gastos viven dentro de ella, aparte de Safari):
+  no se quita de un teléfono que tenga algo que importe.
+- **Este documento es público**: el repositorio lo es (GitHub Pages gratis lo exige) y con la fase 1 entró este plan. No
+  trae claves, teléfonos, datos de clientes ni el nombre del taller de la foto. Lo que es del negocio (quién paga, cuánto,
+  qué se le dijo a quién) no va aquí.
+- **La precarga, medida como la sirve GitHub** (finales de línea LF): 4.145.015 bytes, a 49.289 del tope de 4 MiB. En el
+  PC, con algunos archivos en CRLF, la prueba mide 4.147.196.
+
 ## Lo que frena, dicho de una vez
 
 1. **Todo vive en UN teléfono.** No hay nube ni cuentas: si el ayudante anota en su celular, el administrador no lo ve
    en el suyo. Para la demostración no importa (se muestra en un aparato). Para que un taller la use con dos personas
    hay dos caminos: (a) una tableta o un teléfono del taller que usan los dos, con clave para el Panel: es lo que
    construye este plan; (b) cada uno en su teléfono con los datos en internet: es otro proyecto (cuentas, servidor
-   con costo mensual, Ley 1581), unas tres semanas más. Recomendación: (a) ahora y (b) el día que un taller diga
-   que paga.
+   con costo mensual, Ley 1581), unas tres semanas más. Recomendación: (a) ahora y (b) cuando un taller lo necesite
+   de verdad.
 2. **La clave del administrador es una cortesía, no seguridad**: los datos están en el teléfono y quien sepa buscar
    los ve. La pantalla lo tiene que decir así.
 3. **Si se pierde el teléfono, se pierde todo**: por eso la copia de seguridad entra en la fase 5 y no después.
    Desde la fase 3, «todo» incluye los gastos y las fotos de los recibos, que para un taller son el soporte de lo que pagó.
 4. **Es control interno, no contabilidad ni factura electrónica** (DIAN). El Panel lo dice en la pantalla.
-5. **El Taller sigue sin un cliente que pague** y la decisión de seguir o parar (era para el 4-dic) nunca se
-   respondió. Este pedido son unas dos semanas de trabajo: vale la pena si hay un taller que lo va a ver. Falta que
-   Joan diga cuándo es esa cita, para ordenar las fases por esa fecha.
+5. **Falta la fecha de la cita con un taller.** Este pedido son unas dos semanas de trabajo: vale la pena si hay un
+   taller que lo va a ver, y con esa fecha se ordenan las fases. (El estado del negocio no va en este documento, que
+   es público: ver «Publicado».)
 6. Decisiones viejas del LEEME que este plan toca y no resuelve: una sola tarifa de $ 90.000 por pieza (3), un solo
    pago por pieza aunque trabajen latonero y pintor (9), un solo número de cobro por carro (10).
 7. Existe algo parecido de un fabricante de pintura (Axalta, «Drivus Bodyshop Cockpit»: ventas, costos, carga del
@@ -299,6 +335,7 @@ fases 2 a 4 (gastos, locales, panel).
 
 ## Lo que este plan NO hace
 
-- No publica nada: el «arranca» de Joan (5-dic) fue para construir; publicar es otro sí, su «publica».
+- No publica nada por su cuenta: el «arranca» de Joan (5-dic) fue para construir; publicar es otro sí, su «publica». Lo
+  dio el vie 25-dic para las fases 1 a 3; las fases 4 y 5 piden el suyo.
 - No pone la nube, cuentas ni usuarios. No factura ni lleva contabilidad. No cotiza a clientes.
 - No usa el nombre ni el logo del taller de la foto.
