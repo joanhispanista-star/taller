@@ -36,7 +36,7 @@
 // navegador seguiría mostrando el viejo y nadie entendería por qué.
 
 /* SELLO-INICIO: lo escribe `npm run sellar` (herramientas/sellar-version.mjs). No editar a mano. */
-const VERSION = '63e75eaee074';
+const VERSION = '173e9cb32df0';
 const VERSION_MOTOR = 'a4950633eb87';
 const VERSION_MECANICA = 'faea2175bd52';
 const ARCHIVOS = [
@@ -57,6 +57,9 @@ const ARCHIVOS = [
   "js/catalogo.js",
   "js/color-foto.js",
   "js/conexion-bd.js",
+  "js/copia-guardar.js",
+  "js/copia-zip.js",
+  "js/copia.js",
   "js/demo-gastos.js",
   "js/demo-taller.js",
   "js/demo.js",
@@ -120,12 +123,8 @@ const ARCHIVOS = [
   "manifest.webmanifest",
   "tablero.html",
   "vehiculos/chevrolet-captiva-2020-v2.jpg",
-  "vehiculos/chevrolet-spark-gt-2014-v2.jpg",
   "vehiculos/chevrolet-spark-gt-2014-v3.jpg",
-  "vehiculos/chevrolet-spark-gt-2014.jpg",
-  "vehiculos/renault-logan-ii-2020-v2.jpg",
-  "vehiculos/renault-logan-ii-2020-v3.jpg",
-  "vehiculos/renault-logan-ii-2020.jpg"
+  "vehiculos/renault-logan-ii-2020-v3.jpg"
 ];
 const MECANICA = [
   "js/mecanica/adentro.js",

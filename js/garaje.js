@@ -456,8 +456,8 @@ function esperarTransaccion(tx) {
 
 // Abre (o crea) la base de datos y devuelve el almacén. `indexedDB` se
 // inyecta para probarlo en Node con fake-indexeddb; en el navegador se toma
-// el de verdad.
-export function abrirAlmacen({ indexedDB: fabrica = globalThis.indexedDB, nombre = NOMBRE_BD } = {}) {
+// el de verdad. `mas` le suma operaciones a la misma conexión (las de la copia de seguridad, copia.js).
+export function abrirAlmacen({ indexedDB: fabrica = globalThis.indexedDB, nombre = NOMBRE_BD, mas } = {}) {
   if (!fabrica) return Promise.reject(new Error('Este navegador no tiene IndexedDB'));
   const abrir = () => new Promise((resolver, rechazar) => {
     let peticion;
@@ -485,10 +485,10 @@ export function abrirAlmacen({ indexedDB: fabrica = globalThis.indexedDB, nombre
     peticion.onerror = () => rechazar(peticion.error || new Error('No se pudo abrir el registro'));
     peticion.onblocked = () => rechazar(new Error('El registro está abierto en otra pestaña con una versión vieja'));
   });
-  return conTope(abrir(), 10000).then((bd) => crearAlmacen(conexionViva(bd, abrir)));
+  return conTope(abrir(), 10000).then((bd) => crearAlmacen(conexionViva(bd, abrir), mas));
 }
 
-function crearAlmacen(conexion) {
+function crearAlmacen(conexion, mas = () => ({})) {
   const transaccion = (almacenes, modo) => conexion.actual.transaction(almacenes, modo);
   const carros = (modo = 'readonly') => transaccion('carros', modo).objectStore('carros');
   const fotos = (modo = 'readonly') => transaccion('fotos', modo).objectStore('fotos');
@@ -670,6 +670,7 @@ function crearAlmacen(conexion) {
     guardarEmpleado,
     borrarEmpleado,
     quitarDemo,
+    ...mas({ transaccion, pedir, esperarTransaccion }),
   };
   const almacen = { cerrar: () => conexion.cerrar() };
   for (const [nombre, operacion] of Object.entries(operaciones)) almacen[nombre] = conexion.protegida(operacion);
