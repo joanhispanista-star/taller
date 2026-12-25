@@ -203,7 +203,7 @@ Para arrancar la fase 4 desde cero, esto es lo que hay además de lo de las fase
   `fase3-hoja-1.png` y `fase3-hoja-2.png` de esa carpeta son las hojas que se le mandaron a Joan. De 320 a 412 px nada
   se corta ni se monta y las cinco pestañas caben en un renglón.
 - **Lo PRIMERO de la fase 4: hacerle sitio a la precarga.** Quedó en 4.147.196 bytes (86 archivos), a 47 KB del tope de
-  4 MiB de `pruebas/instalable.test.js`; los seis archivos de Gastos pesaron 102 KB y el Panel pesará parecido. Hay
+  4 MiB de `pruebas/instalable.test.js` (desde el 25-dic, con la puerta a la mecánica, en 4.163.387: **quedan 31 KB**); los seis archivos de Gastos pesaron 102 KB y el Panel pesará parecido. Hay
   que quitar las cuatro miniaturas viejas de `vehiculos/` que ninguna entrada de la tabla usa
   (`chevrolet-spark-gt-2014.jpg`, `chevrolet-spark-gt-2014-v2.jpg`, `renault-logan-ii-2020.jpg` y
   `renault-logan-ii-2020-v2.jpg`, unos 105 KB) con su parte de `vehiculos/CREDITOS.txt`, mirando antes con `git
