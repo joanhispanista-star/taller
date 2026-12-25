@@ -228,7 +228,8 @@ cómo se comprobó:
 - **Qué se subió**: hasta el commit `e639fc0` (fase 3), con `git push origin e639fc0…:refs/heads/master`. Van con él
   `9f838cc` (solo textos de «Probar color»; el botón sigue sin ofrecerse en el Logan y la Spark), `9b09834` (fase 1) y
   `c5e490d` (fase 2). **No se subió** `a2e7065` (lo que entiende lo dictado por un mecánico, de otra sesión, hecho ese mismo
-  día): no era parte de la pregunta, ninguna pantalla lo usa y espera su propio «publica». La versión en vivo pasó de
+  día): no era parte de la pregunta, ninguna pantalla lo usa y espera su propio «publica» (lo tuvo esa misma tarde, junto con las pantallas: ver «mecánica» en el
+  LEEME). La versión en vivo pasó de
   `d8ea6de1774b` a `4677150670bf` (86 archivos en la precarga; el motor no cambió).
 - **Antes de subir**, sobre una copia limpia de ese commit (no sobre el árbol de trabajo, que otra sesión estaba editando):
   la suite completa, 600 pruebas (599 pasan y 1 se salta, la de siempre); el sello, que ya estaba al día; y, porque habían

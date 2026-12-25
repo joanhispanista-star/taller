@@ -21,8 +21,8 @@ vie 25-dic-2026**, cuando Joan dijo «Sí, publica» (versión `4677150670bf`; c
 borra los datos o la app instalada a quien ya la tiene. En este documento, «el Garaje» es la
 pantalla que hoy se llama Trabajos.
 
-**Desde el vie 25-dic-2026 Cabina también sirve para mecánica** (la parte 1, hecha y **sin publicar**: espera su propio
-«publica»). Después de la foto la app pregunta «¿Qué se le va a hacer?». Por «Mecánica» se dice hablando («cambiarle las
+**Desde el vie 25-dic-2026 Cabina también sirve para mecánica** (la parte 1, publicada ese mismo día cuando Joan contestó
+«Publícala»; versión `63e75eaee074`). Después de la foto la app pregunta «¿Qué se le va a hacer?». Por «Mecánica» se dice hablando («cambiarle las
 pastillas de adelante, 280 mil, para las cinco»); la app muestra lo que entendió para confirmarlo o corregirlo, enseña la
 pieza encendida dentro del carro en rayos X, después sola, y el video de esa reparación. Es una página aparte
 (`mecanica.html`, con lo suyo en `js/mecanica/`). **La lista de piezas, dónde queda cada una y el video los hizo Claude, y
@@ -752,7 +752,7 @@ el de vitrina.
 
 ## Lo que sí hace hoy
 
-- **Mecánica: decir hablando qué se le va a hacer al carro** (25-dic-2026, parte 1, sin publicar). La ficha de «Nuevo carro
+- **Mecánica: decir hablando qué se le va a hacer al carro** (25-dic-2026, parte 1). La ficha de «Nuevo carro
   con foto» tiene ahora dos pasos: qué carro es («Seguir») y **«¿Qué se le va a hacer?»**, con «Mecánica» y «Latonería y
   pintura». El carro se crea al escoger, no antes. Latonería y pintura abre el 3D de siempre. Mecánica abre
   `mecanica.html`: una caja grande y un micrófono. **En Android y en el computador el micrófono es de la página; en el
@@ -783,8 +783,9 @@ el de vitrina.
 - **La mecánica: cómo se probó** (25-dic-2026). (1) 230 pruebas en Node: lo que entiende, lo que pregunta, el registro, la
   página entera sobre un navegador de mentira y cada pieza 3D en su sitio. (2) La app de verdad en Edge sin ventana, con
   toques de verdad: el recorrido desde la foto hasta volver a Trabajos, como iPhone, como Android y en un computador;
-  tamaños de 320 a 1440 px de ancho; sin internet, con el service worker de verdad; y un teléfono con la versión publicada
-  que recibe esta y conserva sus carros, sus piezas y sus gastos. **No se ha probado en ningún celular de verdad, ni con un
+  tamaños de 320 a 1440 px de ancho; sin internet, con el service worker de verdad; y dos teléfonos con versiones de
+  antes, la de esa mañana y la del 4-dic (base en la versión 2), que reciben esta de un salto y conservan carros, piezas, fotos,
+  empleados, lo cobrado y los gastos. **No se ha probado en ningún celular de verdad, ni con un
   reconocedor de voz de verdad, ni con un mecánico.** Lo que entiende se midió con voces de computador.
 - **Gastos: lo que se compra cada día, con la foto del recibo** (5-dic-2026, fase 3 de `PLAN-NEGOCIO.md`; `gastos.html`).
   La mitad «Insumos» es de quien compra. **«＋ Anotar gasto»** abre una hoja que pregunta qué se compró (Pintura, Barniz,
@@ -1629,8 +1630,8 @@ escaneo
   del lienzo mientras se preparan los obliga a esperar.
 - **Para probar el service worker como en la calle** no sirve `127.0.0.1` (ahí va primero a la red). El banco de la mecánica
   (`pruebas/datos-externos/mecanico-app/`, fuera de git) le da a Edge otra dirección con `--host-resolver-rules` y la marca como segura
-  con `--unsafely-treat-insecure-origin-as-secure`. Ahí están `sin-internet.mjs`, `actualizar.mjs` (un teléfono con la versión
-  publicada que recibe la nueva) y `recorrido.mjs` (de la foto al video, como iPhone, Android o computador).
+  con `--unsafely-treat-insecure-origin-as-secure`. Ahí están `sin-internet.mjs`, `actualizar.mjs` y `salto-viejo.mjs` (un teléfono con
+  una versión de antes que recibe la nueva) y `recorrido.mjs` (de la foto al video, como iPhone, Android o computador).
 - **La base pasó a la versión 3 y no tiene vuelta atrás** (5-dic-2026, fase 3). `VERSION_BD = 3` en `js/garaje.js` suma los
   almacenes `gastos`, `locales` y `recibos`. Un teléfono que ya abrió la versión 3 no puede volver a abrir la base con una versión
   de la app que pida la 2: IndexedDB contesta `VersionError` y la app no ve nada (los datos siguen ahí, pero esa versión no los
