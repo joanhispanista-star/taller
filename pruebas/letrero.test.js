@@ -22,7 +22,7 @@ import { montarLetrero } from '../js/letrero.js';
 
 const leer = (archivo) => fs.readFileSync(path.join(RAIZ, archivo), 'utf8');
 const letra = (codigo) => String.fromCharCode(codigo);
-const PAGINAS = ['index.html', 'garaje.html', 'tablero.html', 'gastos.html'];
+const PAGINAS = ['index.html', 'garaje.html', 'tablero.html', 'gastos.html', 'copia.html'];
 const CON_LETRERO = ['garaje.html', 'tablero.html', 'gastos.html'];
 
 // Un localStorage de mentira que recuerda lo que se le guarda.

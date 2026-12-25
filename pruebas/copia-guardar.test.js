@@ -2,7 +2,7 @@
 // dejan a la persona encerrada: lo que se averiguó, con sus fuentes, está en js/copia-guardar.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { comoSeGuarda, guardarArchivo } from '../js/copia-guardar.js';
+import { comoSeGuarda, esCelular, guardarArchivo } from '../js/copia-guardar.js';
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
 const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36';
@@ -21,6 +21,11 @@ test('cada aparato tiene su camino', () => {
     ['iPhone que no sabe compartir archivos', { navigator: { userAgent: IPHONE, maxTouchPoints: 5 } }, 'descargar'],
   ];
   for (const [quien, ventana, camino] of casos) assert.equal(comoSeGuarda(archivo, ventana), camino, quien);
+});
+
+test('sabe si es un celular o un computador, para no decir «este teléfono» en un PC', () => {
+  const es = (userAgent, maxTouchPoints = 0) => esCelular({ navigator: { userAgent, maxTouchPoints } });
+  assert.deepEqual([es(IPHONE, 5), es(ANDROID, 5), es(MAC, 5), es(MAC), es('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/143.0.0.0', 10)], [true, true, true, false, false]);
 });
 
 test('en el iPhone comparte el archivo solo: con un texto al lado, «Guardar en Archivos» guarda dos cosas', async () => {

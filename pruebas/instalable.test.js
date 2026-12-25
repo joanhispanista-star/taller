@@ -14,7 +14,7 @@ import vm from 'node:vm';
 import { RAIZ, archivosMotor, leerSello, rutaEnDisco, sellos } from '../herramientas/sellar-version.mjs';
 
 const leer = (archivo) => fs.readFileSync(path.join(RAIZ, archivo), 'utf8');
-const PAGINAS = ['index.html', 'garaje.html', 'tablero.html', 'gastos.html'];
+const PAGINAS = ['index.html', 'garaje.html', 'tablero.html', 'gastos.html', 'copia.html'];
 // La de mecánica no se baja al instalar: se guarda entera la primera vez que se abre (ver «La mecánica» más abajo).
 const MECANICA = 'mecanica.html';
 

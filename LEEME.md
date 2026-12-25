@@ -28,6 +28,10 @@ pieza encendida dentro del carro en rayos X, después sola, y el video de esa re
 (`mecanica.html`, con lo suyo en `js/mecanica/`). **La lista de piezas, dónde queda cada una y el video los hizo Claude, y
 ningún mecánico los ha revisado.** La orden, el WhatsApp al cliente y el aviso de «está listo» no existen todavía.
 
+**La copia de seguridad del teléfono quedó hecha el vie 25-dic-2026, y no está publicada**: espera el «publica» de Joan. Desde
+Trabajos se saca a un archivo todo lo del taller y se vuelve a meter en ese teléfono, en otro o en otra dirección web (abajo,
+«La copia de seguridad»).
+
 Estado al **16 de octubre de 2026**: **instalable en el celular** como una
 app (PWA, adelantada de la semana del 2-nov: el Garaje, el 3D y el tablero
 abren sin internet; ver "Instalarla en el celular"); el visor; adelantada la semana del 19,
@@ -752,6 +756,36 @@ el de vitrina.
 
 ## Lo que sí hace hoy
 
+- **La copia de seguridad** (25-dic-2026, de la fase 5 de `PLAN-NEGOCIO.md`; **hecha y sin publicar**). Sin ella, si se pierde el
+  teléfono se pierde todo. Abajo en Trabajos está siempre la fila **«Copia de seguridad»**, que dice de cuándo es la última. Arriba
+  sale además una franja de raya naranja cuando ya toca: a los 2 días de tener algo anotado si nunca se ha guardado una, y desde ahí
+  cada 7 días, solo si algo cambió. Dice qué se perdería («Si se pierde este teléfono, se pierde lo de 1 carro y 1 gasto»). Las dos
+  abren `copia.html`.
+- **Guardarla son dos toques.** «Hacer la copia» arma un archivo, `Cabina 25-dic-2026.zip`, y lo vuelve a abrir para revisar que
+  quedó bien; «Guardarla» lo saca de la app. En el iPhone se abre el menú de compartir («Guardar en Archivos», iCloud Drive); en
+  Android y en el computador, con Chrome o Edge al día, la ventana de guardar (Drive, una memoria USB); en los demás baja a
+  Descargas, y la pantalla avisa en naranja que falta sacarla de ese aparato. La app no puede ver dónde quedó el archivo, así que no
+  lo afirma: pide mirar una vez.
+- **Qué entra en la copia:** los carros con sus piezas, su mecánica, sus fotos y su escaneo 3D; los empleados; los gastos con la foto
+  de su recibo; los locales; el nombre del taller, y el carro sin placa que esté a medias. **Qué no:** la demostración (la pantalla lo
+  dice), y lo que la app vuelve a bajar sola (los modelos 3D de catálogo y el reconocedor de fotos). No pasa por ningún servidor: lo
+  arma el teléfono. Es un ZIP corriente, que en un computador se abre con dos toques; adentro van las fotos, una carpeta por placa.
+  Trae las placas y la plata del taller, sin clave: la pantalla dice que no se mande a un grupo.
+- **Recuperarla es juntar, nunca borrar.** «Buscar el archivo» lo revisa entero (cada foto contra su suma de control) y, antes de
+  escribir nada, dice de cuándo es, cuántos carros, fotos, gastos, recibos, locales y empleados trae, y qué va a pasar: lo que falta
+  entra, un carro que está en los dos lados se queda con la versión que se tocó de última, y lo demás que ya está en el teléfono no
+  se toca. Un carro que se borró a propósito vuelve si la copia lo trae. Meter dos veces la misma no repite nada («Ya está todo
+  aquí»). Un archivo dañado, cortado, de otra cosa o de una versión más nueva de la app se rechaza y dice por qué. Es todo o nada: si
+  falla a la mitad, el teléfono queda como estaba.
+- **La copia: cómo se probó** (25-dic-2026). (1) 74 pruebas en Node, sobre la base y el ZIP de verdad: ida y vuelta con cada
+  foto byte por byte, archivos dañados, fallas a la mitad, y la pantalla entera sobre la página de verdad. (2) La app de verdad en
+  Edge sin ventana, con toques de verdad y un archivo descargado de verdad: hacerla, vaciar el teléfono, volverla a meter y comparar
+  cada foto por su huella SHA-256, como iPhone, como Android y en un computador, de 320 a 1.920 px de ancho; **de una dirección web a
+  otra**; y sin internet. (3) Con 300 fotos y 3 escaneos (104 MB), en este PC: 2,2 segundos hacerla, 1,8 revisarla y 4,8 volverla a
+  meter. **No se ha probado en un iPhone ni en un Android de verdad**: ahí el menú de compartir y la ventana de guardar estaban de
+  mentira, y no se sabe hasta qué tamaño aguanta un iPhone. A unas 50 fotos por semana son unos 11 MB por semana. Y **una duda sin
+  resolver**: una vez, con el PC al tope, «Hacer la copia» no terminó en 60 segundos en el Edge de prueba; se repitió 63 veces (con
+  el navegador nuevo, con el PC al tope y con el procesador frenado) y no volvió a pasar. Si alguien lo ve en un celular, es esto.
 - **Mecánica: decir hablando qué se le va a hacer al carro** (25-dic-2026, parte 1). La ficha de «Nuevo carro
   con foto» tiene ahora dos pasos: qué carro es («Seguir») y **«¿Qué se le va a hacer?»**, con «Mecánica» y «Latonería y
   pintura». El carro se crea al escoger, no antes. Latonería y pintura abre el 3D de siempre. Mecánica abre
@@ -1375,6 +1409,14 @@ npm test
 | `index.html` | El visor: barra con el enlace al Garaje, placa y marca; el lienzo 3D con la ficha del carro; botones de vista; «Probar color» y su panel; la hoja con los chips, la tira de fotos y los dos botones; el menú de estado, la cámara (`input type=file capture`) y el diálogo de la foto grande. Desde el 25-dic-2026, también la puerta a la mecánica del carro (`#mecanica`). |
 | `garaje.html` | El Garaje (en pantalla, «Trabajos»): las pestañas de la app (Trabajos · Gastos · Empleados · Historial · Indicadores), el botón «Modelos en 3D» (desde el 5-dic-2026, el camino a lo que era la pestaña Vehículos), el botón "Nuevo carro con foto" y su ficha (foto, color, sugerencias, marca y línea, carrocería, placa), el formulario por placa, la lista de carros y el bloque de la demostración. Desde el 25-dic-2026 la ficha tiene un segundo paso, «¿Qué se le va a hacer?», que lleva a la mecánica o al 3D de siempre. |
 | `mecanica.html` | La mecánica de un carro (`?placa=...`), en cinco pantallas de una sola página: decirlo, «Esto entendí», el carro por dentro, la pieza sola y el video; y cuatro hojas para corregir la pieza, el valor, la entrega y la garantía. Fuera de la precarga (ver `sw.js`). |
+| `copia.html` | La copia de seguridad (25-dic-2026), en cuatro pasos de una sola página: guardar o recuperar, «Tu copia está lista», «Esto trae el archivo» y «Listo, ya está aquí». Se llega desde Trabajos. En la precarga: abre sin internet. |
+| `js/copia-pantalla.js` | Pinta `copia.html` y atiende los toques. No afirma lo que la app no puede ver (dónde quedó el archivo, si ya subió). |
+| `js/copia.js` | El motor de la copia, sin pantalla: armar el archivo (`hacerCopia`), abrirlo y revisarlo entero (`abrirCopia`), qué pasaría aquí (`compararCopia`) y hacerlo, todo o nada (`meterCopia`). `FORMATO` sube solo si una app de antes no pudiera leer el archivo nuevo. |
+| `js/copia-zip.js` | Escribe y lee el ZIP, foto por foto: nunca todas a la vez en la memoria. |
+| `js/copia-guardar.js` | Por dónde sale el archivo en cada aparato: compartir (iPhone), escoger dónde (Chrome y Edge) o descargar. |
+| `js/copia-aviso.js` | De cuándo es la última copia y si ya toca otra. Va aparte porque Trabajos lo carga siempre. |
+| `css/copia.css` | Los estilos de `copia.html`, y en Trabajos los de la franja y la fila. |
+| `pruebas/copia*.test.js` | Las 74 pruebas de la copia. `telefono-de-mentira.js` es un teléfono con de todo, para llenarlo, vaciarlo y compararlo. |
 | `js/mecanica/pantalla.js` | Pinta `mecanica.html` y atiende los toques. El «atrás» del teléfono y el de la pantalla son el mismo camino (`history.state.pila`); lo que no se ha guardado se recuerda en la pestaña, porque el iPhone recarga la página cuando le falta memoria. Deja `window.__mecanica` para las pruebas. |
 | `js/mecanica/entender.js` y sus partes | De lo dictado a trabajos, valor, entrega y garantía, con lo que quedó en duda: `entender(texto, { ahora })`. Las palabras y los números, en `palabras.js`; las piezas y cómo se llaman en un taller, en `catalogo-mecanico.js`; la plata y la garantía, en `plata.js`; para cuándo, en `entrega.js`. Sin DOM, sin red y sin inteligencia artificial. |
 | `js/mecanica/revision.js` | «Esto entendí», por dentro: las preguntas, las respuestas y las correcciones, sin DOM. `paraGuardar` no deja guardar con algo por contestar. |
@@ -1392,7 +1434,7 @@ npm test
 | `js/enlace-prueba.js` | A dónde entra el enlace de prueba: `porQueNoSeVeria(carro)` y `destinoDelEnlace(placa)`, que lee el registro sin crear nada. Sin DOM. |
 | `vehiculos/` | Las miniaturas de los modelos de catálogo (JPEG de 700 x 380, unos 23 KB), con el nombre del GLB: la tarjeta de «Modelos en 3D» (antes, la pestaña Vehículos) y la portada en el Garaje. Dentro de la precarga (solo los `.jpg`). `CREDITOS.txt`, al lado: de qué fotos salen. |
 | `manifest.webmanifest` | Lo que el celular lee para instalar la app: nombre, `start_url` y `scope` relativos (la app vive en `/taller/`, no en la raíz del dominio), `display: standalone`, colores e iconos (192 y 512, normales y maskable). |
-| `sw.js` | El service worker: al instalar precarga lo propio (86 archivos y 3,96 MiB el 5-dic-2026, a 47 KB del tope de 4 MiB que vigila `pruebas/instalable.test.js` (ver «Trampas conocidas»): páginas, CSS, módulos, Three.js, etiquetas, el bundle de Transformers.js, las miniaturas de `vehiculos/`, manifest e iconos) y desde ahí lo sirve de la caché; el motor ONNX (`ort-*`, 39 MB) se guarda al primer uso en su propia caché; Hugging Face no se toca. **La mecánica va en un paquete aparte** (25-dic-2026: `mecanica.html`, `js/mecanica/` y las portadas de los videos; 20 archivos, unos 395 KB): no se baja al instalar, se guarda entera la primera vez que se abre, y sin señal solo se abre si está completa; si no, dice que necesita internet la primera vez. Los `.mp4` no los toca. Las páginas y los scripts de los workers salen con COOP/COEP (los hilos del motor); el `.wasm` sale tal cual para no perder su código compilado. Contesta su versión cuando la ficha se la pregunta. La versión del nombre de la caché la escribe `npm run sellar`. En el PC va primero a la red. |
+| `sw.js` | El service worker: al instalar precarga lo propio (89 archivos y 3,93 MiB el 25-dic-2026, a 73 KB del tope de 4 MiB que vigila `pruebas/instalable.test.js` (ver «Trampas conocidas»): páginas, CSS, módulos, Three.js, etiquetas, el bundle de Transformers.js, las miniaturas de `vehiculos/`, manifest e iconos) y desde ahí lo sirve de la caché; el motor ONNX (`ort-*`, 39 MB) se guarda al primer uso en su propia caché; Hugging Face no se toca. **La mecánica va en un paquete aparte** (25-dic-2026: `mecanica.html`, `js/mecanica/` y las portadas de los videos; 20 archivos, unos 395 KB): no se baja al instalar, se guarda entera la primera vez que se abre, y sin señal solo se abre si está completa; si no, dice que necesita internet la primera vez. Los `.mp4` no los toca. Las páginas y los scripts de los workers salen con COOP/COEP (los hilos del motor); el `.wasm` sale tal cual para no perder su código compilado. Contesta su versión cuando la ficha se la pregunta. La versión del nombre de la caché la escribe `npm run sellar`. En el PC va primero a la red. |
 | `js/instalable.js` | Registra el service worker con ruta relativa (solo https o localhost) y enciende en el Garaje el botón "Hay una versión nueva, toca para actualizar" cuando hay una esperando; tocarlo la activa y recarga. Lo cargan las cuatro páginas (el visor, Trabajos, el tablero y Gastos). |
 | `iconos/` | Los iconos de la app (dibujo propio: carro naranja de perfil con la línea de la puerta y una gota de pintura): 192 y 512 normales y maskable, 180 para iPhone, y el `icono.svg` original. Se regeneran con `npm run iconos`. |
 | `herramientas/generar-iconos.mjs` | Dibuja el SVG y lo convierte a PNG con `sharp`, que ya está en `node_modules` porque lo trae Transformers.js (no es una dependencia nueva). |
@@ -1548,7 +1590,8 @@ Decisiones que conviene conocer:
 **Desde el 5-dic-2026 el plan vigente es `PLAN-NEGOCIO.md`** (el control del taller, en seis
 fases; la fase 1, nombre y diseño, la fase 2, la demostración completa y Trabajos en
 tres grupos, y la fase 3, Gastos con el arriendo y los recibos, quedaron hechas el 5-dic y se publicaron el vie 25-dic-2026; sigue la fase 4,
-el Panel, que tenía tope el lun 14-dic y al 25-dic no ha arrancado: su fecha nueva es el dom 27-dic). **La mecánica va aparte, por partes**: la 1 (de la foto al video) quedó
+el Panel, que tenía tope el lun 14-dic y al 25-dic no ha arrancado: su fecha nueva es el dom 27-dic; de la fase 5, la copia de
+seguridad quedó hecha el vie 25-dic, sin publicar, y faltan los modos Ayudante y Administrador). **La mecánica va aparte, por partes**: la 1 (de la foto al video) quedó
 hecha el vie 25-dic; la 2 (la orden, el WhatsApp y la página del cliente) y la 3 (la cuenta atrás y «Está listo») no arrancan hasta que un
 mecánico de verdad pruebe la 1. La tabla de abajo
 es la del plan original de octubre, ya cumplido salvo la nube.
@@ -1610,14 +1653,24 @@ escaneo
 
 ## Trampas conocidas
 
+- **En el iPhone, una descarga desde la app instalada encierra a la persona** (WebKit 290847, sin arreglar al 25-dic-2026): un
+  `<a download>` muestra el archivo en una pantalla sin salida. Lo que salga de la app en un iPhone va por
+  `navigator.share({ files })` (`js/copia-guardar.js`), que exige un toque de ese instante: un toque arma el archivo y otro lo
+  comparte. Y va el archivo solo: con un título o un texto al lado, «Guardar en Archivos» guarda dos cosas.
+- **En Android, `navigator.canShare` dice que sí a un `.zip` y `share` falla después.** Chrome no comparte `.zip` ni `.json`. Sirve
+  `showSaveFilePicker` (Chrome 132 o más nuevo), que deja escoger Google Drive; donde no exista, una descarga.
+- **Lo nuevo que la app guarde tiene que entrar a la copia** (`js/copia.js`), o se pierde con el teléfono sin que nadie lo note. Un
+  almacén nuevo en la base hace fallar una prueba; un campo nuevo del carro viaja solo si `crearCarro` lo conoce; una clave nueva de
+  `localStorage` no la vigila nadie: hay que acordarse. Si se sube `VERSION_BD`, una app de antes rechaza la copia nueva y pide actualizar.
+- **La base puede contestar que sí y arrepentirse al final** (pasa sin espacio): una foto está guardada cuando la transacción termina
+  (`oncomplete`), no cuando la petición contesta (`onsuccess`).
 - **En el iPhone no se enciende el micrófono de la página** (25-dic-2026). Desde iOS 27 `webkitSpeechRecognition` se prende y no
   entrega una sola palabra (WebKit 321436, abierto al 25-dic-2026). `comoSeDicta` (`js/mecanica/dictado.js`) manda al micrófono del
   teclado. Antes de «arreglarlo» para que salga el botón, probarlo en un iPhone.
 - **Lo de mecánica de un carro solo lo escribe `guardarMecanica`** (`js/garaje.js`). `guardar` conserva la que haya en la base aunque
   le pasen otra: el 3D de latonería y la ficha pueden tener abierta una copia del carro de antes de dictarla, y al guardar una
   pieza la borrarían. Un campo nuevo que se escriba desde otra página necesita lo mismo.
-- **La mecánica no va en la precarga y también se sella** (25-dic-2026). La precarga va en 4.163.387 bytes: quedan **30.917** hasta el
-  tope de 4 MiB, y ya no 47 KB. Lo de `js/mecanica/`, `mecanica.html` y `videos/*.jpg` va en su propio paquete, con su huella
+- **La mecánica no va en la precarga y también se sella** (25-dic-2026). Lo de `js/mecanica/`, `mecanica.html` y `videos/*.jpg` va en su propio paquete, con su huella
   (`VERSION_MECANICA` en `sw.js`): **cambiar uno de esos archivos también pide `npm run sellar`**. Una prueba sigue los `import` desde
   la página y falla si algo que pide no queda guardado.
 - **El service worker no toca los `.mp4`**: Safari los pide por pedazos (`Range`) y no reproduce una respuesta entera sacada de la
@@ -1637,20 +1690,20 @@ escaneo
   de la app que pida la 2: IndexedDB contesta `VersionError` y la app no ve nada (los datos siguen ahí, pero esa versión no los
   lee). Por eso, una vez publicada la fase 3 (lo está desde el vie 25-dic-2026), **no se publica encima una versión anterior**; un arreglo va siempre hacia adelante.
   `pruebas/gastos.test.js` arma una base de la versión 2 a mano y comprueba que la subida conserva carros, fotos y empleados.
-- **La precarga quedó a 47 KB de su tope** (5-dic-2026; el 25-dic, a 30.917 bytes: ver arriba). Con los seis archivos de Gastos pesa 4.147.196 bytes (86 archivos) y
-  `pruebas/instalable.test.js` falla al pasar de 4 MiB (4.194.304). El Panel de la fase 4 no cabe en ese margen. **Lo primero de la
-  fase 4** es quitar las cuatro miniaturas viejas de `vehiculos/` que ninguna entrada de la tabla usa (unos 105 KB; está anotado
-  más abajo, en la trampa de las miniaturas) con su parte de `vehiculos/CREDITOS.txt`. Subir el tope sin mirar es la salida mala:
-  todo lo de la precarga se baja de una vez al instalar.
+- **La precarga está a 73 KB de su tope** (25-dic-2026). Pesa 4.121.003 bytes (89 archivos) y `pruebas/instalable.test.js` falla al
+  pasar de 4 MiB (4.194.304). Llegó a estar a 31 KB: las cuatro miniaturas viejas de `vehiculos/` que nadie usaba se quitaron el
+  25-dic (105 KB), y la copia de seguridad gastó 63. **El Panel de la fase 4 no cabe si pesa lo que Gastos (102 KB)**: antes de
+  construirlo hay que decidir qué sale, o dejarlo por fuera como la mecánica. Subir el tope sin mirar es la salida mala: todo lo de la
+  precarga se baja de una vez al instalar.
 - **El campo de la foto del recibo no lleva `capture`** (`gastos.html`), a propósito: con `capture` el celular solo deja tomar la
   foto, y el recibo del arriendo suele ser un pantallazo de la transferencia que ya está en la galería. El de las fotos de las
   piezas sí lo lleva, porque esas siempre se toman en el momento.
 - **Un recibo en PDF no entra**: la hoja contesta «Eso no es una foto. Si el recibo está en PDF, tómale un pantallazo y escoge el
   pantallazo». La app guarda imágenes, reducidas a 1.280 px como las fotos de las piezas; si el celular no tiene memoria de imagen
   para reducirla, la guarda como vino (puede pesar varios megas) en vez de perderla.
-- **Los gastos y los recibos viven solo en el teléfono, y todavía no hay copia de seguridad** (es de la fase 5). Borrar los datos
-  del navegador, desinstalar la app en iPhone o perder el teléfono se lleva los recibos. La nota de la pantalla lo dice («se
-  guardan solo en este teléfono»); no promete más.
+- **Los gastos y los recibos viven solo en el teléfono.** Borrar los datos del navegador, desinstalar la app en iPhone o perder el
+  teléfono se los lleva, y lo único que los trae de vuelta es una copia de seguridad guardada en OTRA parte (iCloud, Drive): una que
+  se quedó en Descargas se pierde con el teléfono. La nota de la pantalla lo dice («se guardan solo en este teléfono»).
 - **Abrir una hoja con `showModal()` pone el cursor en el primer campo**, y en el celular eso saca el teclado. En el pago del
   arriendo el primer campo es el valor, que ya viene escrito: el teclado tapaba media hoja cuando lo que faltaba era la foto. Por
   eso el título de la hoja lleva `tabindex="-1"` y recibe el foco al abrir (`abrirForma`, en `js/gastos-pantalla.js`). Una hoja
@@ -1688,13 +1741,15 @@ escaneo
   (`chevrolet-captiva-2020-v2.jpg`, `renault-logan-ii-2020-v3.jpg`, `chevrolet-spark-gt-2014-v3.jpg`), sacadas otra vez de la app
   con `pruebas/datos-externos/diseno-escaneo/probar-vehiculos.mjs miniatura <n>` (fuera de git). Conservan el nombre, que es el del
   GLB: el sello de `sw.js` va por los bytes, así que los teléfonos las reciben con la versión nueva. Las otras cuatro `.jpg` de la
-  carpeta (las de los GLB anteriores del Logan y la Spark) no se tocaron: ninguna entrada de la tabla las usa, pero siguen en la
-  precarga (unos 105 KB), porque el sello mete todo `vehiculos/*.jpg`. Quitarlas, con su parte de `vehiculos/CREDITOS.txt`, está
-  pendiente.
+  carpeta (las de los GLB anteriores del Logan y la Spark), que ya nadie usaba, se quitaron el 25-dic-2026 con su parte de
+  `vehiculos/CREDITOS.txt`. El sello mete a la precarga todo `vehiculos/*.jpg`: una que ya no se use hay que borrarla.
 - **Una clase nueva se busca antes en `css/estilos.css`** (5-dic-2026, dos veces el mismo día). El interruptor «Del taller ·
   Demostración» salió con la clase `vistas`, que ya era la de los botones de vista del 3D (Frente, Izquierdo…): heredó su relleno y
   quedó corrido. Y la barra de las gráficas por semana se llama `.barra`, como la barra de arriba de la app: heredaba su relleno y
   su raya, y una semana en cero medía 19 px. La hoja es una sola para las tres páginas; un nombre corto casi siempre ya está tomado.
+  Y van tres (25-dic): una sección con `id="lista"` heredó lo de la lista de piezas del visor, y sus pasos salieron como fichas, con
+  los números encima del texto. Las pruebas de pantalla no miran estilos y pasaban en verde. Por eso `pruebas/copia-pantalla.test.js`
+  trae `leCaen`, que cruza los nombres de una página con la hoja: una página nueva se prueba igual.
 - **Un alto en % dentro de una columna flexible no es el % de lo que queda libre.** Cada barra de las gráficas medía un % del alto
   ENTERO de su columna, donde también van la cifra y la fecha: la más alta no cabía, el navegador la encogía (`flex-shrink`), y todas
   las semanas buenas terminaban del mismo alto. Hoy el hueco de arriba y la barra se reparten el sitio libre con `flex-grow` (la

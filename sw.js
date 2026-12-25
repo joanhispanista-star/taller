@@ -36,11 +36,13 @@
 // navegador seguiría mostrando el viejo y nadie entendería por qué.
 
 /* SELLO-INICIO: lo escribe `npm run sellar` (herramientas/sellar-version.mjs). No editar a mano. */
-const VERSION = '173e9cb32df0';
+const VERSION = 'a2b058e66e25';
 const VERSION_MOTOR = 'a4950633eb87';
 const VERSION_MECANICA = 'faea2175bd52';
 const ARCHIVOS = [
   "./",
+  "copia.html",
+  "css/copia.css",
   "css/estilos.css",
   "css/negocio.css",
   "garaje.html",
@@ -57,7 +59,9 @@ const ARCHIVOS = [
   "js/catalogo.js",
   "js/color-foto.js",
   "js/conexion-bd.js",
+  "js/copia-aviso.js",
   "js/copia-guardar.js",
+  "js/copia-pantalla.js",
   "js/copia-zip.js",
   "js/copia.js",
   "js/demo-gastos.js",

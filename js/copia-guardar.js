@@ -9,12 +9,15 @@
 //   Los computadores con Chrome o Edge van por aquí también.
 // - Lo demás (un Android de antes, Firefox, un Mac): una descarga de las de siempre.
 
+// El iPad se presenta como un Mac; lo delata la pantalla táctil.
+const esDeApple = ({ userAgent = '', maxTouchPoints = 0 }) => /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
+
+// Un celular (o una tableta), y no un computador.
+export const esCelular = ({ navigator } = globalThis) => esDeApple(navigator) || /Android/.test(navigator.userAgent);
+
 export function comoSeGuarda(archivo, ventana = globalThis) {
   const { navigator } = ventana;
-  const { userAgent = '', maxTouchPoints = 0 } = navigator;
-  // El iPad se presenta como un Mac; lo delata la pantalla táctil.
-  const esIOS = /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
-  if (esIOS && navigator.canShare && navigator.canShare({ files: [archivo] })) return 'compartir';
+  if (esDeApple(navigator) && navigator.canShare && navigator.canShare({ files: [archivo] })) return 'compartir';
   return ventana.showSaveFilePicker ? 'escoger' : 'descargar';
 }
 

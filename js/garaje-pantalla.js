@@ -15,6 +15,7 @@ import { reducirFoto } from './fotos.js';
 import { PREGUNTA_AL_PONER_AL_DIA, PREGUNTA_AL_QUITAR, actualizarLaDemostracion, cargarDemo, estadoDemo, ofertaDeLaDemo, quitarLaDemostracion } from './demo.js';
 import { GRUPOS, enlaceDelCarro, faltaEntregarlo, fechaDeEntrada, grupoInicial, huellaDeTrabajos, loDeMecanica, partirTrabajos, quienTrabaja, textoDeGrupoVacio, textoDeLosDeAntes } from './trabajos.js';
 import { pesos } from './tablero.js';
+import { almacenDelNavegador, comoVaLaCopia, ultimaCopia } from './copia-aviso.js';
 import { logoQueQueda, puntoEnFoto } from './logo.js';
 import { zonaDelLogo } from './placa-foto.js';
 import { versionInstalada } from './instalable.js';
@@ -37,6 +38,11 @@ const ui = {
   hechosAntes: document.getElementById('hechos-antes'),
   hechosAntesTexto: document.getElementById('hechos-antes-texto'),
   borrador: document.getElementById('borrador'),
+  // La copia de seguridad: la franja que la pide y la fila que está siempre.
+  pideCopia: document.getElementById('pide-copia'),
+  pideCopiaTitulo: document.getElementById('pide-copia-titulo'),
+  pideCopiaDetalle: document.getElementById('pide-copia-detalle'),
+  filaCopiaDetalle: document.getElementById('fila-copia-detalle'),
   aviso: document.getElementById('aviso'),
   nuevoConFoto: document.getElementById('nuevo-con-foto'),
   fotoCarro: document.getElementById('foto-carro'),
@@ -352,7 +358,16 @@ async function pintar() {
   const lista = partes[grupoALaVista];
   ui.lista.replaceChildren(...lista.map((carro) => fila(carro, empleados)));
   marcarComoSeVe(lista);
+  await pintarCopia(carros);
   await pintarDemo();
+}
+
+async function pintarCopia(carros) {
+  const { fila, pide } = comoVaLaCopia({ ultima: ultimaCopia(almacenDelNavegador()), carros, gastos: await almacen.listarGastos() });
+  ui.filaCopiaDetalle.textContent = fila;
+  ui.pideCopiaTitulo.textContent = pide ? pide.titulo : '';
+  ui.pideCopiaDetalle.textContent = pide ? pide.detalle : '';
+  ui.pideCopia.hidden = !pide;
 }
 
 // Se volvió con «atrás» a esta página tal como el navegador la tenía guardada: lo que se le marcó al carro no está en

@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#0a0b0c">
   <title>Cabina · Trabajos</title>
   <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/copia.css">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="iconos/icono-192.png">
   <!-- iPhone no lee los iconos ni el "standalone" del manifest: lo suyo son
@@ -44,6 +45,8 @@
          tiene esperando (instalable.js lo enciende). Tocarlo la activa y
          recarga. No aparece antes de tener la versión en el teléfono. -->
     <button type="button" id="actualizar" class="actualizar" hidden>Hay una versión nueva, toca para actualizar</button>
+    <!-- Solo cuando hay cosas nuevas y lleva una semana sin copia de seguridad (js/copia-aviso.js). -->
+    <a id="pide-copia" class="pide-copia" href="copia.html" hidden><b id="pide-copia-titulo"></b><small id="pide-copia-detalle"></small><span>Guardar</span></a>
     <!-- La puerta grande: una foto del carro y la app propone qué carro es,
          de qué color y qué carrocería; la persona confirma. -->
     <div class="acciones-garaje">
@@ -86,6 +89,13 @@
     <ul id="carros" class="carros"></ul>
     <!-- Hechos lista los entregados de esta semana y las cuatro anteriores; si hay más viejos, aquí dice cuántos son. -->
     <p id="hechos-antes" class="ayuda hechos-antes" hidden><span id="hechos-antes-texto"></span> <a href="tablero.html?p=historial">Abrir Historial</a></p>
+
+    <!-- La copia de seguridad: está siempre, también sin ningún carro, que es cuando se viene a recuperarla. -->
+    <a id="fila-copia" class="fila-copia" href="copia.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 8-7.5 9.5-4.4-1.5-7.5-4.9-7.5-9.5V6z"/><path d="M8.7 12.2l2.3 2.3 4.3-4.6"/></svg>
+      <div><b>Copia de seguridad</b><small id="fila-copia-detalle">Guárdala o recupérala aquí.</small></div>
+      <span aria-hidden="true">›</span>
+    </a>
 
     <!-- La demostración: un taller inventado, con sus empleados y los carros
          de ocho semanas (pendientes, en curso y entregados), para ver la app

@@ -203,6 +203,7 @@ const POR_QUE_NO = {
   danada: 'Este archivo está dañado o quedó incompleto, y no se metió nada. Búscalo otra vez donde lo guardaste, o usa una copia anterior.',
   'otra-cosa': 'Este archivo no es una copia de Cabina. Busca uno que se llame «Cabina» con una fecha y termine en .zip.',
   'mas-nueva': 'Esta copia la hizo una versión más nueva de Cabina, y no se metió nada. Actualiza la app en este teléfono y vuelve a buscar el archivo.',
+  'no-esta': 'El archivo ya no se deja leer: lo movieron, lo borraron o la nube lo quitó de aquí. Toca «Cancelar» y búscalo otra vez.',
 };
 const copiaMala = (motivo) => Object.assign(new Error(POR_QUE_NO[motivo]), { name: 'CopiaMala', motivo });
 
@@ -252,7 +253,9 @@ export async function abrirCopia(archivo, { avanza = () => {} } = {}) {
       await copia.leer(ruta);
       avanza(++van, rutas.size);
     }
-    return { ...copia, resumen: contar(copia) };
+    // De aquí en adelante, si no se puede leer es que el archivo se fue: ya se vio que estaba sano.
+    const leer = (ruta) => copia.leer(ruta).catch(() => { throw copiaMala('no-esta'); });
+    return { ...copia, leer, resumen: contar(copia) };
   } catch (e) {
     if (e.name !== 'ZipDanado' && !(e instanceof SyntaxError)) throw e;
     // Un ZIP que no abre es una copia dañada; lo que ni empieza como un ZIP nunca fue una copia.

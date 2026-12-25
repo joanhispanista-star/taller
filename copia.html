@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0b0c">
+  <title>Cabina · Copia de seguridad</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/copia.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="iconos/icono-192.png">
+  <link rel="apple-touch-icon" href="iconos/icono-180.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Cabina">
+</head>
+<body class="pagina-copia">
+  <!-- Se llega desde Trabajos (garaje.html): por la fila «Copia de seguridad», que está siempre, y por la franja de arriba,
+       que sale cuando ya toca hacer una. Son cuatro pasos en la misma página; js/copia-pantalla.js muestra uno a la vez. -->
+  <header class="cabeza-copia"><a class="volver" href="garaje.html">‹ Trabajos</a></header>
+
+  <main class="copia">
+    <!-- 1. Guardar una, o recuperar una. -->
+    <section id="inicio" class="copia-paso">
+      <div class="copia-cabeza">
+        <h1 tabindex="-1">Copia de seguridad</h1>
+        <p class="suave">Lo del taller está solo en este <span class="aparato">teléfono</span>. Con una copia lo recuperas si se pierde, se daña o lo cambias.</p>
+      </div>
+      <p id="aviso" class="copia-raya falta" role="alert" hidden></p>
+      <div id="cajas" class="copia-cajas" hidden>
+        <section id="guardar" class="copia-caja">
+          <h2>Guardar una copia</h2>
+          <p id="ultima" class="copia-raya" hidden></p>
+          <div id="cuentas" class="copia-cuentas"></div>
+          <p id="tambien" class="suave" hidden></p>
+          <button type="button" id="hacer" class="copia-boton">Hacer la copia</button>
+          <p id="hacer-nota" class="suave"></p>
+        </section>
+        <section id="recuperar" class="copia-caja">
+          <h2>Recuperar una copia</h2>
+          <p class="suave">Para un <span class="aparato">teléfono</span> nuevo, o si se perdió algo. Primero te digo qué trae. Lo que ya tienes no se borra.</p>
+          <p id="buscar-aviso" class="copia-raya falta" role="alert" hidden></p>
+          <button type="button" id="buscar" class="copia-boton linea">Buscar el archivo</button>
+          <input id="archivo" type="file" accept=".zip,application/zip" hidden>
+        </section>
+      </div>
+    </section>
+
+    <!-- 2. Ya está hecha: falta sacarla de aquí. -->
+    <section id="armada" class="copia-paso" hidden>
+      <div class="copia-cabeza"><h1 tabindex="-1">Tu copia está lista</h1></div>
+      <div class="copia-caja">
+        <div class="copia-archivo">
+          <i aria-hidden="true">ZIP</i>
+          <div><b id="archivo-nombre"></b><small id="archivo-detalle"></small></div>
+        </div>
+        <p id="perdidas" class="copia-raya falta" hidden></p>
+        <p id="resultado" class="copia-raya" role="status" hidden></p>
+        <a id="volver-armada" class="copia-boton" href="garaje.html" hidden>Volver a Trabajos</a>
+        <button type="button" id="guardarla" class="copia-boton">Guardarla</button>
+        <ol id="pasos" class="copia-pasos"></ol>
+      </div>
+      <div class="copia-columna">
+        <p id="fuera" class="copia-raya falta"></p>
+        <p class="suave">Trae las placas, las fotos y la plata del taller: no la mandes a un grupo.</p>
+      </div>
+    </section>
+
+    <!-- 3. Qué trae el archivo y qué va a pasar aquí. Hasta que no se toca «Meterla» no se escribe nada. -->
+    <section id="trae" class="copia-paso" hidden>
+      <div class="copia-cabeza">
+        <h1 tabindex="-1">Esto trae el archivo</h1>
+        <p id="trae-cuando" class="suave"></p>
+      </div>
+      <div class="copia-columna"><div id="trae-cuentas" class="copia-cuentas"></div></div>
+      <div class="copia-columna">
+        <div class="copia-caja">
+          <h2>Qué va a pasar aquí</h2>
+          <ul id="que" class="copia-que"></ul>
+        </div>
+        <p id="meter-aviso" class="copia-raya falta" role="alert" hidden></p>
+        <button type="button" id="meter" class="copia-boton"></button>
+        <button type="button" id="cancelar" class="copia-boton linea">Cancelar</button>
+      </div>
+    </section>
+
+    <!-- 4. Ya quedó. -->
+    <section id="hecho" class="copia-paso" hidden>
+      <div class="copia-cabeza">
+        <h1 tabindex="-1">Listo, ya está aquí</h1>
+        <p id="hecho-detalle" class="suave"></p>
+      </div>
+      <a class="copia-boton" href="garaje.html">Ver los trabajos</a>
+    </section>
+  </main>
+
+  <script type="module" src="js/copia-pantalla.js"></script>
+  <!-- Lo instalable: registra el service worker (solo bajo https o localhost). -->
+  <script type="module" src="js/instalable.js"></script>
+</body>
+</html>

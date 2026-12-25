@@ -65,7 +65,8 @@ con sus recibos. Faltan la ganancia y su gráfica (el Panel, fase 4) y los modos
 | 2 | Taller de demostración completo (5 empleados y 34 carros en ocho semanas, cada pieza con su pintor) y Trabajos en tres grupos | **hecha el sáb 5-dic** (era para el mié 9) · **publicada el vie 25-dic** |
 | 3 | Gastos: insumos con foto del recibo; arriendo de los dos locales con su recibo de cada mes; servicios | **hecha el sáb 5-dic** (era para el vie 11) · **publicada el vie 25-dic** |
 | 4 | Panel del administrador: entró, salió y ganancia; gráfica por semana; en qué se fue la plata; por cobrar y avisos | dom 27-dic (era lun 14-dic; al 25-dic no ha arrancado) |
-| 5 | Ayudante y Administrador con clave; copia de seguridad (sacar y volver a meter todo en un archivo) | mar 29-dic (era mar 15-dic) |
+| 5 | Copia de seguridad: sacar y volver a meter todo en un archivo | **hecha el vie 25-dic** (era para el mar 29) · sin publicar |
+| 5 | Ayudante y Administrador con clave | mar 29-dic (era mar 15-dic) |
 | — | Publicar las fases 4 y 5, **solo con el «publica» de Joan**: `npm test`, `npm run sellar`, `git push`, y mirarlo en un iPhone | mié 30-dic (era mié 16-dic) |
 
 Cada fase termina con las pruebas en verde, una hoja de pantallazos de la app DE VERDAD para Joan y un commit local.
@@ -202,15 +203,13 @@ Para arrancar la fase 4 desde cero, esto es lo que hay además de lo de las fase
   medir | hojas`, fuera de git; servidor propio en el puerto 8364, clics de verdad y una foto escogida de verdad):
   `fase3-hoja-1.png` y `fase3-hoja-2.png` de esa carpeta son las hojas que se le mandaron a Joan. De 320 a 412 px nada
   se corta ni se monta y las cinco pestañas caben en un renglón.
-- **Lo PRIMERO de la fase 4: hacerle sitio a la precarga.** Quedó en 4.147.196 bytes (86 archivos), a 47 KB del tope de
-  4 MiB de `pruebas/instalable.test.js` (desde el 25-dic, con la puerta a la mecánica, en 4.163.387: **quedan 31 KB**); los seis archivos de Gastos pesaron 102 KB y el Panel pesará parecido. Hay
-  que quitar las cuatro miniaturas viejas de `vehiculos/` que ninguna entrada de la tabla usa
-  (`chevrolet-spark-gt-2014.jpg`, `chevrolet-spark-gt-2014-v2.jpg`, `renault-logan-ii-2020.jpg` y
-  `renault-logan-ii-2020-v2.jpg`, unos 105 KB) con su parte de `vehiculos/CREDITOS.txt`, mirando antes con `git
-  status` que nadie más esté tocando esa carpeta. No se hizo en la fase 3 porque no era de Gastos y otras sesiones
-  trabajan ahí. Si con eso no alcanza, se decide con Joan qué sale de la precarga; subir el tope no es la salida.
+- **Lo PRIMERO de la fase 4: que el Panel quepa en la precarga.** Va en 4.121.003 bytes (89 archivos) y el tope de
+  `pruebas/instalable.test.js` es de 4 MiB: **quedan 73 KB**, ya sin las cuatro miniaturas viejas de `vehiculos/` (se quitaron el
+  25-dic) y con la copia de seguridad adentro. Los seis archivos de Gastos pesaron 102 KB; si el Panel pesa parecido no cabe, y la
+  salida que ya funciona es la de la mecánica: por fuera de la precarga, con su propio paquete, que se guarda al abrirlo una vez
+  con señal. Subir el tope no es la salida.
 - **Lo que NO se hizo, a propósito**: el Panel, `js/plata.js` y la ganancia (fase 4: Gastos no resta nada todavía);
-  los modos Ayudante y Administrador y la copia de seguridad (fase 5). Tampoco recibos en PDF (se guarda la imagen;
+  los modos Ayudante y Administrador y la copia de seguridad (fase 5; la copia se hizo el 25-dic). Tampoco recibos en PDF (se guarda la imagen;
   la hoja dice que se le tome un pantallazo) ni gastos repartidos entre varios carros.
 - **Pendientes menores, vistos y dejados**: los de la fase 2 siguen igual (el cuadro de color en Historial, la Spark
   «gris» que se ve beige, el rol «Asistente»). La página de NEXECO todavía dice «Taller de Pintura».
@@ -256,6 +255,18 @@ cómo se comprobó:
 - **La precarga, medida como la sirve GitHub** (finales de línea LF): 4.145.015 bytes, a 49.289 del tope de 4 MiB. En el
   PC, con algunos archivos en CRLF, la prueba mide 4.147.196.
 
+## Estado: la copia de seguridad (fase 5), hecha el vie 25-dic-2026, sin publicar
+
+- **Qué quedó**: en Trabajos, la fila «Copia de seguridad» (siempre) y una franja cuando ya toca hacer una; `copia.html`, para
+  guardarla y para recuperarla. Joan escogió el sitio, «En Trabajos», mirando los bocetos. Qué hace, qué entra y cómo se probó:
+  LEEME, «La copia de seguridad».
+- **La base sigue en la versión 3**: la copia no le agregó nada.
+- **Para publicarla** hace falta el «publica» de Joan. Antes de subir, lo de siempre: la suite y el sello sobre una copia limpia del
+  commit.
+- **No comprobado**: un iPhone y un Android de verdad. Lo que hay que mirar en el iPhone: que «Guardarla» abra el menú, que
+  «Guardar en Archivos» deje escoger iCloud Drive, que el archivo esté ahí, y que «Buscar el archivo» lo encuentre.
+- **Lo que falta de la fase 5**: los modos Ayudante y Administrador.
+
 ## Lo que frena, dicho de una vez
 
 1. **Todo vive en UN teléfono.** No hay nube ni cuentas: si el ayudante anota en su celular, el administrador no lo ve
@@ -266,8 +277,9 @@ cómo se comprobó:
    de verdad.
 2. **La clave del administrador es una cortesía, no seguridad**: los datos están en el teléfono y quien sepa buscar
    los ve. La pantalla lo tiene que decir así.
-3. **Si se pierde el teléfono, se pierde todo**: por eso la copia de seguridad entra en la fase 5 y no después.
-   Desde la fase 3, «todo» incluye los gastos y las fotos de los recibos, que para un taller son el soporte de lo que pagó.
+3. **Si se pierde el teléfono, se pierde todo lo que no esté en una copia de seguridad guardada en otra parte.** La copia está
+   hecha desde el 25-dic (sin publicar), pero no es automática: una página web no puede guardar sola en iCloud ni en Drive. La app
+   la pide cada semana; si nadie la hace, no hay copia. «Todo» incluye los recibos, que para un taller son el soporte de lo que pagó.
 4. **Es control interno, no contabilidad ni factura electrónica** (DIAN). El Panel lo dice en la pantalla.
 5. **Falta la fecha de la cita con un taller.** Este pedido son unas dos semanas de trabajo: vale la pena si hay un
    taller que lo va a ver, y con esa fecha se ordenan las fases. (El estado del negocio no va en este documento, que
@@ -317,7 +329,7 @@ cómo se comprobó:
 - **Colores escritos en el código** (hecho en la fase 1), fuera de la hoja de estilos: `js/visor.js` (fondo de la
   escena), `js/piso-vitrina.js` (`fondo` y `piso`), `herramientas/generar-iconos.mjs`, el `theme-color` de cada
   página y el del manifest. `pruebas/letrero.test.js` falla si alguno se separa del CSS.
-- La precarga tiene tope de 4 MiB y **al cierre de la fase 3 va en 3,96**: el Panel no cabe sin hacerle sitio antes (ver
+- La precarga tiene tope de 4 MiB y **el 25-dic va en 3,93**: hay que ver si el Panel cabe antes de construirlo (ver
   «Estado: fase 3»). Las fotos de recibos no van en la precarga.
 - Textos al usuario en español; nada que borre trabajo con un solo toque; los empleados se citan por su id.
 
