@@ -227,7 +227,8 @@ export function leerPlata(fs, texto, ocupadas, trabajos, esPieza = () => false) 
   }
   for (const m of montos) for (let i = m.de; i < m.hasta; i++) usadas.add(i);
   const dicho = (m) => pedazo(texto, fs, [m.de, m.hasta - 1]);
-  const duda = (codigo, pregunta, opciones = []) => dudas.push({ sobre: 'valor', codigo, pregunta, opciones });
+  // `campo`: qué se pone con lo que conteste. Casi siempre es el valor de todo, pero «mano de obra noventa, no, ochenta» no.
+  const duda = (codigo, pregunta, opciones = [], campo = 'total') => dudas.push({ sobre: 'valor', codigo, campo, pregunta, opciones });
   const opcion = (n) => ({ valor: n, nombre: pesos(n) });
 
   // «Vale doscientos, no, doscientos ochenta mil».
@@ -327,8 +328,12 @@ export function leerPlata(fs, texto, ocupadas, trabajos, esPieza = () => false) 
       duda('saldo', `Abonó ${pesos(abono.n)} y quedan ${pesos(saldo.n)}: ¿el valor es ${pesos(entero)}?`, [opcion(entero), opcion(saldo.n)]);
     } else if (total !== entero) duda('no-cuadra', `El abono y lo que queda suman ${pesos(entero)}, pero dijiste ${pesos(total)}: ¿cuál es el valor?`, [opcion(total), opcion(entero)]);
   }
-  if (corregido) duda('corregido', `Dijiste ${pesos(corregido.antes)} y después ${pesos(corregido.n)}: ¿queda en ${pesos(corregido.n)}?`, [opcion(corregido.n), opcion(corregido.antes)]);
-  else if (miles) duda('miles', `Dijiste «${dicho(miles)}»: ¿son ${pesos(miles.n)}?`, [opcion(miles.n)]);
+  const DE_QUE = { manoDeObra: 'la mano de obra', repuestos: 'los repuestos', abono: 'el abono', saldo: 'lo que falta' };
+  if (corregido) {
+    const { que, antes, n } = corregido;
+    const queda = DE_QUE[que] ? `¿${DE_QUE[que]} ${que === 'repuestos' ? 'quedan' : 'queda'} en ${pesos(n)}?` : `¿queda en ${pesos(n)}?`;
+    duda('corregido', `Dijiste ${pesos(antes)} y después ${pesos(n)}: ${queda}`, [opcion(n), opcion(antes)], DE_QUE[que] ? que : 'total');
+  } else if (miles) duda('miles', `Dijiste «${dicho(miles)}»: ¿son ${pesos(miles.n)}?`, [opcion(miles.n)], /^(manoDeObra|repuestos)$/.test(miles.que) ? miles.que : 'total');
   // Un número que podría ser plata y no se usó, «el BMW 320»: se pregunta, no se bota callado.
   for (const m of quedan) {
     usadas.add(m.de);

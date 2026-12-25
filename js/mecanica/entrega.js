@@ -28,13 +28,16 @@ const HORAS = [
 ];
 
 const EN_LA = '(?: (?:temprano|(?:por|en|a) la (?<parte>manana|tarde|noche)))?';
+const OTRA_SEMANA = 'la (?:(?:otra|proxima|siguiente) semana|semana (?:que viene|que entra|entrante|proxima|siguiente))';
 const DIAS_DICHOS = [
+  // «La otra semana el martes», «esta semana, el jueves»
+  { regla: re('(?:para )?(?:(?<otro>' + OTRA_SEMANA + ')|esta semana) (?:el )?(?<semana>' + DIAS.join('|') + ')' + EN_LA) },
   { regla: re('(?:para )?(?<pasado>pasado manana)' + EN_LA) },
   // La mañana de «diez de la mañana» no es el día de mañana.
   { regla: new RegExp('(?<= |^)(?<!(?:de|por|en|a) la )(?:(?:para|de) )?(?<manana>manana)' + EN_LA + FIN, 'g') },
   { regla: re('(?:para )?(?<hoy>hoy)(?: mismo)?' + EN_LA) },
   { regla: re('(?:para )?esta (?<parte>tarde|noche)(?<hoy>)') },
-  { regla: re('(?:para )?(?:el |este |el proximo )?(?<semana>' + DIAS.join('|') + ')(?<otro> que viene| proximo| siguiente| de la (?:otra|proxima) semana)?' + EN_LA) },
+  { regla: re('(?:para )?(?:el |este |el proximo )?(?<semana>' + DIAS.join('|') + ')(?<otro> que viene| proximo| siguiente| de ' + OTRA_SEMANA + ')?' + EN_LA) },
   { regla: re('(?:para )?el (?<num>\\d{1,2}) de (?<mes>' + MESES.join('|') + ')') },
   { regla: re('para el (?<num>\\d{1,2})(?! (?:por|mil|de)(?: |$))') },
   { regla: re('el (?<num>\\d{1,2})(?= (?:(?:se|te|le|lo|la|los|esta|ya) )*(?:entreg|qued|list|recog|recoj)\\p{L}*)') },
@@ -43,10 +46,21 @@ const DIAS_DICHOS = [
   { regla: re('(?:' + CUANTO + ' )+(?<semanas>\\d) semanas?') },
   // «Dos millones, dos días»: solo si va suelto, porque «lleva tres días varado» es otra cosa.
   { regla: re('(?<dias>\\d{1,2}) dias?'), suelto: true },
+  // «Para la tarde» es la de hoy. «Por la noche no prende» no habla de la entrega: solo vale si dice que lo entrega.
+  { regla: re('(?<para>para )?(?:(?:por|en) )?la (?<parte>tarde|noche)(?<hoy>)'), siEntrega: true },
 ];
 
-// Un pedazo del día: no se vuelve hora, se le pregunta.
-const VAGAS = [{ regla: re('(?:demora|demoro|demoramos|tarda|toma|dura|gasto|necesito) (?:(?:como|unos|mas o menos) )*(?:medio|todo el) dia') }];
+// Lo que no dice ni el día ni la hora no se convierte en uno: se le pregunta. «Desde la otra semana suena» habla de la falla.
+const VAGAS = [
+  { regla: re('(?:demora|demoro|demoramos|tarda|toma|dura|gasto|necesito) (?:(?:como|unos|mas o menos) )*(?:medio|todo el) dia') },
+  {
+    sinDia: true,
+    regla: new RegExp(
+      '(?<= |^)(?<!(?:desde|hace) )(?:' + ['(?:para )?(?:' + OTRA_SEMANA + '|esta semana)', '(?:para )?(?:el |este |a )?(?:fin de semana|fin(?:es)? de (?:mes|ano))', 'para la manana', '(?:para|en|dentro de) (?:unos|varios|1 par de) dias'].join('|') + ')' + FIN,
+      'gu',
+    ),
+  },
+];
 
 // «Hace dos horas se varó» cuenta lo que ya pasó, no lo que falta.
 const demora = (texto) => new RegExp('(?<= |^)(?<!(?:hace|lleva|tiene) (?:(?:como|unas?|unos|mas de|1) )*)(?:' + CUANTO + ' )*' + texto + FIN, 'gu');
@@ -154,6 +168,7 @@ function laDeEntrega(horas, fs) {
 
 // Qué quedó dicho de la entrega, o null si no se dijo nada. `ocupadas` son fichas que ya son otra cosa (la garantía).
 //   cuando     la fecha, o null si hay que escoger entre `opciones`
+//   sinDia     true si lo que dijo no dice cuál día («la otra semana»)
 //   conHora    false si solo se dijo el día
 //   calculada  true si salió de sumar lo que se demora
 //   demora     los minutos que dijo que se demora, o null
@@ -168,8 +183,10 @@ export function leerEntrega(fs, ahora, texto = '', ocupadas = new Set()) {
   const tomadas = new Set([...ocupadas, ...horas.flatMap((h) => h.usadas)]);
   const demoras = hallar(fs, DEMORAS, tomadas);
   for (const d of demoras) for (const i of d.usadas) tomadas.add(i);
-  const dias = hallar(fs, DIAS_DICHOS, tomadas)
+  const dichos = hallar(fs, DIAS_DICHOS, tomadas);
+  const dias = dichos
     .filter((d) => !d.suelto || d.de === 0 || fs[d.de].corte || fs[d.de - 1].n !== undefined)
+    .filter((d) => !d.siEntrega || (dichos.length === 1 && !hora && (d.g.para || fs.slice(Math.max(0, d.de - 3), d.de).some((f) => PROMETE.test(f.v)))))
     .map((d) => ({ ...d, ...diaDicho(d.g, ahora) }))
     .filter((d) => d.dia);
   const dia = laDeEntrega(dias, fs);
@@ -177,7 +194,7 @@ export function leerEntrega(fs, ahora, texto = '', ocupadas = new Set()) {
   if (!hora && !dia && !demora) {
     const [vaga] = hallar(fs, VAGAS, ocupadas);
     if (!vaga) return null;
-    return { cuando: null, conHora: false, calculada: false, demora: null, opciones: [], parte: null, dicho: pedazo(texto, fs, vaga.usadas), usadas: vaga.usadas };
+    return { cuando: null, conHora: false, calculada: false, demora: null, opciones: [], parte: null, sinDia: Boolean(vaga.sinDia), dicho: pedazo(texto, fs, vaga.usadas), usadas: vaga.usadas };
   }
 
   const partes = [hora, dia, ...(hora || dia ? [] : demoras.slice(0, 1))].filter(Boolean);

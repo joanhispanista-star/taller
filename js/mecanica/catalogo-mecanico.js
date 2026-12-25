@@ -186,7 +186,7 @@ export const PIEZAS_MECANICAS = [
   ]),
   ...P('aire', [
     ['compresor-aire', 'm', 'compresor del aire', 'compresores del aire', ['compresor aire acondicionado', 'compresor aire', 'compresor']],
-    ['gas-aire', 'm', 'gas del aire acondicionado', 'gases del aire acondicionado', ['gas aire acondicionado', 'gas aire'], { liquido: true }],
+    ['gas-aire', 'm', 'gas del aire acondicionado', 'gases del aire acondicionado', ['gas aire acondicionado', 'gas aire', 'gas'], { liquido: true }],
     ['aire', 'm', 'aire acondicionado', 'aires acondicionados', ['aire acondicionado'], { general: true }],
   ]),
 ];
@@ -296,8 +296,10 @@ export function hallarPiezas(fs, ocupadas = new Set()) {
   const halladas = [];
   for (let i = 0; i < fs.length; ) {
     const k = ocupadas.has(i) ? null : clave(fs[i].v);
-    const varias = fs[i].v.length > 3 && fs[i].v.endsWith('s');
     const m = manera(fs, i, ocupadas);
+    // «El elevavidrios» es uno, aunque termine en «s».
+    const terminaEnS = m && normalizar(piezaMecanica(m.pieza).uno).split(' ')[0] === fs[i].v;
+    const varias = terminaEnS ? /^([lsu]\p{L}{1,2}s)$/u.test(fs[i - 1]?.v || '') : fs[i].v.length > 3 && fs[i].v.endsWith('s');
     let hasta = m ? m.hasta : -1;
     if (m) {
       halladas.push({ pieza: m.pieza, opciones: [], de: i, hasta, varias, palabra: k });
@@ -327,11 +329,14 @@ export function nombreDeLaPieza({ pieza, eje, lado, varias, cantidad }, { articu
   const f = p.genero === 'f' ? 1 : 0;
   const s = plural ? 's' : '';
   const art = articulo ? (plural ? ['los ', 'las '][f] : ['el ', 'la '][f]) : '';
+  // «Delanteros izquierdos», y «izquierdos de adelante y de atrás»: lo de una palabra va primero.
   const donde = [
-    EJES[eje] ? ' ' + EJES[eje][f] + s : eje === 'ambos' ? ' de adelante y de atrás' : '',
-    LADOS[lado] ? ' ' + LADOS[lado][f] + s : lado === 'ambos' ? ' de los dos lados' : '',
-  ].join('');
-  return art + (cantidad > 1 ? cantidad + ' ' : '') + (plural ? p.varios : p.uno) + donde;
+    EJES[eje] ? EJES[eje][f] + s : '',
+    LADOS[lado] ? LADOS[lado][f] + s : '',
+    eje === 'ambos' ? 'de adelante y de atrás' : '',
+    lado === 'ambos' ? 'de los dos lados' : '',
+  ].filter(Boolean);
+  return art + (cantidad > 1 ? cantidad + ' ' : '') + [plural ? p.varios : p.uno, ...donde].join(' ');
 }
 
 // «Cambiar las pastillas de freno delanteras»: así sale en la pantalla del mecánico y en la orden que lee el cliente.

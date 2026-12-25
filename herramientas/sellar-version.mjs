@@ -12,10 +12,11 @@
 // `pruebas/instalable.test.js` falla si el sello no coincide, que es la
 // forma de que no se olvide.
 //
-// Dos huellas: la de la app (lo que se baja al instalar) y la del motor del
-// reconocedor (los ort-*.wasm/.mjs, que se guardan al primer uso). Van en
-// cachés distintas para que una versión nueva de la app no obligue a bajar
-// otra vez los 27 MB del motor.
+// Tres huellas: la de la app (lo que se baja al instalar), la del motor del
+// reconocedor (los ort-*.wasm/.mjs, que se guardan al primer uso) y la de la
+// mecánica (que se guarda entera la primera vez que se abre). Van en cachés
+// distintas para que una versión nueva de la app no obligue a bajar otra vez
+// los 27 MB del motor ni la mecánica.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -73,6 +74,17 @@ export function archivosMotor(raiz = RAIZ) {
   ].sort();
 }
 
+// La página de mecánica y todo lo suyo, con las portadas de los videos (los
+// videos no: el navegador los pide por partes al tocarlos). No se baja al
+// instalar: no queda sitio, y hay talleres que solo pintan. Ver sw.js.
+export function archivosMecanica(raiz = RAIZ) {
+  return [
+    ...listar(raiz, '', (n) => n === 'mecanica.html'),
+    ...listar(raiz, 'js/mecanica', (n) => /\.(js|css)$/.test(n)),
+    ...listar(raiz, 'videos', (n) => n.endsWith('.jpg')),
+  ].sort();
+}
+
 export function rutaEnDisco(archivo) {
   return archivo === './' ? 'index.html' : archivo;
 }
@@ -102,7 +114,8 @@ export function huella(raiz, archivos) {
 export function sellos(raiz = RAIZ) {
   const archivos = archivosApp(raiz);
   const motor = archivosMotor(raiz);
-  return { version: huella(raiz, archivos), versionMotor: huella(raiz, motor), archivos, motor };
+  const mecanica = archivosMecanica(raiz);
+  return { version: huella(raiz, archivos), versionMotor: huella(raiz, motor), versionMecanica: huella(raiz, mecanica), archivos, motor, mecanica };
 }
 
 // Lee el sello que hay escrito en el texto de sw.js (o null si no hay).
@@ -113,19 +126,23 @@ export function leerSello(textoSw) {
   const bloque = textoSw.slice(inicio, fin);
   const version = /const VERSION = '([0-9a-f]+)'/.exec(bloque);
   const versionMotor = /const VERSION_MOTOR = '([0-9a-f]+)'/.exec(bloque);
+  const versionMecanica = /const VERSION_MECANICA = '([0-9a-f]+)'/.exec(bloque);
   const lista = /const ARCHIVOS = (\[[^\]]*\]);/.exec(bloque);
-  if (!version || !versionMotor || !lista) return null;
-  return { version: version[1], versionMotor: versionMotor[1], archivos: JSON.parse(lista[1]) };
+  const mecanica = /const MECANICA = (\[[^\]]*\]);/.exec(bloque);
+  if (!version || !versionMotor || !versionMecanica || !lista || !mecanica) return null;
+  return { version: version[1], versionMotor: versionMotor[1], versionMecanica: versionMecanica[1], archivos: JSON.parse(lista[1]), mecanica: JSON.parse(mecanica[1]) };
 }
 
-export function textoDelSello({ version, versionMotor, archivos }) {
+export function textoDelSello({ version, versionMotor, versionMecanica, archivos, mecanica }) {
   return (
     MARCA_INICIO +
     ': lo escribe `npm run sellar` (herramientas/sellar-version.mjs). No editar a mano. */' +
     String.fromCharCode(10) +
     "const VERSION = '" + version + "';" + String.fromCharCode(10) +
     "const VERSION_MOTOR = '" + versionMotor + "';" + String.fromCharCode(10) +
+    "const VERSION_MECANICA = '" + versionMecanica + "';" + String.fromCharCode(10) +
     'const ARCHIVOS = ' + JSON.stringify(archivos, null, 2) + ';' + String.fromCharCode(10) +
+    'const MECANICA = ' + JSON.stringify(mecanica, null, 2) + ';' + String.fromCharCode(10) +
     MARCA_FIN
   );
 }
@@ -145,5 +162,5 @@ export function sellar(raiz = RAIZ) {
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const r = sellar();
-  console.log((r.cambio ? 'sw.js sellado' : 'sw.js ya estaba sellado') + ': app ' + r.version + ' (' + r.archivos.length + ' archivos), motor ' + r.versionMotor + ' (' + r.motor.length + ' archivos)');
+  console.log((r.cambio ? 'sw.js sellado' : 'sw.js ya estaba sellado') + ': app ' + r.version + ' (' + r.archivos.length + ' archivos), motor ' + r.versionMotor + ' (' + r.motor.length + ' archivos), mecánica ' + r.versionMecanica + ' (' + r.mecanica.length + ' archivos)');
 }

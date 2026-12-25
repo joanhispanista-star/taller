@@ -515,6 +515,22 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
   color: var(--estado-en-proceso);
 }
 
+/* De la pintura a la mecánica del mismo carro (mecanica.html). */
+.puerta-mecanica {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  color: var(--texto);
+  font-size: 14px;
+  text-decoration: none;
+}
+.puerta-mecanica svg { flex: none; color: var(--acento); }
+.puerta-mecanica span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 .foto-grande {
   width: 100vw;
   height: 100vh;
@@ -739,7 +755,11 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
 
 .cuenta.vacia { opacity: 0.45; }
 
-.cuenta-latoneria::before { display: none; }
+.cuenta-latoneria::before, .trabajo-mecanico::before { display: none; }
+
+/* El trabajo de mecánica, arriba y en claro: es lo que se le va a hacer al carro. */
+.cuenta.trabajo-mecanico { flex: 1 0 100%; font-size: 13px; font-weight: 600; color: var(--texto); }
+.cuenta.trabajo-mecanico.falta { color: var(--estado-pendiente); }
 
 /* Todas las piezas terminadas y el carro sigue en el taller: falta entregarlo. */
 .cuenta.listo { color: var(--estado-terminada); font-weight: 600; }
@@ -926,6 +946,71 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
 
 .ficha-nueva .campo input { width: 100%; }
 .ficha-nueva #ficha-placa { text-transform: uppercase; letter-spacing: 1px; }
+
+/* El segundo paso: con el carro confirmado, ¿qué se le va a hacer? (25-dic-2026). La foto ya no se toca para buscar el
+   logo: se ve recortada, y le deja el sitio a la pregunta. */
+.con-oficio { background: var(--fondo); }
+.con-oficio .pista-logo, .con-oficio .toque-logo { display: none; }
+.ficha-nueva.con-oficio img {
+  width: calc(100% - 32px);
+  height: min(268px, 32vh);
+  margin: 16px 16px 0;
+  border-radius: 14px;
+  object-fit: cover;
+  cursor: default;
+}
+#ficha-oficio { gap: 12px; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); }
+
+.carro-confirmado, .opcion-oficio {
+  display: grid;
+  align-items: center;
+  text-align: left;
+  color: var(--texto);
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+}
+.carro-confirmado {
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  gap: 1px 10px;
+  padding: 12px 14px;
+  background: var(--panel);
+}
+.carro-confirmado b { font-size: 17px; }
+.carro-confirmado small { grid-column: 2; font-size: 14px; color: var(--texto-suave); }
+.carro-confirmado .corregir { grid-column: 3; grid-row: 1 / 3; font-size: 14px; font-weight: 600; color: var(--acento); }
+.palomita {
+  grid-row: 1 / 3;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--estado-terminada);
+  color: #06210f;
+  display: grid;
+  place-items: center;
+}
+.palomita svg { width: 16px; height: 16px; stroke-width: 3.4; }
+.palomita svg, .opcion-oficio svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+
+.pregunta-oficio { margin: 6px 0 0; font-size: 20px; line-height: 1.2; }
+
+.opcion-oficio { grid-template-columns: 54px minmax(0, 1fr); gap: 1px 13px; padding: 13px; background: var(--panel-2); }
+.opcion-oficio .ico {
+  grid-row: 1 / 3;
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  background: var(--fondo);
+  color: var(--texto-suave);
+  display: grid;
+  place-items: center;
+}
+.opcion-oficio .ico svg { width: 26px; height: 26px; stroke-width: 2; }
+.opcion-oficio b { font-size: 18px; align-self: end; }
+.opcion-oficio small { grid-column: 2; font-size: 14px; line-height: 1.3; color: #c3cbd4; align-self: start; }
+.opcion-oficio.primera { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); background: #10303d; }
+.opcion-oficio.primera .ico { background: var(--acento); color: var(--acento-texto); }
+.opcion-oficio:disabled { opacity: 0.45; cursor: default; }
+.ayuda-oficio { font-size: 14px; text-align: center; }
 
 /* ---------- Pestañas (Garaje y Tablero) ---------- */
 

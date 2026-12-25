@@ -113,7 +113,8 @@
       <b id="ficha-toque" class="toque-logo" hidden></b>
       <span id="ficha-pista-logo" class="pista-logo">Toca el logo de la marca</span>
     </div>
-    <div class="ficha-cuerpo">
+    <!-- Dos pasos, uno a la vez: qué carro es, y desde el 25-dic-2026 qué se le va a hacer. -->
+    <div id="ficha-datos" class="ficha-cuerpo">
       <div class="progreso" aria-hidden="true"><b id="ficha-progreso"></b></div>
       <p id="ficha-estado" class="aviso" hidden></p>
       <!-- La marca primero: por el logo (tocándolo en la foto, o con una
@@ -162,8 +163,31 @@
       </details>
       <div class="acciones">
         <button type="button" data-accion="cancelar">Cancelar</button>
-        <button type="button" data-accion="abrir" class="primario">Abrir en 3D</button>
+        <button type="button" data-accion="seguir" class="primario">Seguir</button>
       </div>
+    </div>
+    <!-- Mecánica se dice hablando (mecanica.html); latonería y pintura, tocando las piezas en el 3D, como siempre. La
+         tarjeta del carro es el camino de vuelta para corregir los datos: hasta aquí no se ha creado nada. -->
+    <div id="ficha-oficio" class="ficha-cuerpo" hidden>
+      <button type="button" id="ficha-corregir" class="carro-confirmado">
+        <i class="palomita" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"></path></svg></i>
+        <b id="ficha-resumen-carro"></b>
+        <small id="ficha-resumen-placa"></small>
+        <span class="corregir">Corregir</span>
+      </button>
+      <h2 class="pregunta-oficio">¿Qué se le va a hacer?</h2>
+      <button type="button" data-accion="mecanica" class="opcion-oficio primera">
+        <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 5.6L3 17.6V21h3.4l5.7-5.7a4.5 4.5 0 0 0 5.6-6l-2.9 2.9-2.9-.8-.8-2.9z"></path></svg></i>
+        <b>Mecánica</b>
+        <small>Dilo hablando: qué es, cuánto vale y para cuándo.</small>
+      </button>
+      <button type="button" data-accion="abrir" class="opcion-oficio">
+        <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h11v5H4z"></path><path d="M8 10l-1.5 9h4L12 10"></path><path d="M15 6.5h2M19.5 4.5v.01M19.5 7.5v.01M21.5 6v.01"></path></svg></i>
+        <b>Latonería y pintura</b>
+        <small>Toca las piezas en el carro, como hoy.</small>
+      </button>
+      <p class="ayuda ayuda-oficio">¿Las dos cosas? Empieza por una y agrega la otra después.</p>
+      <p id="ficha-oficio-aviso" class="aviso" role="status" hidden></p>
     </div>
   </dialog>
 

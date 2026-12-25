@@ -42,6 +42,8 @@ const DE_SERVICIO = [
   ['escanear', /^(escane|escaner|scan)/],
 ];
 const LATONERIA = /^(pint(ar|a|o|amos|arle|arla|ada|ura)|latone|desaboll|desabol|porcelaniz|masill)/;
+// Las piezas que se marcan tocando el carro en 3D (js/piezas.js). Ojo con «bómper», que termina como un verbo.
+const DE_CARROCERIA = /^(bomper(es)?|parachoques?|capo|capot|guardafangos?|guardabarros?|baul(es)?|puertas?|compuertas?|techos?|estribos?|espejos?|costados?)$/;
 
 const DELANTE = /^(delanter[oa]s?|adelante|alante|delante|frontal(es)?|frente)$/;
 const ATRAS = /^(traser[oa]s?|atras|detras|posterior(es)?)$/;
@@ -93,6 +95,7 @@ const NEUTRAS = new Set(
     'mano obra repuesto repuestos material materiales trabajo servicio arreglo general mantenimiento preventivo garantia abono total precio valor pesos mil ' +
     'yo nosotros valen cobro cobramos cobra cuesta cuestan sale salen saldo ' +
     'ruido ruidos sonido chillido falla fallas problema dano golpe golpeteo vibracion fuga goteo tiempo hoy manana tarde noche hora horas minutos dia semana ' +
+    'ahora ahorita ahoritica urgente rapido rapidito pronto posible ' +
     'primero segundo despues luego antes tambien ademas igual igualmente mismo misma solo solamente asi tanto cuando como donde bien mejor aparte incluido incluye junto juntos ' +
     'sensor sensores tornillo tornillos arandela arandelas grasa usado usada viejo vieja viejos viejas modelo placa kilometros kilometraje km viscosidad am pm porciento'
   )
@@ -150,7 +153,7 @@ export function entender(texto, { ahora = new Date() } = {}) {
     }
     const w = VERBOS.find(([, regla]) => regla.test(v(i)));
     if (!w) {
-      if (INFINITIVO.test(v(i)) && !NO_ES_TRABAJO.test(v(i))) verbos.push({ tipo: 'verbo', accion: null, raro: true, de: i, hasta: i + 1, objeto: false, no: negado(fs, i), atras: false });
+      if (INFINITIVO.test(v(i)) && !NO_ES_TRABAJO.test(v(i)) && !DE_CARROCERIA.test(v(i))) verbos.push({ tipo: 'verbo', accion: null, raro: true, de: i, hasta: i + 1, objeto: false, no: negado(fs, i), atras: false });
       continue;
     }
     const todo = w[0] === 'revisar' ? hastaTodo(fs, i, enPieza) : 0;
@@ -158,6 +161,7 @@ export function entender(texto, { ahora = new Date() } = {}) {
       servicios.push({ tipo: 'servicio', accion: 'revision', de: i, hasta: todo });
       continue;
     }
+    if (cuentaLaFalla(fs, i, piezas)) continue;
     // «Está cambiado», «bien montado»: cuenta cómo está, no ordena nada.
     if (/^(esta|estan|fue|fueron|estaba)$/.test(v(i - 1)) && /ad[oa]s?$/.test(v(i))) continue;
     let accion = w[0];
@@ -214,8 +218,6 @@ export function entender(texto, { ahora = new Date() } = {}) {
   const renglones = juntar(trabajos.sort((x, y) => x.de - y.de)).filter((t) => !descartadas.some((d) => d.pieza === t.pieza && d.pieza && !t.accion));
 
   const plata = leerPlata(fs, dicho, new Set([...ocupadas, ...enPieza]), renglones, (i) => piezas.some((p) => p.numero === i) || /^(las?|los)$/.test(v(i - 1)));
-  const noEntendi = loQueNoEntendi(fs, dicho, { piezas, verbos, servicios, deLatoneria, ocupadas, plata: plata.usadas, solos: solos.nada });
-
   const salida = renglones.map((t) => {
     const deLaPieza = pedazo(dicho, fs, [t.pieza || t.opciones.length ? conSuArticulo(fs, t.de) : t.de, t.hasta - 1]);
     const r = {
@@ -229,17 +231,25 @@ export function entender(texto, { ahora = new Date() } = {}) {
       incluye: t.incluye,
       falla: t.falla,
       valor: t.valor ?? null,
+      sugerencia: t.sugerencia || null,
       dicho: deLaPieza,
     };
     return { ...r, nombre: nombreDelTrabajo(r) };
   });
+  // «Revisar el sonido de la puerta» ya quedó como trabajo, con sus palabras: la puerta no es otra cosa por aclarar.
+  const conSusPalabras = salida.filter((t) => !t.pieza && !t.opciones.length).map((t) => t.dicho);
+  const noEntendi = loQueNoEntendi(fs, dicho, { piezas, verbos, servicios, deLatoneria, ocupadas, plata: plata.usadas, solos: solos.nada }).filter((x) => !conSusPalabras.some((d) => d.includes(x.dicho)));
   const descartado = descartadas
     .filter((d) => !renglones.some((t) => t.pieza === d.pieza && t.eje === d.eje && t.accion))
     .map((d) => ({ pieza: d.pieza, nombre: una(nombreDeLaPieza(d)), dicho: pedazo(dicho, fs, [conSuArticulo(fs, d.de), (d.fin || d.hasta) - 1]) }));
 
-  if (!salida.length && !descartado.length && !noEntendi.length && fs.length) noEntendi.push({ dicho: dicho.trim(), parecidas: [], latoneria: false });
-
   const garantia = conGarantia?.garantia || null;
+  if (!salida.length && !descartado.length && !noEntendi.length && fs.length) {
+    // Ningún trabajo. Si dijo el valor o la hora, eso se entendió: queda por aclarar lo demás, si hubo.
+    if (plata.valor || plata.abono || entrega || garantia) noEntendi.push(...loQueSobro(fs, dicho, enPieza, new Set([...ocupadas, ...plata.usadas])));
+    else noEntendi.push({ dicho: dicho.trim(), parecidas: [], latoneria: false, accion: null });
+  }
+
   const total = plata.valor?.total ?? null;
   return {
     texto: dicho,
@@ -249,7 +259,12 @@ export function entender(texto, { ahora = new Date() } = {}) {
     abono: plata.abono,
     entrega,
     garantia,
-    dudas: [...dudasDeLosTrabajos(renglones, salida), ...plata.dudas, ...dudasDeLaEntrega(entrega), ...dudasDeLaGarantia(garantia)],
+    dudas: [
+      ...renglones.flatMap((t, k) => dudasDelTrabajo({ ...t, dicho: salida[k].dicho }).map((d) => ({ sobre: d.codigo, trabajo: k, ...d }))),
+      ...plata.dudas,
+      ...dudasDeLaEntrega(entrega),
+      ...dudasDeLaGarantia(garantia),
+    ],
     noEntendi,
     falta: [...(salida.length ? [] : ['trabajo']), ...(total === null ? ['valor'] : []), ...(entrega ? [] : ['entrega'])],
   };
@@ -265,6 +280,14 @@ function conObjeto(fs, i) {
   if (i > 1 && fs[i - 1].v === 'a' && /^(llev|mand|pon)\w*l[oa]s?$/.test(fs[i - 2].v)) return true;
   const antes = fs[i - 1];
   return Boolean(antes && !fs[i].corte && OBJETO.test(antes.v) && !SUSTANTIVO.test(v) && !/r$/.test(v));
+}
+
+// «El alternador no carga», «no limpian», «la caja no cambia bien»: cuenta la falla. La orden de no hacerlo se dice de otra
+// manera: «no cambiar», «no le cambie», «no se cambian».
+function cuentaLaFalla(fs, i, piezas) {
+  if (fs[i - 1]?.v !== 'no' || fs[i].corte || !/(?<!ad)an?$/.test(fs[i].v)) return false;
+  if (/^(carg|limpi|ajust)/.test(fs[i].v)) return true;
+  return piezas.some((p) => p.hasta < i && !fs.slice(p.hasta, i).some((f) => f.corte));
 }
 
 function negado(fs, i) {
@@ -307,7 +330,7 @@ function verbosSinPieza(fs, verbos, piezas, ocupadas) {
   return { revisar, nada };
 }
 
-const accionPara = (accion, pieza) => {
+export const accionPara = (accion, pieza) => {
   if (accion === 'poner') return pieza?.liquido ? 'completar' : 'cambiar';
   // «Completar» es de líquidos; a lo demás se le entiende que se pone.
   if (accion === 'completar' && pieza && !pieza.liquido) return 'cambiar';
@@ -332,8 +355,11 @@ function repartirVerbos(fs, piezas, verbos) {
     const siguiente = piezas.find((p) => p.de > w.de);
     const pegadaAdelante = siguiente && !fs.slice(w.hasta, siguiente.de + 1).some((f) => f.corte) && seguido(w.hasta, siguiente.de, /^(el|la|los|las|le|les|de|del|un|una|unos|unas|su|sus)$/);
     const pegadaAtras = seguido(previa.hasta, w.de, ENTRE_PIEZA_Y_VERBO);
-    if (!w.objeto && !(pegadaAtras && !pegadaAdelante && !previa.verbo)) continue;
+    // «No se cambia, solo se repara»: la segunda es la que vale.
+    const enCambio = previa.no && !w.no && !pegadaAdelante && seguido(previa.verbo.hasta, w.de, /^(solo|solamente|unicamente|sino|pero|que|se|y)$/);
+    if (!w.objeto && !enCambio && !(pegadaAtras && !pegadaAdelante && !previa.verbo)) continue;
     w.atras = true;
+    if (enCambio) previa.no = false;
     // «Desmontar el radiador, limpiarlo»: los dos. «Los discos rectificarlos»: solo ese.
     const deAntes = verbos.find((o) => o.de < previa.de && !o.atras && !o.no && !o.raro && fs.slice(o.hasta, previa.de).every((f) => ARTICULO.test(f.v) || f.v === 'le'));
     const aparte = fs.slice(previa.hasta, w.de + 1).some((f) => f.corte || f.v === 'y');
@@ -489,7 +515,9 @@ function mirarElEstado(fs, texto, piezas, verbos, ocupadas) {
     if (empieza >= 0) {
       const lo = palabras.slice(empieza);
       while (lo.length && /^(se|le|les|lo|la|los|las|hay|que|toca|va|vamos|voy|a|y|entonces|por|eso|pero|de|una|1)$/.test(lo[lo.length - 1].v)) lo.pop();
-      if (FALLA.test(lo.map((x) => x.v).join(' '))) p.falla = pedazo(texto, fs, [lo[0].i, lo[lo.length - 1].i]);
+      // «No enfría», «no sube», «no abre»: cualquier cosa que no hace.
+      const noHace = lo[0]?.v === 'no' && lo[1] && /[ae]n?$/.test(lo[1].v) && !AUXILIAR.test(lo[1].v);
+      if (noHace || FALLA.test(lo.map((x) => x.v).join(' '))) p.falla = pedazo(texto, fs, [lo[0].i, lo[lo.length - 1].i]);
     }
   });
 }
@@ -555,29 +583,49 @@ function trozosDeLatoneria(fs, ocupadas) {
   return trozos;
 }
 
+const esRara = (f) => f.n === undefined && f.v.length > 1 && !NEUTRAS.has(raiz(f.v)) && !NEUTRA_VERBAL.test(f.v);
+
+// Las piezas que se parecen a esas palabras, para ofrecerlas. Nunca se toma una por su cuenta.
+const parecidasA = (fs, cuales) => [...new Set([...buscarPiezas(cuales.map((i) => fs[i].v).join(' '), 3), ...cuales.flatMap((i) => buscarPiezas(fs[i].v, 2))].map((p) => p.id))].slice(0, 4);
+
+// En una frase sin verbo, los pedazos que no son plata, hora ni garantía: «el frumiscio, doscientos mil».
+function loQueSobro(fs, texto, enPieza, usadas) {
+  const pedazos = [];
+  let corta = true;
+  fs.forEach((f, i) => {
+    if (f.corte || usadas.has(i)) corta = true;
+    if (usadas.has(i) || !(enPieza.has(i) || esRara(f))) return;
+    if (corta) pedazos.push([]);
+    pedazos[pedazos.length - 1].push(i);
+    corta = false;
+  });
+  return pedazos.map((p) => ({ dicho: pedazo(texto, fs, [conSuArticulo(fs, p[0]), p[p.length - 1]]), parecidas: parecidasA(fs, p), latoneria: false, accion: null }));
+}
+
 // Lo que un verbo mandó hacer y no es ninguna pieza de la lista («cambiarle el frumiscio»), y los verbos de taller que la
 // app no conoce («encamisar el bloque»).
 function loQueNoEntendi(fs, texto, { piezas, verbos, servicios, deLatoneria, ocupadas, plata, solos }) {
-  const salida = deLatoneria.map((l) => ({ dicho: pedazo(texto, fs, [l.de, l.hasta - 1]), parecidas: [], latoneria: true, de: l.de }));
+  const salida = deLatoneria.map((l) => ({ dicho: pedazo(texto, fs, [l.de, l.hasta - 1]), parecidas: [], latoneria: true, accion: null, de: l.de }));
   const verboEn = new Map(verbos.map((w) => [w.de, w]));
   const conocida = (i) => piezas.some((p) => i >= p.de && i < (p.fin || p.hasta)) || servicios.some((s) => i >= s.de && i < s.hasta);
   const fuera = (i) => ocupadas.has(i) || plata.has(i) || deLatoneria.some((l) => i >= l.de && i < l.hasta);
-  const rara = (i) => fs[i].n === undefined && fs[i].v.length > 1 && !NEUTRAS.has(raiz(fs[i].v)) && !NEUTRA_VERBAL.test(fs[i].v);
-  const decir = (de, hasta, buscar) => {
-    const parecidas = [...new Set([...buscarPiezas(buscar.map((i) => fs[i].v).join(' '), 3), ...buscar.flatMap((i) => buscarPiezas(fs[i].v, 2))].map((p) => p.id))].slice(0, 4);
-    salida.push({ dicho: pedazo(texto, fs, [de, hasta]), parecidas, latoneria: false, de });
+  const rara = (i) => esRara(fs[i]);
+  const decir = (de, hasta, buscar, verbo) => {
+    const latoneria = buscar.length > 0 && DE_CARROCERIA.test(fs[buscar[0]].v);
+    const parecidas = latoneria ? [] : parecidasA(fs, buscar);
+    salida.push({ dicho: pedazo(texto, fs, [de, hasta]), parecidas, latoneria, accion: verbo?.accion || null, de });
   };
   let manda = null; // el verbo que manda en este trozo
   let trozo = [];
   const cerrar = () => {
     if (manda?.raro) {
-      if (!manda.dicho) decir(manda.de, trozo.length ? trozo[trozo.length - 1] : manda.de, trozo.filter((i) => rara(i) || conocida(i)));
+      if (!manda.dicho) decir(manda.de, trozo.length ? trozo[trozo.length - 1] : manda.de, trozo.filter((i) => rara(i) || conocida(i)), manda);
       manda.dicho = true;
       manda = null;
     } else if (manda && trozo.length && !trozo.some(conocida)) {
       const raras = trozo.filter(rara);
       const solas = raras.length ? raras : trozo.filter((i) => SOLO_ACOMPANAN.has(raiz(fs[i].v)));
-      if (solas.length) decir(trozo[0], solas[solas.length - 1], solas);
+      if (solas.length) decir(trozo[0], solas[solas.length - 1], solas, manda);
     }
     trozo = [];
   };
@@ -603,7 +651,7 @@ function loQueNoEntendi(fs, texto, { piezas, verbos, servicios, deLatoneria, ocu
     if (salida.some((x) => x.de >= verbo.de && x.de < hasta)) continue;
     let fin = hasta - 1;
     while (fin > verbo.de && (SEPARA.test(fs[fin].v) || plata.has(fin))) fin--;
-    decir(verbo.de, fin, []);
+    decir(verbo.de, fin, [], verbo);
   }
   return salida.sort((x, y) => x.de - y.de).map(({ de, ...resto }) => resto);
 }
@@ -612,34 +660,33 @@ function loQueNoEntendi(fs, texto, { piezas, verbos, servicios, deLatoneria, ocu
 
 const QUE_SE_LE_HACE = ['cambiar', 'revisar', 'reparar'].map((a) => ({ valor: a, nombre: ACCIONES[a] }));
 
-function dudasDeLosTrabajos(renglones, salida) {
+// Lo que falta saber de un trabajo, en el orden en que se pregunta. `dicho` son sus palabras. La usa también la revisión
+// (revision.js), que vuelve a mirar cada vez que algo se contesta: al escoger la pieza puede faltar el lado.
+export function dudasDelTrabajo(t) {
   const dudas = [];
-  renglones.forEach((t, k) => {
-    const pm = piezaMecanica(t.pieza);
-    const preguntar = (codigo, pregunta, opciones, sugerencia = null) => dudas.push({ sobre: codigo, codigo, trabajo: k, pregunta, opciones, sugerencia });
-    if (!pm) {
-      if (t.opciones.length) preguntar('pieza', `¿${t.varias ? 'Cuáles' : 'Cuál'} ${soloLaPalabra(salida[k].dicho)}?`, t.opciones.map((id) => ({ valor: id, nombre: una(piezaMecanica(id)[piezaMecanica(id).plural || piezaMecanica(id).juego ? 'varios' : 'uno']) })));
-      if (t.opciones.length && !t.accion) preguntar('accion', `${una(soloLaPalabra(salida[k].dicho))}: ¿qué se ${t.varias ? 'les' : 'le'} hace?`, QUE_SE_LE_HACE);
-      return;
-    }
-    const plural = pm.juego || (t.cantidad ? t.cantidad > 1 : (t.varias ?? Boolean(pm.plural)));
-    const nombre = una(nombreDeLaPieza({ ...t, cantidad: null, varias: plural }));
-    const [el, la] = plural ? ['los', 'las'] : ['el', 'la'];
-    const art = pm.genero === 'f' ? la : el;
-    if (!t.accion) preguntar('accion', `${nombre}: ¿qué se ${plural ? 'les' : 'le'} hace?`, QUE_SE_LE_HACE, t.falla ? 'cambiar' : null);
-    if (pm.general && t.accion === 'cambiar') {
-      const delSistema = PIEZAS_MECANICAS.filter((p) => p.sistema === pm.sistema && !p.general).slice(0, 6);
-      preguntar('general', `${nombre}: ¿qué se ${plural ? 'les' : 'le'} cambia?`, delSistema.map((p) => ({ valor: p.id, nombre: una(p.plural || p.juego ? p.varios : p.uno) })));
-      return;
-    }
-    // Para revisar o limpiar no hace falta saber cuáles; para cambiar, sí: de eso depende el repuesto y el valor.
-    if (!['cambiar', 'reparar', 'rectificar', null].includes(t.accion)) return;
-    if (pm.eje && !t.eje) preguntar('eje', `${nombre}: ¿${art} de adelante o ${art} de atrás?`, [{ valor: 'del', nombre: 'Adelante' }, { valor: 'tras', nombre: 'Atrás' }, { valor: 'ambos', nombre: 'Adelante y atrás' }], t.sugerencia);
-    if (pm.lado && !plural && !t.lado) {
-      const f = pm.genero === 'f';
-      preguntar('lado', `${nombre}: ¿${art} ${f ? 'izquierda' : 'izquierdo'} o ${art} ${f ? 'derecha' : 'derecho'}?`, [{ valor: 'izq', nombre: 'Del conductor' }, { valor: 'der', nombre: 'Del pasajero' }, { valor: 'ambos', nombre: 'Los dos lados' }]);
-    }
-  });
+  const pm = piezaMecanica(t.pieza);
+  const preguntar = (codigo, pregunta, opciones, sugerencia = null) => dudas.push({ codigo, pregunta, opciones, sugerencia });
+  if (!pm) {
+    if (t.opciones.length) preguntar('pieza', `¿${t.varias ? 'Cuáles' : 'Cuál'} ${soloLaPalabra(t.dicho)}?`, t.opciones.map((id) => ({ valor: id, nombre: una(piezaMecanica(id)[piezaMecanica(id).plural || piezaMecanica(id).juego ? 'varios' : 'uno']) })));
+    if (!t.accion) preguntar('accion', `${t.opciones.length ? una(soloLaPalabra(t.dicho)) : '«' + t.dicho + '»'}: ¿qué se ${t.varias ? 'les' : 'le'} hace?`, QUE_SE_LE_HACE);
+    return dudas;
+  }
+  const plural = pm.juego || (t.cantidad ? t.cantidad > 1 : (t.varias ?? Boolean(pm.plural)));
+  const f = pm.genero === 'f';
+  const nombre = una(nombreDeLaPieza({ ...t, cantidad: null, varias: plural }));
+  const art = plural ? (f ? 'las' : 'los') : f ? 'la' : 'el';
+  if (!t.accion) preguntar('accion', `${nombre}: ¿qué se ${plural ? 'les' : 'le'} hace?`, QUE_SE_LE_HACE, t.falla ? 'cambiar' : null);
+  if (pm.general && t.accion === 'cambiar') {
+    const delSistema = PIEZAS_MECANICAS.filter((p) => p.sistema === pm.sistema && !p.general).slice(0, 6);
+    // «Cambiarle el motor» también puede ser el motor entero.
+    const completo = { valor: pm.id, nombre: `${una(art)} ${plural ? pm.varios : pm.uno} complet${f ? 'a' : 'o'}${plural ? 's' : ''}` };
+    preguntar('general', `${nombre}: ¿qué se ${plural ? 'les' : 'le'} cambia?`, [...delSistema.map((p) => ({ valor: p.id, nombre: una(p.plural || p.juego ? p.varios : p.uno) })), completo]);
+    return dudas;
+  }
+  // Para revisar o limpiar no hace falta saber cuáles; para cambiar, sí: de eso depende el repuesto y el valor.
+  if (!['cambiar', 'reparar', 'rectificar', null].includes(t.accion)) return dudas;
+  if (pm.eje && !t.eje) preguntar('eje', `${nombre}: ¿${art} de adelante o ${art} de atrás?`, [{ valor: 'del', nombre: 'Adelante' }, { valor: 'tras', nombre: 'Atrás' }, { valor: 'ambos', nombre: 'Adelante y atrás' }], t.sugerencia);
+  if (pm.lado && !plural && !t.lado) preguntar('lado', `${nombre}: ¿${art} ${f ? 'izquierda' : 'izquierdo'} o ${art} ${f ? 'derecha' : 'derecho'}?`, [{ valor: 'izq', nombre: 'Del conductor' }, { valor: 'der', nombre: 'Del pasajero' }, { valor: 'ambos', nombre: 'Los dos lados' }]);
   return dudas;
 }
 
@@ -652,13 +699,14 @@ function cuandoCorto(d) {
   return `${DIAS[d.getDay()]} ${d.getDate()}, ${doce}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`;
 }
 
-function dudasDeLaEntrega(e) {
+export function dudasDeLaEntrega(e) {
   if (!e) return [];
   const duda = (codigo, pregunta, opciones = []) => [{ sobre: 'entrega', codigo, pregunta, opciones }];
   if (!e.cuando && e.opciones.length) {
     const nombre = (d) => (e.conHora ? cuandoCorto(d) : `${DIAS[d.getDay()]} ${d.getDate()}`);
     return duda('cual', `Dijiste «${e.dicho}»: ¿para cuándo queda?`, e.opciones.map((d) => ({ valor: d.toISOString(), nombre: nombre(d) })));
   }
+  if (e.sinDia) return duda('sin-dia', `Dijiste «${e.dicho}»: ¿qué día queda?`);
   if (!e.cuando || !e.conHora) return duda('sin-hora', `Dijiste «${e.dicho}»: ¿a qué hora se lo prometes?`);
   if (e.calculada) return duda('calculada', `Dijiste «${e.dicho}»: ¿se lo prometes para el ${cuandoCorto(e.cuando)}?`, [{ valor: e.cuando.toISOString(), nombre: cuandoCorto(e.cuando) }]);
   return [];

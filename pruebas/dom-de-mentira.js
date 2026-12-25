@@ -15,15 +15,39 @@
 //   close(), no adentro (el navegador lo deja para la siguiente vuelta).
 // - Los <details>: el toque en el <summary> abre o cierra el grupo después de avisar a los oyentes.
 // - El botón de enviar (type="submit") envía su formulario; la casilla cambia y avisa.
+// - querySelector con lo que usa la app: `etiqueta`, `#id`, `.clase`, `[atributo="valor"]` y uno adentro de otro.
+// - Un <video>: play(), pause() y load(). Con `falla` en true, no baja: play() rechaza y avisa «error».
+// - El «atrás» del teléfono: pushState, replaceState, back y go, con su aviso popstate, que también llega después. Si se
+//   devuelve más allá de la página, `pagina.salio` queda en true.
 //
 // Lo que NO imita: las hojas de estilo. Que algo de verdad no se vea, que quepa en un celular de 320 px o que se
 // pueda leer lo mira Edge sin ventana (pruebas/datos-externos/fase3-gastos/capturar.mjs), no esto.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const SIN_CIERRE = new Set(['meta', 'link', 'input', 'img', 'br', 'hr']);
+const SIN_CIERRE = new Set(['meta', 'link', 'input', 'img', 'br', 'hr', 'source']);
 // Espacios, tabuladores y saltos de renglón, seguidos: en la página valen por un solo espacio.
 const BLANCOS = new RegExp('[ ' + String.fromCharCode(9, 10, 13) + ']+', 'g');
+
+const enDataset = (nombre) => nombre.slice(5).replace(/-([a-z])/g, (_, l) => l.toUpperCase());
+
+// Lo que da querySelectorAll: se recorre y se cuenta, pero no es un arreglo. Quien le pida find() o map() falla aquí como
+// en el navegador.
+class ListaDeNodos {
+  constructor(nodos) {
+    Object.assign(this, nodos);
+    Object.defineProperty(this, 'length', { value: nodos.length });
+  }
+  item(i) {
+    return this[i] || null;
+  }
+  forEach(que) {
+    [...this].forEach(que);
+  }
+  *[Symbol.iterator]() {
+    for (let i = 0; i < this.length; i++) yield this[i];
+  }
+}
 
 export class Nodo {
   constructor(etiqueta = 'div', documento = null) {
@@ -46,6 +70,36 @@ export class Nodo {
     this.files = null;
     this.toques = 0;
     this.suTexto = '';
+    const clases = () => new Set(this.className.split(' ').filter(Boolean));
+    const poner = (nombre, si) => {
+      const c = clases();
+      if (si) c.add(nombre);
+      else c.delete(nombre);
+      this.className = [...c].join(' ');
+      return si;
+    };
+    this.classList = {
+      add: (...n) => n.forEach((x) => poner(x, true)),
+      remove: (...n) => n.forEach((x) => poner(x, false)),
+      toggle: (n, si = !clases().has(n)) => poner(n, si),
+      contains: (n) => clases().has(n),
+    };
+    if (this.tagName === 'VIDEO') this.serVideo();
+  }
+
+  serVideo() {
+    const cargar = () => Object.assign(this, { paused: true, currentTime: 0, error: null });
+    let src = '';
+    Object.defineProperty(this, 'src', { get: () => src, set: (nuevo) => { src = nuevo; cargar(); } });
+    Object.assign(this, { poster: '', falla: false, load: cargar, pause: () => (this.paused = true) });
+    cargar();
+    this.play = async () => {
+      this.paused = false;
+      if (!this.falla) return;
+      this.error = { code: 4 };
+      this.despachar('error');
+      throw new Error('NotSupportedError: no se pudo cargar');
+    };
   }
 
   // Como en el navegador: leerlo da todo el texto de adentro; ponerlo borra lo que había adentro.
@@ -64,8 +118,8 @@ export class Nodo {
 
   // Avisa a todos los oyentes, uno tras otro y sin esperar (como el navegador), y devuelve lo que cada uno devolvió:
   // las promesas de los que guardan o borran, para que la prueba pueda esperar a que terminen.
-  despachar(tipo) {
-    const evento = { type: tipo, target: this, preventDefault() {} };
+  despachar(tipo, datos = {}) {
+    const evento = { type: tipo, target: this, preventDefault() {}, ...datos };
     return (this.oyentes[tipo] || []).map((oyente) => oyente(evento));
   }
 
@@ -79,6 +133,11 @@ export class Nodo {
   focus() {
     if (this.documento) this.documento.activeElement = this;
   }
+  blur() {
+    if (this.documento && this.documento.activeElement === this) this.documento.activeElement = null;
+  }
+  // Aquí no hay pantalla que se corra.
+  scrollIntoView() {}
 
   append(...nodos) {
     for (const n of nodos) {
@@ -97,6 +156,7 @@ export class Nodo {
 
   setAttribute(nombre, valor) {
     this.atributos[nombre] = String(valor);
+    if (nombre.startsWith('data-')) this.dataset[enDataset(nombre)] = String(valor);
   }
   getAttribute(nombre) {
     return this.atributos[nombre] ?? null;
@@ -104,8 +164,14 @@ export class Nodo {
   removeAttribute(nombre) {
     delete this.atributos[nombre];
   }
-  querySelectorAll() {
-    return [];
+  querySelector(selector) {
+    return buscarPor(this, selector)[0] || null;
+  }
+  querySelectorAll(selector) {
+    return new ListaDeNodos(buscarPor(this, selector));
+  }
+  getBoundingClientRect() {
+    return { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 };
   }
 
   showModal() {
@@ -179,6 +245,23 @@ export class Nodo {
   }
 }
 
+// Los de adentro de `desde` que casan con el selector, en el orden de la página. Lo que este juguete no entiende lo dice.
+function buscarPor(desde, selector) {
+  const pasos = selector.trim().split(/\s+/).map((paso) => {
+    const partes = paso.match(/^[a-z0-9]+|#[-\w]+|\.[-\w]+|\[[-\w]+(?:="[^"]*")?\]/gi) || [];
+    assert.equal(partes.join(''), paso, 'el navegador de mentira no entiende el selector ' + selector);
+    return (n) =>
+      partes.every((p) => {
+        if (p[0] === '#') return n.id === p.slice(1);
+        if (p[0] === '.') return n.className.split(' ').includes(p.slice(1));
+        if (p[0] !== '[') return n.tagName === p.toUpperCase();
+        const [, nombre, , valor] = /^\[([-\w]+)(="([^"]*)")?\]$/.exec(p);
+        return valor === undefined ? nombre in n.atributos : n.atributos[nombre] === valor;
+      });
+  });
+  return pasos.reduce((padres, casa) => [...new Set(padres.flatMap((p) => p.children.flatMap((h) => h.todos(casa))))], [desde]);
+}
+
 // La página, de texto a árbol. Es un analizador de juguete: sirve para las páginas de esta app (etiquetas bien
 // cerradas, atributos entre comillas dobles, sin entidades), y si algún día no sirve, lo dice en vez de adivinar.
 function analizar(html, documento) {
@@ -223,9 +306,11 @@ function analizar(html, documento) {
       else if (nombre === 'disabled') nodo.disabled = true;
       else if (nombre === 'checked') nodo.checked = true;
       else if (['type', 'value', 'placeholder', 'href', 'src', 'accept', 'max', 'alt'].includes(nombre)) nodo[nombre] = valor;
+      if (nombre.startsWith('data-')) nodo.dataset[enDataset(nombre)] = valor;
     }
     pila.at(-1).append(nodo);
-    if (!SIN_CIERRE.has(etiqueta)) pila.push(nodo);
+    // `<path … />`: dentro de un dibujo SVG una etiqueta se puede cerrar sola.
+    if (!SIN_CIERRE.has(etiqueta) && !m[3].endsWith('/')) pila.push(nodo);
   }
   assert.equal(pila.length, 1, 'a la página le quedó abierta ' + pila.at(-1).senas);
   return raiz;
@@ -234,9 +319,11 @@ function analizar(html, documento) {
 // Pone la página como si el navegador la acabara de abrir: document, location, history, los dos almacenes y confirm.
 // `local` y `sesion` son Map (lo que habría en localStorage y en sessionStorage). `confirmar(pregunta)` contesta los
 // confirm(); las preguntas quedan en `pagina.preguntas`, para mirar qué se le preguntó a la persona.
-// Devuelve { documento, n(id), preguntas }: n(id) da el nodo, y falla si la página no lo tiene.
-export function ponerPagina({ archivo, url, local = new Map(), sesion = new Map(), confirmar = () => true }) {
-  const documento = { raiz: null, title: '', activeElement: null, modales: [] };
+// Devuelve { documento, n(id), preguntas, avisarALaVentana(tipo, datos), salio, historia }: n(id) da el nodo, y falla si
+// la página no lo tiene. Para recargarla, se vuelve a poner con la `historia` que tenía. Lo que el navegador le avisa al
+// documento (que la página se dejó de ver, con document.visibilityState) se avisa con document.avisar(tipo).
+export function ponerPagina({ archivo, url, local = new Map(), sesion = new Map(), confirmar = () => true, historia = null }) {
+  const documento = { raiz: null, title: '', activeElement: null, modales: [], visibilityState: 'visible' };
   documento.raiz = analizar(readFileSync(archivo, 'utf8'), documento);
   const repetidos = documento.raiz.todos((x) => x.id).map((x) => x.id).filter((id, i, todos) => todos.indexOf(id) !== i);
   assert.deepEqual(repetidos, [], 'la página repite ids');
@@ -244,7 +331,12 @@ export function ponerPagina({ archivo, url, local = new Map(), sesion = new Map(
   documento.title = titulo ? titulo.textContent : '';
   documento.body = documento.raiz.buscar((x) => x.tagName === 'BODY');
   documento.getElementById = (id) => documento.raiz.buscar((x) => x.id === id);
+  documento.querySelector = (selector) => documento.raiz.querySelector(selector);
+  documento.querySelectorAll = (selector) => documento.raiz.querySelectorAll(selector);
   documento.createElement = (etiqueta) => new Nodo(etiqueta, documento);
+  const delDocumento = {};
+  documento.addEventListener = (tipo, oyente) => (delDocumento[tipo] ||= []).push(oyente);
+  documento.avisar = (tipo) => (delDocumento[tipo] || []).map((oyente) => oyente({ type: tipo }));
 
   const almacenDe = (mapa) => ({
     getItem: (clave) => mapa.get(clave) ?? null,
@@ -255,7 +347,40 @@ export function ponerPagina({ archivo, url, local = new Map(), sesion = new Map(
   globalThis.window = globalThis;
   globalThis.document = documento;
   globalThis.location = { href: url };
-  globalThis.history = { replaceState: (estado, nada, nueva) => (globalThis.location.href = String(nueva)) };
+  const deLaVentana = {};
+  globalThis.addEventListener = (tipo, oyente) => (deLaVentana[tipo] ||= []).push(oyente);
+  const avisarALaVentana = (tipo, datos = {}) => (deLaVentana[tipo] || []).map((oyente) => oyente({ type: tipo, ...datos }));
+  const pagina = { documento, preguntas, avisarALaVentana, salio: false };
+  const entradas = (historia || [{ estado: null }]).map((x) => ({ url, ...x }));
+  let aqui = entradas.length - 1;
+  Object.defineProperty(pagina, 'historia', { get: () => structuredClone(entradas.slice(0, aqui + 1)) });
+  const poner = (nuevo, nueva) => {
+    if (nueva !== undefined) globalThis.location.href = String(nueva);
+    entradas[aqui] = { estado: structuredClone(nuevo), url: globalThis.location.href };
+  };
+  globalThis.history = {
+    get state() {
+      return entradas[aqui].estado;
+    },
+    replaceState: (nuevo, nada, nueva) => poner(nuevo, nueva),
+    pushState(nuevo, nada, nueva) {
+      aqui++;
+      entradas.length = aqui;
+      poner(nuevo, nueva);
+    },
+    go(pasos) {
+      if (aqui + pasos < 0) {
+        pagina.salio = true;
+        return;
+      }
+      aqui = Math.min(entradas.length - 1, aqui + pasos);
+      globalThis.location.href = entradas[aqui].url;
+      setTimeout(() => avisarALaVentana('popstate', { state: entradas[aqui].estado }), 0);
+    },
+    back() {
+      this.go(-1);
+    },
+  };
   globalThis.localStorage = almacenDe(local);
   globalThis.sessionStorage = almacenDe(sesion);
   globalThis.confirm = (pregunta) => {
@@ -268,7 +393,7 @@ export function ponerPagina({ archivo, url, local = new Map(), sesion = new Map(
     assert.ok(nodo, 'la página no tiene #' + id);
     return nodo;
   };
-  return { documento, n, preguntas };
+  return Object.assign(pagina, { n });
 }
 
 export const espera = (ms = 5) => new Promise((listo) => setTimeout(listo, ms));

@@ -6,14 +6,14 @@
 // filas y manda al visor con ?placa=. El reconocedor (reconocer.js, con su
 // motor de 28 MB y su modelo de 89 MB) se carga solo cuando alguien toca
 // "Nuevo carro con foto": el Garaje tiene que abrir al instante.
-import { CLAVE_GUARDADO, normalizarPlaca } from './estado.js';
+import { CLAVE_GUARDADO, formatearPlaca, normalizarPlaca } from './estado.js';
 import { PIEZA_CARRO, abrirAlmacen, crearCarro, deserializarCarro, detalleDelError, faltaFotoDeVerdad, fechaCorta, mensajeDelRegistro, mensajeParaLaPantalla, nombreCompletoDelCarro, resumen, serializarCarro } from './garaje.js';
 import { CARROCERIAS, normalizarCarroceria } from './carrocerias.js';
 import { catalogoOrdenado, datosDeEntrada, entradaEscrita, entradaExacta, familiaDe, marcaDelCatalogo, mejorDeFamilia, nombreDeLinea } from './catalogo.js';
 import { colorDeFoto, nombreDeColor } from './color-foto.js';
 import { reducirFoto } from './fotos.js';
 import { PREGUNTA_AL_PONER_AL_DIA, PREGUNTA_AL_QUITAR, actualizarLaDemostracion, cargarDemo, estadoDemo, ofertaDeLaDemo, quitarLaDemostracion } from './demo.js';
-import { GRUPOS, faltaEntregarlo, fechaDeEntrada, grupoInicial, huellaDeTrabajos, partirTrabajos, quienTrabaja, textoDeGrupoVacio, textoDeLosDeAntes } from './trabajos.js';
+import { GRUPOS, enlaceDelCarro, faltaEntregarlo, fechaDeEntrada, grupoInicial, huellaDeTrabajos, loDeMecanica, partirTrabajos, quienTrabaja, textoDeGrupoVacio, textoDeLosDeAntes } from './trabajos.js';
 import { pesos } from './tablero.js';
 import { logoQueQueda, puntoEnFoto } from './logo.js';
 import { zonaDelLogo } from './placa-foto.js';
@@ -67,7 +67,16 @@ const ui = {
     lineas: document.getElementById('lineas-catalogo'),
     carrocerias: document.getElementById('ficha-carrocerias'),
     cancelar: document.querySelector('#ficha-nueva [data-accion="cancelar"]'),
+    seguir: document.querySelector('#ficha-nueva [data-accion="seguir"]'),
+    // El segundo paso: ¿qué se le va a hacer?
+    datos: document.getElementById('ficha-datos'),
+    oficio: document.getElementById('ficha-oficio'),
+    corregir: document.getElementById('ficha-corregir'),
+    resumenCarro: document.getElementById('ficha-resumen-carro'),
+    resumenPlaca: document.getElementById('ficha-resumen-placa'),
+    mecanica: document.querySelector('#ficha-nueva [data-accion="mecanica"]'),
     abrir: document.querySelector('#ficha-nueva [data-accion="abrir"]'),
+    avisoOficio: document.getElementById('ficha-oficio-aviso'),
   },
 };
 
@@ -133,7 +142,7 @@ function fila(carro, empleados = []) {
 
   const enlace = document.createElement('a');
   enlace.className = 'carro';
-  enlace.href = enlaceAlVisor(carro.placa);
+  enlace.href = enlaceDelCarro(carro);
 
   // La foto del carro, si la hay (la de "Nuevo carro con foto", o la que sacó la app de su propio escaneo). Si no, y su
   // línea trae modelo (la Captiva), la miniatura del modelo, que es lo que se ve al abrirlo: un cuadro café al lado de
@@ -196,8 +205,19 @@ function fila(carro, empleados = []) {
   const cuentas = document.createElement('div');
   cuentas.className = 'cuentas';
   const r = resumen(carro);
+  // Lo de mecánica, si entró por ahí: qué se le hace, cuánto vale y para cuándo (trabajos.js).
+  const mecanica = loDeMecanica(carro);
+  if (mecanica) {
+    for (const [clase, texto] of [['trabajo-mecanico' + (mecanica.falta ? ' falta' : ''), mecanica.trabajo], ['cuenta-latoneria', mecanica.valor], ['cuenta-latoneria', mecanica.entrega]]) {
+      if (!texto) continue;
+      const dato = document.createElement('span');
+      dato.className = 'cuenta ' + clase;
+      dato.textContent = texto;
+      cuentas.append(dato);
+    }
+  }
   if (r.total === 0) {
-    cuentas.textContent = 'Sin piezas marcadas';
+    if (!mecanica) cuentas.textContent = 'Sin piezas marcadas';
   } else {
     cuentas.append(
       cuenta('pendiente', r.pendientes, 'pendiente', 'pendientes'),
@@ -971,6 +991,7 @@ async function fotoDelLogo(archivo) {
 // El toque sobre la foto: se convierte a un punto de la foto real, se
 // marca con el anillo y se manda al reconocedor con el recorte del logo.
 async function tocarLogo(e) {
+  if (!ui.ficha.oficio.hidden) return; // con el carro ya confirmado, la foto es solo la foto
   if (!ficha) return;
   const foto = ui.ficha.foto;
   if (!foto.naturalWidth) {
@@ -1024,7 +1045,7 @@ function fijarMarcaEscrita(marcas) {
 // queda como texto libre. Lo escrito manda sobre la marca del logo: si
 // escribe "Renault Logan" con la marca en Chevrolet, la marca pasa a
 // Renault. Vaciar el campo es dejar el carro sin línea, y la app no lo
-// vuelve a llenar. Y si el campo no cambió, no se toca nada: "Abrir en 3D"
+// vuelve a llenar. Y si el campo no cambió, no se toca nada: "Seguir"
 // vuelve a llamar aquí y no debe pisar lo elegido.
 function tomarLineaEscrita() {
   const texto = ui.ficha.linea.value.trim();
@@ -1118,7 +1139,7 @@ async function abrirFicha(archivo) {
   ui.ficha.version.value = '';
   ui.ficha.color.value = '#cfd4da';
   ui.ficha.colorNombre.textContent = 'plateado';
-  ui.ficha.abrir.disabled = false;
+  pasoDeLaFicha('datos');
   llenarCatalogo([]);
   pintarCarrocerias();
   pintarSugerencias();
@@ -1210,7 +1231,7 @@ ui.ficha.dialogo.addEventListener('close', () => {
 async function guardarPortada(carro, archivo) {
   try {
     if (!faltaFotoDeVerdad(await almacen.portada(carro.placa))) return true;
-    estadoFicha('Guardando la foto…', 100);
+    avisoDelOficio('Guardando la foto…');
     let reducida;
     try {
       reducida = await reducirFoto(archivo);
@@ -1228,7 +1249,26 @@ async function guardarPortada(carro, archivo) {
   }
 }
 
-ui.ficha.abrir.addEventListener('click', async () => {
+// ---------- El segundo paso: ¿qué se le va a hacer? ----------
+
+function avisoDelOficio(texto) {
+  ui.ficha.avisoOficio.textContent = texto;
+  ui.ficha.avisoOficio.hidden = !texto;
+}
+
+function pasoDeLaFicha(paso) {
+  const oficio = paso === 'oficio';
+  ui.ficha.datos.hidden = oficio;
+  ui.ficha.oficio.hidden = !oficio;
+  ui.ficha.dialogo.classList.toggle('con-oficio', oficio);
+  ui.ficha.dialogo.scrollTop = 0;
+  ui.ficha.mecanica.disabled = false;
+  ui.ficha.abrir.disabled = false;
+  avisoDelOficio('');
+  if (!oficio && ficha) ficha.confirmado = null;
+}
+
+ui.ficha.seguir.addEventListener('click', () => {
   if (!ficha) return;
   tomarLineaEscrita();
   const placa = normalizarPlaca(ui.ficha.placa.value);
@@ -1238,7 +1278,6 @@ ui.ficha.abrir.addEventListener('click', async () => {
     estadoFicha('Falta la placa.', 100);
     return;
   }
-  ui.ficha.abrir.disabled = true;
   const datos = {
     marca: ficha.marca,
     linea: ficha.linea,
@@ -1247,23 +1286,45 @@ ui.ficha.abrir.addEventListener('click', async () => {
     color: ficha.color,
     medidas: ficha.medidas,
   };
+  ui.ficha.resumenCarro.textContent = nombreCompletoDelCarro(datos) || 'Sin marca ni línea';
+  ui.ficha.resumenPlaca.textContent = ['Placa ' + formatearPlaca(placa), datos.color && nombreDeColor(datos.color)].filter(Boolean).join(' · ');
+  pasoDeLaFicha('oficio');
+  // Lo que dice la tarjeta es lo que se guarda, aunque el reconocedor siga trabajando y proponga otra cosa.
+  ficha.confirmado = { placa, datos };
+});
+ui.ficha.corregir.addEventListener('click', () => pasoDeLaFicha('datos'));
+
+// El carro se crea al escoger, no antes: hasta ahí se puede corregir, o cancelar sin dejar un carro vacío en la lista.
+async function crearYAbrir(conMecanica) {
+  if (!ficha || !ficha.confirmado) return;
+  const { archivo, confirmado } = ficha;
+  const { placa, datos } = confirmado;
+  const abrir = (cual, extra = '') => {
+    location.href = (conMecanica ? 'mecanica.html?placa=' + encodeURIComponent(cual) : enlaceAlVisor(cual)) + extra;
+  };
+  ui.ficha.mecanica.disabled = true;
+  ui.ficha.abrir.disabled = true;
   try {
     // Si no abrió al cargar la página, puede que ahora sí.
     if (!almacen) almacen = await abrirAlmacen();
     const { carro } = await almacen.abrirOCrear(placa, datos);
-    const conFoto = await guardarPortada(carro, ficha.archivo);
-    location.href = enlaceAlVisor(carro.placa) + (conFoto ? '' : '&sinfoto=1');
+    if (conMecanica && !carro.mecanica) await almacen.guardarMecanica(carro.placa, {});
+    const conFoto = await guardarPortada(carro, archivo);
+    abrir(carro.placa, conFoto ? '' : '&sinfoto=1');
   } catch (e) {
     anotar('No se pudo crear el carro en el registro: ' + detalleDelError(e));
     console.warn(e);
-    if (dejarBorrador(placa, datos)) {
-      location.href = enlaceAlVisor(placa);
+    if (dejarBorrador(placa, conMecanica ? { ...datos, mecanica: {} } : datos)) {
+      abrir(placa);
       return;
     }
+    ui.ficha.mecanica.disabled = false;
     ui.ficha.abrir.disabled = false;
-    estadoFicha('No se pudo crear el carro: ' + mensajeDelRegistro(e, 'vuelve a intentarlo'), 100);
+    avisoDelOficio('No se pudo crear el carro: ' + mensajeDelRegistro(e, 'vuelve a intentarlo'));
   }
-});
+}
+ui.ficha.mecanica.addEventListener('click', () => crearYAbrir(true));
+ui.ficha.abrir.addEventListener('click', () => crearYAbrir(false));
 
 // ---------- Arranque ----------
 

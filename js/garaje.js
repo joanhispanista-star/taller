@@ -118,6 +118,51 @@ function limpiarPesos(valor) {
   return Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
 }
 
+const unTexto = (valor, largo) => (typeof valor === 'string' ? valor.trim().slice(0, largo) : '');
+
+// Un trabajo de mecánica («Cambiar las pastillas de freno delanteras»). El nombre viaja escrito: la fila de Trabajos lo
+// muestra sin cargar la lista de piezas mecánicas, que no va en la precarga. Sin nombre no hay cómo mostrarlo.
+function limpiarTrabajoMecanico(t) {
+  const nombre = unTexto(t && t.nombre, 160);
+  if (!nombre) return null;
+  return {
+    accion: unTexto(t.accion, 20),
+    pieza: unTexto(t.pieza, 40),
+    eje: ['del', 'tras', 'ambos'].includes(t.eje) ? t.eje : '',
+    lado: ['izq', 'der', 'ambos'].includes(t.lado) ? t.lado : '',
+    cantidad: limpiarPesos(t.cantidad),
+    varias: typeof t.varias === 'boolean' ? t.varias : null,
+    incluye: (Array.isArray(t.incluye) ? t.incluye : []).filter((id) => typeof id === 'string' && id).slice(0, 10),
+    falla: unTexto(t.falla, 160),
+    valor: limpiarPesos(t.valor),
+    nombre,
+  };
+}
+
+// Lo de mecánica de este carro, como lo confirmó el mecánico en mecanica.html: qué se le hace, cuánto vale y para
+// cuándo. Aquí solo se limpia; entender lo dictado y corregirlo es de js/mecanica/. null: el carro no entró por mecánica.
+// Sin trabajos: entró por mecánica y todavía no se ha dicho qué se le hace.
+//
+// `valor` es lo que se le dijo al cliente, no lo cobrado (eso es `cobro`), y no toca la nómina: los 90.000 son de la
+// pieza pintada, y cuánto gana un mecánico Joan no lo ha dicho.
+function limpiarMecanica(m) {
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return null;
+  const entrega = fechaValida(m.entrega) || '';
+  const g = m.garantia && typeof m.garantia === 'object' ? m.garantia : null;
+  return {
+    dicho: unTexto(m.dicho, 600),
+    trabajos: (Array.isArray(m.trabajos) ? m.trabajos : []).map(limpiarTrabajoMecanico).filter(Boolean).slice(0, 30),
+    valor: limpiarPesos(m.valor),
+    manoDeObra: limpiarPesos(m.manoDeObra),
+    repuestos: limpiarPesos(m.repuestos),
+    abono: limpiarPesos(m.abono),
+    entrega,
+    entregaConHora: Boolean(entrega) && m.entregaConHora === true,
+    garantia: g ? { meses: limpiarPesos(g.meses), dias: limpiarPesos(g.dias), km: limpiarPesos(g.km), ninguna: g.ninguna === true } : null,
+    anotado: fechaValida(m.anotado) || '',
+  };
+}
+
 // Un carro limpio a partir de lo que sea (un registro guardado, un borrador
 // viejo, nada). Nunca lanza: lo que no sirve se descarta.
 export function crearCarro(datos = {}, ahora = new Date().toISOString()) {
@@ -148,6 +193,7 @@ export function crearCarro(datos = {}, ahora = new Date().toISOString()) {
     creado,
     actualizado: fechaValida(datos.actualizado) || creado,
     piezas: limpiarPiezas(datos.piezas, datos.seleccion, ahora),
+    mecanica: limpiarMecanica(datos.mecanica),
   };
 }
 
@@ -457,12 +503,31 @@ function crearAlmacen(conexion) {
 
   // Guarda el carro (lo pisa si ya estaba) con la fecha de actualización.
   // Devuelve la copia limpia que quedó guardada.
+  //
+  // De un carro que ya estaba no se pisa la mecánica: esa la escribe solo guardarMecanica. Quien llama aquí (el 3D, la
+  // ficha de datos) puede tener una copia de antes de dictarla: se vuelve con «atrás» y la página sigue como estaba.
   async function guardar(carro, ahora = new Date().toISOString()) {
     const limpio = crearCarro({ ...carro, actualizado: ahora });
     if (!limpio.placa) throw new Error('Un carro sin placa no se puede guardar en el registro');
+    const lugar = carros('readwrite');
+    const antes = await pedir(lugar.get(limpio.placa));
+    if (antes) limpio.mecanica = limpiarMecanica(antes.mecanica);
     carro.actualizado = limpio.actualizado;
-    await pedir(carros('readwrite').put(limpio));
+    carro.mecanica = limpio.mecanica;
+    await pedir(lugar.put(limpio));
     return limpio;
+  }
+
+  // Lo de mecánica de una placa, y nada más del carro: se lee, se cambia y se guarda en la misma transacción. Con null se
+  // quita; con {} queda marcado que entró por mecánica. Si el carro no estaba, se crea. Devuelve el carro como quedó.
+  async function guardarMecanica(placa, mecanica, ahora = new Date().toISOString()) {
+    const clave = normalizarPlaca(placa);
+    if (!clave) throw new Error('Falta la placa');
+    const lugar = carros('readwrite');
+    const antes = await pedir(lugar.get(clave));
+    const carro = crearCarro({ ...(antes || { placa: clave, creado: ahora }), mecanica, actualizado: ahora });
+    await pedir(lugar.put(carro));
+    return carro;
   }
 
   // El registro por placa: si existe, se abre el que había (y toma los datos
@@ -592,6 +657,7 @@ function crearAlmacen(conexion) {
     ...deGastos,
     obtener,
     guardar,
+    guardarMecanica,
     abrirOCrear,
     listar,
     borrar,

@@ -55,6 +55,7 @@ import { crearMedidor, iniciarPrueba } from './generico/en-prueba.js';
 import { crearEscaneoPantalla, textoDeMedidas } from './escaneo-pantalla.js';
 import { colorElegido, hexDeColor, modeloDeLaLinea, modeloDelCatalogo, modeloParecido, modeloQueLeToca } from './modelos-catalogo.js';
 import { crearProbarColor } from './probar-color.js';
+import { entradaAMecanica } from './trabajos.js';
 
 const COLOR_BASE = 0xcfd4da;
 
@@ -82,6 +83,8 @@ const ui = {
   datos: document.getElementById('datos'),
   limpiar: document.getElementById('limpiar'),
   enviar: document.getElementById('enviar'),
+  mecanica: document.getElementById('mecanica'),
+  mecanicaTexto: document.getElementById('mecanica-texto'),
   vistas: document.querySelectorAll('[data-vista]'),
 };
 
@@ -1080,7 +1083,24 @@ function pintarHoja() {
   const hayPiezas = Object.keys(carro.piezas).length > 0;
   ui.enviar.disabled = !hayPiezas;
   ui.limpiar.disabled = !hayPiezas;
+  const mecanica = entradaAMecanica(carro);
+  ui.mecanica.hidden = !mecanica;
+  if (mecanica) {
+    ui.mecanica.href = mecanica.href;
+    ui.mecanicaTexto.textContent = mecanica.texto;
+  }
 }
+
+// Al volver de la mecánica con «atrás» el navegador muestra esta página tal como se dejó: lo que se dictó allá está en el
+// registro, y aquí todavía no.
+window.addEventListener('pageshow', async (e) => {
+  if (!e.persisted || !almacen || !carro.placa) return;
+  const { placa } = carro;
+  const guardado = await almacen.obtener(placa).catch(() => null);
+  if (!guardado || carro.placa !== placa) return;
+  carro.mecanica = guardado.mecanica;
+  pintarHoja();
+});
 
 // La ficha de arriba dice qué carro es y que el 3D es una carrocería de
 // referencia (del mismo tipo, tamaño y color), no el carro exacto. Sin
@@ -1194,6 +1214,8 @@ async function abrirCarro(placa, base) {
   if (existente && base.placa === placa && base.actualizado > existente.actualizado) {
     carro = crearCarro({ ...existente, ...base, placa });
     await almacen.guardar(carro);
+    // La mecánica que se dictó mientras el registro no respondía también vive en el borrador, y guardar no la toca.
+    if (base.mecanica && (!existente.mecanica || base.mecanica.anotado > existente.mecanica.anotado)) carro = await almacen.guardarMecanica(placa, base.mecanica);
     guardarBorrador();
     fotos = await almacen.listarFotos(placa);
     return;

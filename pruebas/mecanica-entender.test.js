@@ -238,6 +238,17 @@ test('charla alrededor: no ensucia lo que no entendí', () => {
   ]) assert.deepEqual(leer(texto).noEntendi, [], texto);
 });
 
+test('«ahora», «ahorita», «ya mismo»: es la prisa, no una pieza que no conozco', () => {
+  for (const cuando of ['ahorita', 'ahorita mismo', 'ahora mismo', 'ahoritica', 'ya mismo', 'urgente', 'rápido', 'rapidito', 'lo más pronto posible']) {
+    const texto = 'cambiarle las pastillas de adelante, 280 mil, ' + cuando;
+    const e = leer(texto);
+    assert.deepEqual([e.noEntendi, e.trabajos.map((t) => t.pieza)], [[], ['pastillas-freno']], texto);
+  }
+  // Y no se inventa la hora: «para ahorita» no dice cuándo.
+  assert.equal(leer('cambiar las pastillas de adelante para ahorita').entrega, null);
+  assert.deepEqual(leer('cambiar las pastillas de adelante para ahorita a las cinco').noEntendi, []);
+});
+
 test('sin nada, no hay nada', () => {
   for (const nada of ['', '   ', null, undefined, '...']) {
     const e = leer(nada);
@@ -260,4 +271,81 @@ test('los tropiezos del dictado no dañan lo que se dijo', () => {
   const e = leer('Reparar el alternador, 180.000 mañana a las 9.000.');
   assert.equal(e.entrega.cuando.getHours(), 9);
   assert.equal(e.valor.total, 180000);
+});
+
+// «Bómper» termina como un verbo («romper») y partía la frase en «cambiarle el» y «bómper». Las piezas de la carrocería
+// se marcan tocando el carro en 3D: aquí se dice de cuál se trata, para mandar allá y no a buscarla entre las mecánicas.
+test('las piezas de la carrocería no son mecánica: salen enteras y dicen que van por latonería', () => {
+  const raro = (texto) => leer(texto).noEntendi.map((x) => (x.latoneria ? 'latonería: ' : '') + x.dicho);
+  assert.deepEqual(raro('cambiarle el bómper y pintarlo, pa el viernes'), ['latonería: el bómper', 'latonería: pintarlo']);
+  assert.deepEqual(raro('cambiar las pastillas de adelante y el bómper'), ['latonería: el bómper']);
+  assert.deepEqual(raro('repararle el guardafango y cambiarle las bujías'), ['latonería: el guardafango']);
+  assert.deepEqual(raro('arreglar el capó'), ['latonería: el capó']);
+  assert.deepEqual(raro('cambiarle la puerta de adelante'), ['latonería: la puerta']);
+  assert.deepEqual(raro('cambiarle el frumiscio'), ['el frumiscio']);
+  assert.deepEqual(leer('repararle el guardafango y cambiarle las bujías').trabajos.map(corto), ['cambiar bujias']);
+  assert.deepEqual(leer('cambiarle el bómper').noEntendi[0].parecidas, [], 'no se ofrece una pieza mecánica parecida');
+});
+
+test('«pa las cinco» y «pal viernes» son «para las cinco» y «para el viernes»', () => {
+  for (const [texto, cuando] of [
+    ['cambiarle las bujías, ciento veinte mil, pa las cinco', '28 17:00'],
+    ['cambiarle las bujías, ciento veinte mil, pal viernes a las diez', '1 10:00'],
+    ["cambiarle las bujías, ciento veinte mil, pa'l viernes a las diez", '1 10:00'],
+  ]) {
+    const e = leer(texto);
+    assert.equal(hora(e.entrega?.cuando), cuando, texto);
+    assert.deepEqual(e.noEntendi, [], texto);
+    assert.equal(e.valor.total, 120000, texto);
+  }
+});
+
+// Se dicta por partes: primero qué se le hace, y después cuánto vale. Eso último solo ya es algo, y no un «no entendí».
+test('decir solo el valor, la hora o la garantía sí se entiende', () => {
+  const raro = (texto) => leer(texto).noEntendi.map((x) => x.dicho);
+  for (const texto of ['son doscientos ochenta mil', 'vale 280 mil con todo', 'la mano de obra son noventa mil', 'abonó cien mil', 'queda para mañana a las diez', 'se demora dos horas', 'tres meses de garantía'])
+    assert.deepEqual(raro(texto), [], texto);
+  // Pero lo que no se entendió sigue saliendo, aunque el valor sí.
+  assert.deepEqual(raro('el frumiscio, doscientos ochenta mil'), ['el frumiscio']);
+  assert.deepEqual(raro('el frumiscio, doscientos mil, y el chiflador'), ['el frumiscio', 'el chiflador']);
+  assert.deepEqual(raro('le suenan los frenos, doscientos mil'), ['suenan los frenos']);
+  assert.deepEqual(raro('buenos días cómo le va'), ['buenos días cómo le va']);
+  assert.deepEqual(raro('le suenan los frenos'), ['le suenan los frenos']);
+});
+
+// El defecto más peligroso de los que salieron probando la pantalla (25-dic-2026): «el alternador no carga, cambiarlo» se
+// leía como «no lo cargue», la pieza se botaba y nadie avisaba. Así es como se cuenta una falla en el taller.
+test('«no carga», «no limpian», «la caja no cambia»: es la falla, y no una orden de no hacerlo', () => {
+  const uno = (texto) => {
+    const e = leer(texto);
+    assert.deepEqual([e.trabajos.length, e.descartado.length, e.noEntendi.length], [1, 0, 0], texto + ' → ' + JSON.stringify([e.trabajos.map((t) => t.nombre), e.descartado, e.noEntendi]));
+    return e.trabajos[0].nombre + (e.trabajos[0].falla ? ' · ' + e.trabajos[0].falla : '');
+  };
+  for (const [texto, sale] of [
+    ['el alternador no carga, cambiarlo', 'Cambiar el alternador · no carga'],
+    ['no carga el alternador, cambiarlo', 'Cambiar el alternador'],
+    ['la batería no carga, hay que cambiarla', 'Cambiar la batería · no carga'],
+    ['las plumillas no limpian, cambiarlas', 'Cambiar las plumillas · no limpian'],
+    ['el clutch no ajusta, revisarlo', 'Revisar el clutch · no ajusta'],
+    ['la caja no cambia bien, revisarla', 'Revisar la caja de cambios · no cambia bien'],
+    ['el termostato no abre, toca cambiarlo', 'Cambiar el termostato · no abre'],
+    ['el motor de arranque no engancha, cambiarlo', 'Cambiar el motor de arranque · no engancha'],
+    ['el aire no enfría, cargarle gas', 'Cargar el gas del aire acondicionado'],
+    ['el radiador no se cambia, solo se repara', 'Reparar el radiador'],
+    ['las pastillas no se cambian, se revisan', 'Revisar las pastillas de freno'],
+  ]) assert.equal(uno(texto), sale, texto);
+  // Sin decir qué se le hace, se pregunta.
+  assert.deepEqual(leer('la batería no carga').dudas.map((d) => [d.codigo, d.sugerencia]), [['accion', 'cambiar']]);
+  // El elevavidrios termina en «s» y es uno solo: falta saber de cuál lado.
+  assert.deepEqual(leer('el elevavidrios no sube, repararlo').dudas.map((d) => d.codigo), ['lado']);
+
+  // Y las órdenes de no hacerlo siguen siéndolo.
+  for (const texto of ['no cambiar las bandas', 'las bandas no se cambian', 'no le cambie las bandas', 'las bandas no hace falta cambiarlas', 'no cambia las bandas'])
+    assert.deepEqual([leer(texto).trabajos.length, leer(texto).descartado.map((d) => d.pieza)], [0, ['bandas-freno']], texto);
+});
+
+test('Un ruido que se manda revisar es el trabajo, aunque nombre la puerta: no es de latonería', () => {
+  const e = leer('revisar el sonido de la puerta');
+  assert.deepEqual([e.trabajos.map((t) => t.nombre), e.noEntendi], [['Revisar «el sonido de la puerta»'], []]);
+  assert.deepEqual(leer('cambiar la puerta').noEntendi.map((x) => x.latoneria), [true]);
 });

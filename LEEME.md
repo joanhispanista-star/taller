@@ -21,6 +21,13 @@ vie 25-dic-2026**, cuando Joan dijo «Sí, publica» (versión `4677150670bf`; c
 borra los datos o la app instalada a quien ya la tiene. En este documento, «el Garaje» es la
 pantalla que hoy se llama Trabajos.
 
+**Desde el vie 25-dic-2026 Cabina también sirve para mecánica** (la parte 1, hecha y **sin publicar**: espera su propio
+«publica»). Después de la foto la app pregunta «¿Qué se le va a hacer?». Por «Mecánica» se dice hablando («cambiarle las
+pastillas de adelante, 280 mil, para las cinco»); la app muestra lo que entendió para confirmarlo o corregirlo, enseña la
+pieza encendida dentro del carro en rayos X, después sola, y el video de esa reparación. Es una página aparte
+(`mecanica.html`, con lo suyo en `js/mecanica/`). **La lista de piezas, dónde queda cada una y el video los hizo Claude, y
+ningún mecánico los ha revisado.** La orden, el WhatsApp al cliente y el aviso de «está listo» no existen todavía.
+
 Estado al **16 de octubre de 2026**: **instalable en el celular** como una
 app (PWA, adelantada de la semana del 2-nov: el Garaje, el 3D y el tablero
 abren sin internet; ver "Instalarla en el celular"); el visor; adelantada la semana del 19,
@@ -745,6 +752,40 @@ el de vitrina.
 
 ## Lo que sí hace hoy
 
+- **Mecánica: decir hablando qué se le va a hacer al carro** (25-dic-2026, parte 1, sin publicar). La ficha de «Nuevo carro
+  con foto» tiene ahora dos pasos: qué carro es («Seguir») y **«¿Qué se le va a hacer?»**, con «Mecánica» y «Latonería y
+  pintura». El carro se crea al escoger, no antes. Latonería y pintura abre el 3D de siempre. Mecánica abre
+  `mecanica.html`: una caja grande y un micrófono. **En Android y en el computador el micrófono es de la página; en el
+  iPhone, el del teclado** (ver «Trampas conocidas»), y la pantalla dice cuál es. Dice también que la voz pasa por Google o
+  Apple, que pide internet, y que ahí no se dicten el nombre ni el celular del cliente.
+- **«Esto entendí»: la app no adivina.** De lo dictado saca el trabajo (qué se le hace a qué pieza, de adelante o de atrás,
+  de qué lado), el valor, la mano de obra, los repuestos, el abono, para cuándo y la garantía, cada cosa en su tarjeta con
+  un lápiz para corregirla. Entiende el habla del taller («croche», «bandas», «exhosto», «dos ochenta», «para las cinco»)
+  con reglas y una lista de piezas, sin inteligencia artificial y sin mandar nada a ninguna parte. Lo que queda en duda lo
+  pregunta («Dijiste «dos ochenta»: ¿son $ 280.000?»), lo que no conoce lo dice y lo deja buscar o anotar con sus palabras,
+  y **no se guarda mientras falte una respuesta**. Lo ya guardado se corrige y queda de una vez.
+- **La pieza, sin desarmar el carro.** Guardado el trabajo, el carro sale en 3D, se vuelve de vidrio azul y la pieza queda
+  encendida en su sitio, con su nombre. Tocarla (o «Ver la pieza sola») la trae cerca para girarla; en las que se entienden
+  mejor acompañadas hay además «Con el disco», «Con la campana»… Sirve con los tres carros que la app tiene de verdad y, en
+  los demás, con la carrocería de referencia. Las piezas las dibuja el código y son **de referencia**: la pantalla lo dice
+  siempre. De las que no hay 3D dice «Todavía no tengo en 3D: …».
+- **El video de la reparación.** Uno por tipo de trabajo, hecho una sola vez con las mismas piezas; por ahora existe el de
+  **cambiar las pastillas de adelante** (38 segundos, con voz, 5,7 MB). El botón dice cuánto dura y cuánto pesa antes de
+  bajarlo. Mientras nadie lo revise dice «Es una muestra. Falta que un mecánico la revise. Mientras tanto, no se la muestres
+  a un cliente».
+- **En Trabajos se ve lo de mecánica** en la fila del carro: el trabajo, cuánto vale y «para hoy, 5:00 p. m.». El 3D de
+  latonería tiene abajo la puerta a la mecánica del mismo carro («¿También lleva mecánica? Dilo hablando»), y al revés. El
+  valor de mecánica no entra en los Indicadores ni en la nómina: los $ 90.000 son de la pieza pintada, y cuánto gana un
+  mecánico no se ha decidido.
+- **Sin internet:** basta abrir la mecánica una vez con señal. Después entiende lo dictado (escrito, o con el micrófono del
+  teclado si el teléfono lo hace sin señal), muestra el carro por dentro y la pieza sola; el carro de verdad sale si su
+  modelo ya se había bajado. El video siempre pide internet, y lo dice.
+- **La mecánica: cómo se probó** (25-dic-2026). (1) 230 pruebas en Node: lo que entiende, lo que pregunta, el registro, la
+  página entera sobre un navegador de mentira y cada pieza 3D en su sitio. (2) La app de verdad en Edge sin ventana, con
+  toques de verdad: el recorrido desde la foto hasta volver a Trabajos, como iPhone, como Android y en un computador;
+  tamaños de 320 a 1440 px de ancho; sin internet, con el service worker de verdad; y un teléfono con la versión publicada
+  que recibe esta y conserva sus carros, sus piezas y sus gastos. **No se ha probado en ningún celular de verdad, ni con un
+  reconocedor de voz de verdad, ni con un mecánico.** Lo que entiende se midió con voces de computador.
 - **Gastos: lo que se compra cada día, con la foto del recibo** (5-dic-2026, fase 3 de `PLAN-NEGOCIO.md`; `gastos.html`).
   La mitad «Insumos» es de quien compra. **«＋ Anotar gasto»** abre una hoja que pregunta qué se compró (Pintura, Barniz,
   Thinner, Lija, Masilla, Cinta, Pulimento u «Otro», que pide el nombre), un detalle opcional («base gris, 1 galón»),
@@ -1330,8 +1371,18 @@ npm test
 
 | Archivo | Qué hace |
 |---|---|
-| `index.html` | El visor: barra con el enlace al Garaje, placa y marca; el lienzo 3D con la ficha del carro; botones de vista; «Probar color» y su panel; la hoja con los chips, la tira de fotos y los dos botones; el menú de estado, la cámara (`input type=file capture`) y el diálogo de la foto grande. |
-| `garaje.html` | El Garaje (en pantalla, «Trabajos»): las pestañas de la app (Trabajos · Gastos · Empleados · Historial · Indicadores), el botón «Modelos en 3D» (desde el 5-dic-2026, el camino a lo que era la pestaña Vehículos), el botón "Nuevo carro con foto" y su ficha (foto, color, sugerencias, marca y línea, carrocería, placa), el formulario por placa, la lista de carros y el bloque de la demostración. |
+| `index.html` | El visor: barra con el enlace al Garaje, placa y marca; el lienzo 3D con la ficha del carro; botones de vista; «Probar color» y su panel; la hoja con los chips, la tira de fotos y los dos botones; el menú de estado, la cámara (`input type=file capture`) y el diálogo de la foto grande. Desde el 25-dic-2026, también la puerta a la mecánica del carro (`#mecanica`). |
+| `garaje.html` | El Garaje (en pantalla, «Trabajos»): las pestañas de la app (Trabajos · Gastos · Empleados · Historial · Indicadores), el botón «Modelos en 3D» (desde el 5-dic-2026, el camino a lo que era la pestaña Vehículos), el botón "Nuevo carro con foto" y su ficha (foto, color, sugerencias, marca y línea, carrocería, placa), el formulario por placa, la lista de carros y el bloque de la demostración. Desde el 25-dic-2026 la ficha tiene un segundo paso, «¿Qué se le va a hacer?», que lleva a la mecánica o al 3D de siempre. |
+| `mecanica.html` | La mecánica de un carro (`?placa=...`), en cinco pantallas de una sola página: decirlo, «Esto entendí», el carro por dentro, la pieza sola y el video; y cuatro hojas para corregir la pieza, el valor, la entrega y la garantía. Fuera de la precarga (ver `sw.js`). |
+| `js/mecanica/pantalla.js` | Pinta `mecanica.html` y atiende los toques. El «atrás» del teléfono y el de la pantalla son el mismo camino (`history.state.pila`); lo que no se ha guardado se recuerda en la pestaña, porque el iPhone recarga la página cuando le falta memoria. Deja `window.__mecanica` para las pruebas. |
+| `js/mecanica/entender.js` y sus partes | De lo dictado a trabajos, valor, entrega y garantía, con lo que quedó en duda: `entender(texto, { ahora })`. Las palabras y los números, en `palabras.js`; las piezas y cómo se llaman en un taller, en `catalogo-mecanico.js`; la plata y la garantía, en `plata.js`; para cuándo, en `entrega.js`. Sin DOM, sin red y sin inteligencia artificial. |
+| `js/mecanica/revision.js` | «Esto entendí», por dentro: las preguntas, las respuestas y las correcciones, sin DOM. `paraGuardar` no deja guardar con algo por contestar. |
+| `js/mecanica/dictado.js` | El micrófono de la página, donde sirve (`comoSeDicta`): abrir, oír, los relojes por si el navegador no contesta, y qué decir cuando falla. |
+| `js/mecanica/donde-queda.js` | Dónde queda cada pieza y para qué sirve, dicho para el dueño del carro, y qué se enciende en el 3D. Lo que no está aquí no se puede ver. |
+| `js/mecanica/carro-por-dentro.js` | El 3D de la mecánica: pintado, por dentro, la pieza sola y acompañada. El carro lo trae `el-carro.js`; el vidrio, `rayosx.js`; de dónde se mira, `camara.js`; las piezas las junta `piezas-3d.js` con lo de cada rueda (`frenos.js`) y lo del resto del carro (`adentro.js`), todo por código y en metros. |
+| `js/mecanica/videos.js` y `videos/` | Qué video le toca a cada trabajo, cuánto dura, cuánto pesa y **quién lo revisó** (`revisado`, vacío hasta que un mecánico lo apruebe). En `videos/`, el MP4 (H.264 con voz, el índice al principio), su portada y `CREDITOS.txt`. |
+| `js/mecanica/mecanica.css` | Los estilos de `mecanica.html`, encima de `estilos.css`: en el celular, una columna; desde 900 px de ancho, el carro a la izquierda y lo demás al lado. |
+| `pruebas/mecanica-*.test.js`, `garaje-oficio.test.js` | Las 230 pruebas de la mecánica. `voz-de-mentira.js` es el reconocedor de mentira: se porta como el de Android, como el de un computador o como el que no contesta. |
 | `tablero.html` | Tres pestañas y una pantalla: Empleados (la nómina de la semana y la lista de empleados), Historial (entregados y cobrado), Indicadores (todo junto, con dos gráficas) y «Modelos en 3D» (los modelos que la app tiene en 3D, con "Ver en 3D"; hasta el 5-dic-2026 era la pestaña Vehículos, hoy se abre desde Trabajos y ninguna pestaña queda marcada). `?p=` dice cuál se abre. |
 | `js/marca.js` | El nombre de la app (`NOMBRE_APP`, «Cabina») y el del taller: limpiarlo, guardarlo y leerlo de `localStorage` (`CLAVE_TALLER`), con qué letra arranca según su largo (`tallaDelNombre`) y qué dice el letrero (`textosDelLetrero`). Puro, sin DOM. Los caracteres raros van por su número (`String.fromCharCode`), no con secuencias de escape (ver «Trampas conocidas»). |
 | `js/letrero.js` | Pinta el letrero en `#letrero` (Trabajos y tablero), baja la letra hasta que el nombre quepa y arma, al primer toque, la ficha donde se escribe. Tiene su propia etiqueta `<script>`, antes de la de la pantalla, para pintarse sin esperar al registro. Lo que escribe la persona entra siempre como texto, nunca como HTML. |
@@ -1340,16 +1391,16 @@ npm test
 | `js/enlace-prueba.js` | A dónde entra el enlace de prueba: `porQueNoSeVeria(carro)` y `destinoDelEnlace(placa)`, que lee el registro sin crear nada. Sin DOM. |
 | `vehiculos/` | Las miniaturas de los modelos de catálogo (JPEG de 700 x 380, unos 23 KB), con el nombre del GLB: la tarjeta de «Modelos en 3D» (antes, la pestaña Vehículos) y la portada en el Garaje. Dentro de la precarga (solo los `.jpg`). `CREDITOS.txt`, al lado: de qué fotos salen. |
 | `manifest.webmanifest` | Lo que el celular lee para instalar la app: nombre, `start_url` y `scope` relativos (la app vive en `/taller/`, no en la raíz del dominio), `display: standalone`, colores e iconos (192 y 512, normales y maskable). |
-| `sw.js` | El service worker: al instalar precarga lo propio (86 archivos y 3,96 MiB el 5-dic-2026, a 47 KB del tope de 4 MiB que vigila `pruebas/instalable.test.js` (ver «Trampas conocidas»): páginas, CSS, módulos, Three.js, etiquetas, el bundle de Transformers.js, las miniaturas de `vehiculos/`, manifest e iconos) y desde ahí lo sirve de la caché; el motor ONNX (`ort-*`, 39 MB) se guarda al primer uso en su propia caché; Hugging Face no se toca. Las páginas y los scripts de los workers salen con COOP/COEP (los hilos del motor); el `.wasm` sale tal cual para no perder su código compilado. Contesta su versión cuando la ficha se la pregunta. La versión del nombre de la caché la escribe `npm run sellar`. En el PC va primero a la red. |
+| `sw.js` | El service worker: al instalar precarga lo propio (86 archivos y 3,96 MiB el 5-dic-2026, a 47 KB del tope de 4 MiB que vigila `pruebas/instalable.test.js` (ver «Trampas conocidas»): páginas, CSS, módulos, Three.js, etiquetas, el bundle de Transformers.js, las miniaturas de `vehiculos/`, manifest e iconos) y desde ahí lo sirve de la caché; el motor ONNX (`ort-*`, 39 MB) se guarda al primer uso en su propia caché; Hugging Face no se toca. **La mecánica va en un paquete aparte** (25-dic-2026: `mecanica.html`, `js/mecanica/` y las portadas de los videos; 20 archivos, unos 395 KB): no se baja al instalar, se guarda entera la primera vez que se abre, y sin señal solo se abre si está completa; si no, dice que necesita internet la primera vez. Los `.mp4` no los toca. Las páginas y los scripts de los workers salen con COOP/COEP (los hilos del motor); el `.wasm` sale tal cual para no perder su código compilado. Contesta su versión cuando la ficha se la pregunta. La versión del nombre de la caché la escribe `npm run sellar`. En el PC va primero a la red. |
 | `js/instalable.js` | Registra el service worker con ruta relativa (solo https o localhost) y enciende en el Garaje el botón "Hay una versión nueva, toca para actualizar" cuando hay una esperando; tocarlo la activa y recarga. Lo cargan las cuatro páginas (el visor, Trabajos, el tablero y Gastos). |
 | `iconos/` | Los iconos de la app (dibujo propio: carro naranja de perfil con la línea de la puerta y una gota de pintura): 192 y 512 normales y maskable, 180 para iPhone, y el `icono.svg` original. Se regeneran con `npm run iconos`. |
 | `herramientas/generar-iconos.mjs` | Dibuja el SVG y lo convierte a PNG con `sharp`, que ya está en `node_modules` porque lo trae Transformers.js (no es una dependencia nueva). |
-| `herramientas/sellar-version.mjs` | `npm run sellar`: escribe en `sw.js` la lista de archivos a precargar y una huella SHA-256 de su contenido (y otra del motor). Sin eso el navegador no ve que hay versión nueva. Exporta lo que usa la prueba. |
+| `herramientas/sellar-version.mjs` | `npm run sellar`: escribe en `sw.js` la lista de archivos a precargar y una huella SHA-256 de su contenido (otra del motor y otra de la mecánica). Sin eso el navegador no ve que hay versión nueva. Exporta lo que usa la prueba. |
 | `js/tablero.js` | Los números: la semana del taller (lunes a domingo), `pagoDePieza`, `nominaSemanal`, `historial`, `indicadores` (con serie por semana), `pesos`, `pesosCortos` (la cifra que cabe encima de una barra: «4,6 M») y `textoParaQuitar` (la pregunta antes de desmarcar, con la plata, el pintor y la semana). Funciones puras, sin DOM, probadas en Node. Un carro de demostración solo le cuenta a un empleado de demostración. |
 | `js/tablero-pantalla.js` | La pantalla del tablero: pinta sus tres pestañas y la pantalla «Modelos en 3D» (esta sale de `MODELOS`; las otras, de lo que calcula `tablero.js`), "Ver en 3D" (no abre un carro real de placa DEM006), "Usar en un carro", el aviso del enlace de prueba, agrega y retira empleados, carga, quita o pone al día la demostración, y escoge de quién son los números (el interruptor «Del taller · Demostración» y su nota: lo real y la demostración nunca se suman). |
 | `js/demo.js` | La demostración, por fuera: `cargarDemo` (solo lo que falta: no pisa nada que ya esté; al carro de muestra que nadie tocó le pone sus piezas y pintores), `estadoDemo` y lo que se ofrece (`ofertaDeLaDemo`, siempre, también a medias, de otra semana o de una versión anterior, con `comoSeVen`: cuántos en 3D de verdad), `quitarLaDemostracion` (con escaneos y borrador), `actualizarLaDemostracion` (quitar y cargar de nuevo con las fechas de hoy), `numerosDeQuien` (los carros y empleados que cuentan: los del taller o los de la demostración, nunca juntos) y el carro de muestra de cada modelo (`carroDeMuestra`, sin pintores; `asegurarCarroDeMuestra`). Los carros y los empleados salen de `demo-taller.js`. Desde el 5-dic-2026 (fase 3) cargar, quitar y poner al día incluyen los locales, los gastos y los recibos dibujados de `demo-gastos.js`; a una demostración cargada antes se le ofrece «Cargar los gastos de demostración»; `numerosDeQuien` recibe además `{ gastos, locales }` y los devuelve partidos igual; y las preguntas `PREGUNTA_AL_QUITAR` y `PREGUNTA_AL_PONER_AL_DIA` viven aquí, para que Trabajos, el tablero y Gastos pregunten lo mismo. |
 | `js/demo-taller.js` | El taller de demostración, por dentro (5-dic-2026): las tablas de los 34 carros (26 entregados en ocho semanas, 5 en curso, 3 pendientes), con el pintor o el latonero y la fecha de cada pieza, y los 5 empleados; `carrosDelTaller(ahora)` pone las fechas relativas a hoy. Todo con `demo: true`, placas DEM y nombres inventados. `pruebas/demo-taller.test.js` vigila las cuentas en seis fechas distintas (cualquier día de la semana), las cifras de noviembre del plan y que cada semana tenga quien cobre. |
-| `js/trabajos.js` | Trabajos en tres grupos (5-dic-2026), puro: `grupoDelCarro`, `partirTrabajos` (pendientes, en curso y hechos, con su orden y el corte de cinco semanas), `grupoInicial` (cuál se abre), `quienTrabaja` (el renglón «Latonería: … · Pinta: …» y las piezas sin pintor), `fechaDeEntrada` y los textos de un grupo vacío y de los entregados viejos. `pruebas/trabajos.test.js`. |
+| `js/trabajos.js` | Trabajos en tres grupos (5-dic-2026), puro: `grupoDelCarro`, `partirTrabajos` (pendientes, en curso y hechos, con su orden y el corte de cinco semanas), `grupoInicial` (cuál se abre), `quienTrabaja` (el renglón «Latonería: … · Pinta: …» y las piezas sin pintor), `fechaDeEntrada` y los textos de un grupo vacío y de los entregados viejos. Y lo de mecánica (25-dic-2026): `loDeMecanica` (el trabajo, el valor y para cuándo), `enlaceDelCarro` (a dónde lleva la fila) y `entradaAMecanica` (la puerta desde el 3D). `pruebas/trabajos.test.js`. |
 | `gastos.html` | La pestaña Gastos (5-dic-2026): el letrero y las pestañas, el interruptor «Del taller · Demostración», las dos mitades («Insumos» y «Arriendo y servicios»; `?p=fijos` abre la segunda), la nota de que es control interno y no contabilidad, el bloque de la demostración, y tres hojas: la del gasto (una sola para la compra, el servicio y el pago del arriendo; también es donde se mira un gasto ya anotado), la del local y la foto del recibo a pantalla entera. El campo de la foto no lleva `capture` (ver «Trampas conocidas»). |
 | `js/gastos.js` | El modelo y la base de los gastos, sin DOM: `crearGasto` (insumo, arriendo, servicio u otro; solo un servicio puede estar sin pagar), `faltaEnElGasto` (lo que falta, con palabras del taller), `crearLocal`, las listas `INSUMOS` y `SERVICIOS`, `mesDe`, y las operaciones que `garaje.js` suma al almacén (`listarGastos`, `guardarGasto`, que guarda el gasto y la foto de su recibo en UNA transacción, `borrarGasto`, `verRecibo`, `listarLocales`, `guardarLocal`, `borrarLocal`, `quitarGastosDemo`). Crea los almacenes `gastos`, `locales` y `recibos` de **la versión 3 de la base** (`crearAlmacenesDeGastos`), sin tocar carros, fotos ni empleados. La foto del recibo va aparte del gasto, como las fotos de las piezas, y como bytes (`conexion-bd.js`). |
 | `js/gastos-cuentas.js` | Las cuentas y los textos de Gastos, puros: fechas («vie 4-dic», «Diciembre de 2026»), plata escrita (`pesosEscritos`, `miles`), cómo se nombra un gasto y sus letras, las compras por semana (`semanasDeCompras`) y sus filtros, el estado del arriendo de un local este mes (`estadoDelArriendo`: pagado, falta pagarlo, vencido, falta anotarlo o propio) y sus meses anteriores, los servicios por mes, lo que espera pago (`porPagar`) y **`salidasPorGastos(gastos, { inicio, fin })`**, lo que salió por gastos pagados en un período, partido en insumos, arriendo, servicios y otros: es lo que va a sumar el Panel de la fase 4. |
@@ -1358,14 +1409,14 @@ npm test
 | `css/negocio.css` | Los estilos de lo del negocio (Gastos, y desde la fase 4 el Panel), aparte de `estilos.css`, que ya pasa de 1.500 renglones: los botones de anotar, los grupos que se abren y se cierran, la fila de un gasto, la tarjeta de un local, las hojas y la foto del recibo. Solo con los colores de `:root`. |
 | `pruebas/gastos.test.js` | 23 pruebas: el modelo, la base (guardar con recibo, reemplazarlo, borrarlo; **subir de la versión 2 a la 3 sin perder nada**), las cuentas, y la demostración con las cifras del plan, sin sumarse nunca con lo real. |
 | `pruebas/gastos-pantalla.test.js` | 12 pruebas de la pantalla Gastos entera, con el módulo de verdad sobre `gastos.html` y el reloj parado en el 5-dic-2026: anotar con foto, corregir, borrar, la demostración con sus cifras, pagar el arriendo y un servicio, lo de práctica y lo de verdad, los locales, la vista compartida con el tablero y el navegador sin registro. |
-| `pruebas/dom-de-mentira.js` | El navegador de mentira de las pruebas de pantalla (no es una prueba): arma los nodos **leyendo el `.html` de verdad**, así un id mal escrito da `null` como en el navegador; `tocar()` no deja tocar lo que no se ve, lo apagado ni lo que queda debajo de una hoja abierta; los `<dialog>` avisan «close» después, como el navegador. No mira estilos: eso es de Edge sin ventana. Sirve tal cual para la pantalla del Panel. |
+| `pruebas/dom-de-mentira.js` | El navegador de mentira de las pruebas de pantalla (no es una prueba): arma los nodos **leyendo el `.html` de verdad**, así un id mal escrito da `null` como en el navegador; `tocar()` no deja tocar lo que no se ve, lo apagado ni lo que queda debajo de una hoja abierta; los `<dialog>` avisan «close» después, como el navegador. No mira estilos: eso es de Edge sin ventana. Sirve tal cual para la pantalla del Panel. Desde el 25-dic-2026 entiende además el «atrás» (`history`) y un `<video>` que suena, se pausa o no baja. |
 | `css/estilos.css` | Colores como variables `--*` (incluidos los tres de estado), tema oscuro (luz de taller). Empieza con `[hidden] { display: none !important }` por una trampa conocida. |
 | `js/piezas.js` | El catálogo de piezas. Sin Three.js: lo usan el registro y la nómina. |
 | `js/carrocerias.js` | Los cuatro tipos de carrocería: medidas típicas, qué nombre toma cada pieza en cada uno (compuerta, costado del platón), y cómo se limpian las medidas del catálogo para dibujar (`RANGO_PARA_DIBUJAR`: fuera de él, la medida típica). Sin Three.js. |
 | `js/catalogo-carros.js` | GENERADO. Los carros que ruedan en Colombia: marca, línea, carrocería, medidas en mm, años, presencia y fuente. Se regenera con `herramientas/generar-catalogo.mjs`. |
 | `js/catalogo.js` | Buscar en el catálogo ("onix", "sedan onix", sin tildes), la entrada exacta de un carro y lo que el registro guarda de ella. |
 | `js/estado.js` | El texto de la orden para el asistente (con el nombre de pieza de la carrocería; numeradas solo las que faltan y las terminadas aparte) y la placa normalizada. Su modelo de selección fue el del visor del 15 de octubre; hoy lo reemplaza `garaje.js`, pero sigue probado. |
-| `js/garaje.js` | El registro: el modelo del carro (placa, marca, línea, carrocería, color, medidas, cobro, fecha de entrega, piezas con estado, trabajo, pintor y fecha) y del empleado como funciones puras, la tarifa (`TARIFA_PIEZA`), la regla de desmarcar (`seQuitaConUnToque`, `quitarPieza`), y el almacén en IndexedDB **versión 3** (carros, fotos y empleados; desde el 5-dic-2026, también gastos, locales y recibos, cuyas operaciones vienen de `js/gastos.js`; `quitarDemo` se lleva también los gastos de demostración, con sus recibos, y sus locales). Sin DOM; probado en Node con `fake-indexeddb`. |
+| `js/garaje.js` | El registro: el modelo del carro (placa, marca, línea, carrocería, color, medidas, cobro, fecha de entrega, piezas con estado, trabajo, pintor y fecha) y del empleado como funciones puras, la tarifa (`TARIFA_PIEZA`), la regla de desmarcar (`seQuitaConUnToque`, `quitarPieza`), y el almacén en IndexedDB **versión 3** (carros, fotos y empleados; desde el 5-dic-2026, también gastos, locales y recibos, cuyas operaciones vienen de `js/gastos.js`; `quitarDemo` se lleva también los gastos de demostración, con sus recibos, y sus locales). Lo de mecánica vive dentro del carro (`mecanica`, 25-dic-2026; **la base sigue en la versión 3**) y solo lo escribe `guardarMecanica` (ver «Trampas conocidas»). Sin DOM; probado en Node con `fake-indexeddb`. |
 | `js/fotos.js` | Reducir una foto a 1280 px y sacarle la miniatura con canvas. La cuenta de medidas es pura y se prueba en Node. |
 | `js/color-foto.js` | El color de la pintura a partir de la foto (k-medias sobre el centro, descartando vidrios y llantas) y su nombre de taller (plateado, vinotinto...). La parte pura se prueba en Node. |
 | `js/reconocer.js` | El reconocedor en el navegador: CLIP (visión) sobre la foto, comparado con los vectores de texto de `js/etiquetas-clip.json`. `reconocerCarro` (carrocerías, líneas y marcas por la foto entera, más el vector de la foto), `reconocerMarcaPorLogo` (recortes alrededor del toque contra los logos), `reconocerMarcaCercaDePlaca` (la zona encima de la placa), `reconocerMarcaBarriendo` (la rejilla sin placa; se puede abortar), `reconocerMarcaEnFotoDeCerca` y `lineasDeMarca` (las familias de una marca ordenadas por parecido). Cede el turno al navegador antes de cada pasada (`cederTurno`) y decide cuántos hilos usa el motor (`hilosDelMotor`). |
@@ -1496,7 +1547,9 @@ Decisiones que conviene conocer:
 **Desde el 5-dic-2026 el plan vigente es `PLAN-NEGOCIO.md`** (el control del taller, en seis
 fases; la fase 1, nombre y diseño, la fase 2, la demostración completa y Trabajos en
 tres grupos, y la fase 3, Gastos con el arriendo y los recibos, quedaron hechas el 5-dic y se publicaron el vie 25-dic-2026; sigue la fase 4,
-el Panel, que tenía tope el lun 14-dic y al 25-dic no ha arrancado: su fecha nueva es el dom 27-dic). La tabla de abajo
+el Panel, que tenía tope el lun 14-dic y al 25-dic no ha arrancado: su fecha nueva es el dom 27-dic). **La mecánica va aparte, por partes**: la 1 (de la foto al video) quedó
+hecha el vie 25-dic; la 2 (la orden, el WhatsApp y la página del cliente) y la 3 (la cuenta atrás y «Está listo») no arrancan hasta que un
+mecánico de verdad pruebe la 1. La tabla de abajo
 es la del plan original de octubre, ya cumplido salvo la nube.
 
 Las fechas asumen que las decisiones de la sección siguiente están tomadas
@@ -1556,12 +1609,34 @@ escaneo
 
 ## Trampas conocidas
 
+- **En el iPhone no se enciende el micrófono de la página** (25-dic-2026). Desde iOS 27 `webkitSpeechRecognition` se prende y no
+  entrega una sola palabra (WebKit 321436, abierto al 25-dic-2026). `comoSeDicta` (`js/mecanica/dictado.js`) manda al micrófono del
+  teclado. Antes de «arreglarlo» para que salga el botón, probarlo en un iPhone.
+- **Lo de mecánica de un carro solo lo escribe `guardarMecanica`** (`js/garaje.js`). `guardar` conserva la que haya en la base aunque
+  le pasen otra: el 3D de latonería y la ficha pueden tener abierta una copia del carro de antes de dictarla, y al guardar una
+  pieza la borrarían. Un campo nuevo que se escriba desde otra página necesita lo mismo.
+- **La mecánica no va en la precarga y también se sella** (25-dic-2026). La precarga va en 4.163.387 bytes: quedan **30.917** hasta el
+  tope de 4 MiB, y ya no 47 KB. Lo de `js/mecanica/`, `mecanica.html` y `videos/*.jpg` va en su propio paquete, con su huella
+  (`VERSION_MECANICA` en `sw.js`): **cambiar uno de esos archivos también pide `npm run sellar`**. Una prueba sigue los `import` desde
+  la página y falla si algo que pide no queda guardado.
+- **El service worker no toca los `.mp4`**: Safari los pide por pedazos (`Range`) y no reproduce una respuesta entera sacada de la
+  caché. Cada versión de un video queda además para siempre en el historial del repositorio, que es público: corregir el de
+  las pastillas suma otros 5,7 MB. Las correcciones del mecánico se juntan y se sube una sola vez.
+- **Un video nuevo entra con `revisado: ''`** en `js/mecanica/videos.js`, y así la pantalla dice que es una muestra. Se llena con el
+  nombre del mecánico que lo aprobó, nunca antes; el mismo día se corrige `videos/CREDITOS.txt` (una prueba compara los dos).
+- **Abrir el carro por dentro prepara un solo sombreador para todas las piezas**, con variables que cambian. Con uno por material, el
+  primer cuadro se quedaba pegado mientras el celular los armaba. Si se agrega un material, que use el mismo; y cambiar el tamaño
+  del lienzo mientras se preparan los obliga a esperar.
+- **Para probar el service worker como en la calle** no sirve `127.0.0.1` (ahí va primero a la red). El banco de la mecánica
+  (`pruebas/datos-externos/mecanico-app/`, fuera de git) le da a Edge otra dirección con `--host-resolver-rules` y la marca como segura
+  con `--unsafely-treat-insecure-origin-as-secure`. Ahí están `sin-internet.mjs`, `actualizar.mjs` (un teléfono con la versión
+  publicada que recibe la nueva) y `recorrido.mjs` (de la foto al video, como iPhone, Android o computador).
 - **La base pasó a la versión 3 y no tiene vuelta atrás** (5-dic-2026, fase 3). `VERSION_BD = 3` en `js/garaje.js` suma los
   almacenes `gastos`, `locales` y `recibos`. Un teléfono que ya abrió la versión 3 no puede volver a abrir la base con una versión
   de la app que pida la 2: IndexedDB contesta `VersionError` y la app no ve nada (los datos siguen ahí, pero esa versión no los
   lee). Por eso, una vez publicada la fase 3 (lo está desde el vie 25-dic-2026), **no se publica encima una versión anterior**; un arreglo va siempre hacia adelante.
   `pruebas/gastos.test.js` arma una base de la versión 2 a mano y comprueba que la subida conserva carros, fotos y empleados.
-- **La precarga quedó a 47 KB de su tope** (5-dic-2026). Con los seis archivos de Gastos pesa 4.147.196 bytes (86 archivos) y
+- **La precarga quedó a 47 KB de su tope** (5-dic-2026; el 25-dic, a 30.917 bytes: ver arriba). Con los seis archivos de Gastos pesa 4.147.196 bytes (86 archivos) y
   `pruebas/instalable.test.js` falla al pasar de 4 MiB (4.194.304). El Panel de la fase 4 no cabe en ese margen. **Lo primero de la
   fase 4** es quitar las cuatro miniaturas viejas de `vehiculos/` que ninguna entrada de la tabla usa (unos 105 KB; está anotado
   más abajo, en la trampa de las miniaturas) con su parte de `vehiculos/CREDITOS.txt`. Subir el tope sin mirar es la salida mala:
@@ -1951,3 +2026,8 @@ dos fotos de la **NHTSA** (National Highway Traffic Safety Administration, EE. U
 silueta. Se modificaron: pegadas sobre una forma 3D sacada de sus siluetas; en el Logan, con la placa tapada. La lista de las
 fotos, con sus enlaces, va en `modelos/CREDITOS.txt`. No son modelos oficiales: Renault es marca de Renault s.a.s., Chevrolet es
 marca de General Motors, y ni las marcas ni los autores de las fotos tienen relación con esta app.
+
+**El video de las pastillas** (`videos/pastillas-delanteras.mp4`, 25-dic-2026) muestra la Captiva de arriba: las mismas fotos de
+**Autosdeprimera**, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), modificadas. El video lo dice en su última imagen, y
+`videos/CREDITOS.txt` va al lado porque se puede bajar suelto. Las piezas de adentro y el movimiento los dibuja el código de esta app. La
+voz es sintética: la hizo [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (licencia Apache 2.0); no es la de una persona.

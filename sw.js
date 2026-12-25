@@ -15,6 +15,11 @@
 //    reconocedor exige internet la primera vez de todas formas (los 89 MB
 //    del modelo vienen de Hugging Face). Desde esa primera vez, el motor ya
 //    queda en el teléfono.
+//  - La mecánica (mecanica.html, js/mecanica/ y las portadas de sus videos:
+//    unos 400 KB) tampoco se baja al instalar, pero basta abrirla UNA vez con
+//    señal para que quede entera, también lo que esa vez no se usó. Sin señal
+//    se abre solo completa; a medias, dice que necesita internet. Los videos
+//    no se guardan.
 //  - Hugging Face, y cualquier otro origen, no se toca: Transformers.js
 //    guarda el modelo en su propia caché (`transformers-cache`) y sabe
 //    reanudar descargas; meterse en medio solo puede romperlo.
@@ -31,8 +36,9 @@
 // navegador seguiría mostrando el viejo y nadie entendería por qué.
 
 /* SELLO-INICIO: lo escribe `npm run sellar` (herramientas/sellar-version.mjs). No editar a mano. */
-const VERSION = '4677150670bf';
+const VERSION = '63e75eaee074';
 const VERSION_MOTOR = 'a4950633eb87';
+const VERSION_MECANICA = 'faea2175bd52';
 const ARCHIVOS = [
   "./",
   "css/estilos.css",
@@ -121,11 +127,34 @@ const ARCHIVOS = [
   "vehiculos/renault-logan-ii-2020-v3.jpg",
   "vehiculos/renault-logan-ii-2020.jpg"
 ];
+const MECANICA = [
+  "js/mecanica/adentro.js",
+  "js/mecanica/camara.js",
+  "js/mecanica/carro-por-dentro.js",
+  "js/mecanica/catalogo-mecanico.js",
+  "js/mecanica/dictado.js",
+  "js/mecanica/donde-queda.js",
+  "js/mecanica/el-carro.js",
+  "js/mecanica/entender.js",
+  "js/mecanica/entrega.js",
+  "js/mecanica/frenos.js",
+  "js/mecanica/mecanica.css",
+  "js/mecanica/palabras.js",
+  "js/mecanica/pantalla.js",
+  "js/mecanica/piezas-3d.js",
+  "js/mecanica/plata.js",
+  "js/mecanica/rayosx.js",
+  "js/mecanica/revision.js",
+  "js/mecanica/videos.js",
+  "mecanica.html",
+  "videos/pastillas-delanteras.jpg"
+];
 /* SELLO-FIN */
 
 const CACHE_APP = 'taller-app-' + VERSION;
 const CACHE_MOTOR = 'taller-motor-' + VERSION_MOTOR;
-const PROPIAS = [CACHE_APP, CACHE_MOTOR];
+const CACHE_MECANICA = 'taller-mecanica-' + VERSION_MECANICA;
+const PROPIAS = [CACHE_APP, CACHE_MOTOR, CACHE_MECANICA];
 
 // La carpeta de la app: /taller/ en GitHub Pages, / en el PC. Todo lo demás
 // se calcula desde aquí, por eso las rutas de ARCHIVOS son relativas.
@@ -141,6 +170,10 @@ self.addEventListener('install', (evento) => {
       // manda max-age=600 y sin esto una versión nueva podía instalarse con
       // archivos de la anterior que el navegador aún tenía por frescos.
       await cache.addAll(ARCHIVOS.map((a) => new Request(new URL(a, RAIZ).href, { cache: 'reload' })));
+      // El que ya usa la mecánica no se queda sin ella al actualizar: la nueva
+      // baja antes de que se borre la vieja.
+      const laUsa = (await caches.keys()).some((n) => n.startsWith('taller-mecanica-'));
+      if (laUsa && !(await guardarMecanica())) throw new Error('La mecánica no bajó completa');
     })(),
   );
 });
@@ -170,14 +203,15 @@ self.addEventListener('message', (evento) => {
 });
 
 // Qué hacer con cada petición: 'app' (lo propio, precargado), 'motor' (ONNX,
-// al primer uso) o 'red' (ni se toca: otros orígenes, otros métodos, lo que
-// no es de la app).
+// al primer uso), 'mecanica' (entera, la primera vez que se abre) o 'red' (ni
+// se toca: otros orígenes, otros métodos, lo que no es de la app).
 function decidir(peticion) {
   if (peticion.method !== 'GET') return 'red';
   const url = new URL(peticion.url);
   if (url.origin !== RAIZ.origin || !url.pathname.startsWith(RAIZ.pathname)) return 'red';
   const relativa = url.pathname.slice(RAIZ.pathname.length) || './';
   if (ARCHIVOS.includes(relativa)) return 'app';
+  if (MECANICA.includes(relativa)) return 'mecanica';
   // El motor ONNX, y el modelo del lector de placas (3,3 MB): al primer uso.
   if (relativa.startsWith(CARPETA_MOTOR) || relativa.endsWith('.onnx')) return 'motor';
   return 'red';
@@ -215,6 +249,72 @@ async function responder(peticion, decision) {
   return guardarSiSirve(cache, peticion, await fetch(peticion));
 }
 
+// ---------- La mecánica ----------
+
+const completa = async (cache) => (await cache.keys()).length >= MECANICA.length;
+
+// Un archivo de la mecánica, de la red, y queda guardado. Lo piden la página y
+// guardarMecanica casi a la vez: el segundo espera el viaje del primero. Con
+// `no-cache` el navegador pregunta si cambió: GitHub Pages lo deja diez minutos
+// en su memoria, y uno viejo guardado aquí duraría hasta la versión siguiente.
+const enCamino = new Map();
+async function traerDeMecanica(url) {
+  if (!enCamino.has(url)) {
+    const viaje = (async () => {
+      const respuesta = await fetch(new Request(url, { cache: 'no-cache' }));
+      return guardarSiSirve(await caches.open(CACHE_MECANICA), { url }, respuesta);
+    })();
+    enCamino.set(url, viaje);
+    const llego = () => enCamino.delete(url);
+    viaje.then(llego, llego);
+  }
+  return (await enCamino.get(url)).clone();
+}
+
+// Baja lo que falte y dice si quedó completa. Si se corta, lo que alcanzó a
+// llegar se queda, y la próxima vez que se abra sigue con el resto.
+async function guardarMecanica() {
+  const cache = await caches.open(CACHE_MECANICA);
+  await Promise.allSettled(
+    MECANICA.map(async (a) => {
+      const url = new URL(a, RAIZ).href;
+      if (!(await cache.match(url))) await traerDeMecanica(url);
+    }),
+  );
+  return completa(cache);
+}
+
+// El error del navegador no dice qué hacer y deja a la persona sin por dónde
+// volver. css/estilos.css sí está: es de lo que se baja al instalar.
+const SIN_SENAL = `<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cabina · Sin internet</title>
+<link rel="stylesheet" href="css/estilos.css">
+<body style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:100vh;min-height:100dvh;box-sizing:border-box;margin:0;padding:24px;text-align:center">
+<h1 style="margin:0;font-size:22px">La mecánica necesita internet la primera vez</h1>
+<p style="margin:0;max-width:34em;font-size:16px;line-height:1.45">Ábrela una vez con señal y queda guardada en este aparato. Lo que ya anotaste no se perdió.</p>
+<a href="garaje.html" style="margin-top:8px;padding:15px 26px;border-radius:14px;background:var(--acento);color:var(--acento-texto);font-size:17px;font-weight:700;text-decoration:none">Volver a Trabajos</a>
+</body>
+</html>`;
+
+async function responderMecanica(peticion) {
+  const cache = await caches.open(CACHE_MECANICA);
+  const url = claveDe(peticion);
+  const abre = peticion.mode === 'navigate';
+  const guardada = await cache.match(url);
+  const sirve = guardada && (!abre || (await completa(cache)));
+  if (sirve && !DESARROLLO) return guardada;
+  try {
+    return await traerDeMecanica(url);
+  } catch (error) {
+    if (sirve) return guardada;
+    if (abre) return new Response(SIN_SENAL, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+    throw error;
+  }
+}
+
 // Las páginas y los scripts de los workers salen con las dos cabeceras de
 // aislamiento de origen (COOP/COEP): con ellas el navegador permite
 // SharedArrayBuffer y el motor del reconocedor (ONNX Runtime) corre con
@@ -245,6 +345,8 @@ function necesitaAislamiento(peticion) {
 self.addEventListener('fetch', (evento) => {
   const decision = decidir(evento.request);
   if (decision === 'red') return;
-  const respuesta = responder(evento.request, decision);
+  const deMecanica = decision === 'mecanica';
+  const respuesta = deMecanica ? responderMecanica(evento.request) : responder(evento.request, decision);
+  if (deMecanica && evento.request.mode === 'navigate') evento.waitUntil(guardarMecanica());
   evento.respondWith(necesitaAislamiento(evento.request) ? respuesta.then(conAislamiento) : respuesta);
 });

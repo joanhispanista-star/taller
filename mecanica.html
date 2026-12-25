@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0b0c">
+  <title>Cabina · Mecánica</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <!-- Vive con lo de mecánica y no en css/: así no engorda lo que se baja al instalar la app (sellar-version.mjs). -->
+  <link rel="stylesheet" href="js/mecanica/mecanica.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="iconos/icono-192.png">
+  <link rel="apple-touch-icon" href="iconos/icono-180.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Cabina">
+  <script type="importmap">
+    { "imports": { "three": "./js/vendor/three.module.min.js" } }
+  </script>
+</head>
+<body class="pagina-mecanica">
+  <header class="cabeza">
+    <a id="volver" class="volver" href="garaje.html">‹ Trabajos</a>
+    <b id="placa" class="la-placa"></b>
+  </header>
+
+  <main id="cuerpo" class="cuerpo">
+    <p id="aviso" class="noticia" role="status" hidden></p>
+
+    <!-- 1. Lo dice hablando, o lo escribe. -->
+    <section id="decir" class="pantalla" hidden>
+      <h1 id="decir-titulo" tabindex="-1">Dime qué se le va a hacer</h1>
+      <p class="suave">El trabajo, cuánto vale y para cuándo.</p>
+      <textarea id="dicho" class="dictado" rows="4" aria-labelledby="decir-titulo" placeholder="Por ejemplo: cambiarle las pastillas de freno de adelante, 280 mil con todo, para las cinco"></textarea>
+      <p id="dictado-aviso" class="ojo" role="status" hidden></p>
+      <button type="button" id="listo" class="boton" hidden>Listo, ver qué entendiste</button>
+      <div class="al-lado">
+        <button type="button" id="microfono" class="micro">
+          <span class="redondo"><i class="icono i-micro" aria-hidden="true"></i></span>
+          <span id="microfono-texto">Toca y dímelo</span>
+        </button>
+        <ul class="notas">
+          <li id="nota-teclado" hidden><i class="icono i-telefono" aria-hidden="true"></i><span>Toca la caja y usa el micrófono del teclado: el de las páginas no sirve en el iPhone.</span></li>
+          <li><i class="icono i-nube" aria-hidden="true"></i><span>Tu voz pasa por Google o Apple para volverse texto. Pide internet.</span></li>
+          <li><i class="icono i-candado" aria-hidden="true"></i><span>No dictes el nombre ni el celular del cliente: aquí solo va el trabajo.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2. «Esto entendí»; y la misma, ya guardada, es «Lo que se le va a hacer». -->
+    <section id="trabajo" class="pantalla" hidden>
+      <div class="titular">
+        <h1 id="trabajo-titulo" tabindex="-1">Esto entendí</h1>
+        <p id="carro" class="suave" hidden></p>
+        <p id="trabajo-nota" class="suave">Revísalo y corrige lo que esté mal. Al cliente no le llega nada.</p>
+      </div>
+      <div id="tarjetas" class="tarjetas-mec"></div>
+      <button type="button" id="agregar" class="boton linea chico">＋ Agregar otro trabajo</button>
+      <details id="dijiste" class="dijiste" hidden>
+        <summary>Lo que dijiste</summary>
+        <p id="dijiste-texto"></p>
+      </details>
+      <div class="abajo">
+        <button type="button" id="guardar" class="boton">Guardar y ver la pieza</button>
+        <button type="button" id="ver-dentro" class="boton">Ver el carro por dentro</button>
+        <button type="button" id="decir-mas" class="boton linea">Decir otra cosa</button>
+        <a id="latoneria" class="boton linea" href="index.html">Latonería y pintura</a>
+      </div>
+    </section>
+
+    <!-- 3 y 4. El carro por dentro y la pieza sola: el mismo visor. El lienzo lo pone carro-por-dentro.js. -->
+    <section id="ver" class="pantalla con-visor" hidden>
+      <div id="visor-mec" class="visor-mec">
+        <div id="visor-dice" class="visor-dice" hidden>
+          <p id="visor-texto" role="status"></p>
+          <button type="button" id="visor-otra-vez" class="boton linea chico" hidden>Volver a intentarlo</button>
+        </div>
+      </div>
+      <div id="dentro" class="debajo" hidden>
+        <div id="dentro-vistas" class="partido" role="group" aria-label="Cómo se ve el carro">
+          <button type="button" id="ver-pintado">Pintado</button>
+          <button type="button" id="ver-por-dentro">Por dentro</button>
+        </div>
+        <p id="dentro-aviso" class="ojo" hidden></p>
+        <div id="cuales" class="opciones-mec" role="group" aria-label="Cuál trabajo se muestra" hidden></div>
+        <h1 id="dentro-titulo" tabindex="-1"></h1>
+        <p id="dentro-donde" class="suave"></p>
+        <p id="dentro-nota" class="suave" hidden></p>
+        <p id="dentro-hace" class="suave" hidden></p>
+        <button type="button" id="ver-sola" class="boton">Ver la pieza sola</button>
+        <button type="button" id="ver-video" class="boton linea" hidden><i class="icono i-ver" aria-hidden="true"></i><span><span id="ver-video-dura"></span> <small id="ver-video-pesa"></small></span></button>
+        <p id="dentro-faltan" class="suave" hidden></p>
+        <p id="dentro-referencia" class="pie-mec"></p>
+        <p id="dentro-credito" class="pie-mec"></p>
+      </div>
+      <div id="sola" class="debajo" hidden>
+        <div id="sola-vistas" class="partido" role="group" aria-label="Cómo se ve la pieza">
+          <button type="button" id="ver-ella">Sola</button>
+          <button type="button" id="ver-conjunto"></button>
+        </div>
+        <h1 id="sola-titulo" tabindex="-1"></h1>
+        <p id="sola-hace" class="suave"></p>
+        <div class="ojo">
+          <b>Es una pieza de referencia</b>
+          <span>No es la de este carro: la suya puede tener otra forma.</span>
+        </div>
+        <div class="abajo">
+          <button type="button" id="sola-volver" class="boton">Volver al trabajo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. El video de la reparación, si ese trabajo lo tiene (videos.js). Se baja al tocarlo, no antes. -->
+    <section id="video" class="pantalla con-visor con-video" hidden>
+      <div class="cine">
+        <video id="pelicula" controls playsinline preload="none" aria-labelledby="video-titulo"></video>
+        <div id="video-falla" class="visor-dice" hidden>
+          <p role="status">No se pudo bajar el video. Revisa el internet.</p>
+          <button type="button" id="video-otra-vez" class="boton linea chico">Volver a intentarlo</button>
+        </div>
+      </div>
+      <div class="debajo">
+        <h1 id="video-titulo" tabindex="-1"></h1>
+        <p id="video-cuenta" class="suave"></p>
+        <p id="video-dura" class="suave"></p>
+        <div id="video-muestra" class="ojo">
+          <b>Es una muestra</b>
+          <span>Falta que un mecánico la revise. Mientras tanto, no se la muestres a un cliente.</span>
+        </div>
+        <div class="abajo">
+          <button type="button" id="video-volver" class="boton">Volver al trabajo</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Corregir un trabajo, agregar otro o decir qué era lo que no se entendió. -->
+  <dialog id="hoja-pieza" class="ficha-nueva hoja-mec" aria-labelledby="pieza-titulo">
+    <div class="ficha-cuerpo">
+      <h2 id="pieza-titulo" class="titulo-dialogo" tabindex="-1"></h2>
+      <div id="pieza-busca" class="grupo-mec">
+        <label class="campo"><span>Escribe la pieza o el servicio</span>
+          <input id="pieza-buscar" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="amortiguador, correa, alineación…">
+        </label>
+        <div id="pieza-lista" class="lista-mec"></div>
+      </div>
+      <div id="pieza-escogida" class="grupo-mec" hidden>
+        <p id="pieza-nombre" class="nombre-mec" role="status"></p>
+        <div id="pieza-senas" class="grupo-mec"></div>
+        <button type="button" id="pieza-otra" class="boton linea chico">Es otra pieza</button>
+      </div>
+      <p id="pieza-falta" class="aviso" role="alert" hidden></p>
+      <div class="acciones">
+        <button type="button" id="pieza-cancelar">Cancelar</button>
+        <button type="button" id="pieza-listo" class="primario">Listo</button>
+      </div>
+      <button type="button" id="pieza-quitar" class="enlace peligroso" hidden>Quitar este trabajo</button>
+    </div>
+  </dialog>
+
+  <dialog id="hoja-valor" class="ficha-nueva hoja-mec" aria-labelledby="valor-titulo">
+    <form class="ficha-cuerpo" novalidate>
+      <h2 id="valor-titulo" class="titulo-dialogo" tabindex="-1">¿Cuánto vale?</h2>
+      <label class="campo"><span>Todo el trabajo, en pesos</span>
+        <input id="valor-total" type="text" inputmode="numeric" autocomplete="off" placeholder="280.000">
+      </label>
+      <label class="campo"><span>De eso, cuánto es mano de obra (si quieres)</span>
+        <input id="valor-mano" type="text" inputmode="numeric" autocomplete="off" placeholder="90.000">
+      </label>
+      <label class="campo"><span>Cuánto abonó ya (si abonó)</span>
+        <input id="valor-abono" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+      </label>
+      <p id="valor-falta" class="aviso" role="alert" hidden></p>
+      <div class="acciones">
+        <button type="button" id="valor-cancelar">Cancelar</button>
+        <button type="submit" class="primario">Listo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="hoja-entrega" class="ficha-nueva hoja-mec" aria-labelledby="entrega-titulo">
+    <form class="ficha-cuerpo" novalidate>
+      <h2 id="entrega-titulo" class="titulo-dialogo" tabindex="-1">¿Para cuándo queda?</h2>
+      <div id="entrega-dias" class="opciones-mec"></div>
+      <div class="ficha-campos">
+        <label class="campo"><span>Día</span><input id="entrega-dia" type="date"></label>
+        <label class="campo"><span>Hora (si la sabes)</span><input id="entrega-hora" type="time" step="300"></label>
+      </div>
+      <p id="entrega-falta" class="aviso" role="alert" hidden></p>
+      <div class="acciones">
+        <button type="button" id="entrega-cancelar">Cancelar</button>
+        <button type="submit" class="primario">Listo</button>
+      </div>
+      <button type="button" id="entrega-nada" class="enlace">Todavía no se sabe</button>
+    </form>
+  </dialog>
+
+  <dialog id="hoja-garantia" class="ficha-nueva hoja-mec" aria-labelledby="garantia-titulo">
+    <div class="ficha-cuerpo">
+      <h2 id="garantia-titulo" class="titulo-dialogo" tabindex="-1">¿Cuánta garantía le das?</h2>
+      <div id="garantia-opciones" class="opciones-mec"></div>
+      <p class="ayuda">Sin garantía solo vale si el cliente lo acepta por escrito (Ley 1480, artículo 8).</p>
+      <div class="acciones">
+        <button type="button" id="garantia-cancelar">Cancelar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/mecanica/pantalla.js"></script>
+  <!-- Lo instalable: registra el service worker (solo bajo https o localhost). -->
+  <script type="module" src="js/instalable.js"></script>
+</body>
+</html>

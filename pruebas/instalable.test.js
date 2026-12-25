@@ -15,6 +15,8 @@ import { RAIZ, archivosMotor, leerSello, rutaEnDisco, sellos } from '../herramie
 
 const leer = (archivo) => fs.readFileSync(path.join(RAIZ, archivo), 'utf8');
 const PAGINAS = ['index.html', 'garaje.html', 'tablero.html', 'gastos.html'];
+// La de mecánica no se baja al instalar: se guarda entera la primera vez que se abre (ver «La mecánica» más abajo).
+const MECANICA = 'mecanica.html';
 
 // Ancho y alto de un PNG, de su cabecera (IHDR): sin librerías.
 function medidasPng(archivo) {
@@ -54,7 +56,7 @@ test('los iconos del manifest existen, miden lo que dicen y hay 192 y 512 maskab
 });
 
 test('las tres páginas enlazan el manifest, el icono de iPhone y el registro, con rutas relativas', () => {
-  for (const pagina of PAGINAS) {
+  for (const pagina of [...PAGINAS, MECANICA]) {
     const html = leer(pagina);
     assert.ok(html.includes('<link rel="manifest" href="manifest.webmanifest">'), pagina + ' sin manifest');
     assert.ok(html.includes('<link rel="apple-touch-icon" href="iconos/icono-180.png">'), pagina + ' sin apple-touch-icon');
@@ -74,6 +76,8 @@ test('sw.js está sellado con la lista y la huella reales (si falla: npm run sel
   assert.deepEqual(sello.archivos, real.archivos, 'la lista de archivos de sw.js no es la de la carpeta: corre `npm run sellar`');
   assert.equal(sello.version, real.version, 'la versión de sw.js no es la del contenido actual: corre `npm run sellar`');
   assert.equal(sello.versionMotor, real.versionMotor, 'la versión del motor en sw.js no es la actual: corre `npm run sellar`');
+  assert.deepEqual(sello.mecanica, real.mecanica, 'la lista de la mecánica en sw.js no es la de la carpeta: corre `npm run sellar`');
+  assert.equal(sello.versionMecanica, real.versionMecanica, 'la versión de la mecánica en sw.js no es la actual: corre `npm run sellar`');
 });
 
 test('todo lo que el service worker precarga existe, y nada pesado va en la precarga', () => {
@@ -93,6 +97,36 @@ test('todo lo que el service worker precarga existe, y nada pesado va en la prec
   assert.deepEqual(motor, archivosMotor());
   const total = archivos.reduce((s, a) => s + fs.statSync(path.join(RAIZ, rutaEnDisco(a))).size, 0);
   assert.ok(total < 4 * 1024 * 1024, 'la precarga pesa ' + total + ' bytes; más de 4 MB es sospechoso');
+});
+
+// Lo que un archivo pide al cargarse o al usarse: los import de los módulos (también los que se piden después, con
+// import()), y los src y href de una página.
+function loQuePide(archivo) {
+  const texto = leer(archivo);
+  const pide = archivo.endsWith('.html')
+    ? [...texto.matchAll(/(?:src|href)="([^"#?:]+)"/g)].map((m) => m[1]).filter((r) => !r.endsWith('.html'))
+    : [...texto.matchAll(/(?:^|[^.\w])(?:import|export)\b[^'"`;]*?from\s*'([^']+)'|import\(\s*'([^']+)'\s*\)|^import\s*'([^']+)'/gm)].map((m) => m[1] || m[2] || m[3]);
+  return pide
+    .map((r) => (r === 'three' ? 'js/vendor/three.module.min.js' : r))
+    .filter((r) => r.startsWith('.') || r.includes('/'))
+    .map((r) => (r.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(archivo), r)) : r));
+}
+
+test('la mecánica va aparte: nada suyo se baja al instalar, y sin señal no le falta ni un archivo', () => {
+  const { archivos, mecanica } = sellos();
+  assert.ok(mecanica.includes(MECANICA));
+  for (const m of fs.readdirSync(path.join(RAIZ, 'js/mecanica'))) assert.ok(mecanica.includes('js/mecanica/' + m), m + ' no está en la lista de la mecánica');
+  for (const a of mecanica) assert.ok(fs.existsSync(path.join(RAIZ, a)) && !archivos.includes(a), a);
+  assert.ok(mecanica.some((a) => /^videos\/.*\.jpg$/.test(a)) && !mecanica.some((a) => a.endsWith('.mp4')), 'las portadas sí; los videos, solo al tocarlos');
+  for (const a of mecanica.filter((x) => /\.(js|html)$/.test(x))) {
+    for (const pide of loQuePide(a)) assert.ok(archivos.includes(pide) || mecanica.includes(pide), a + ' pide ' + pide + ', que no queda guardado');
+  }
+  // Y al revés: las páginas de siempre abren sin señal aunque la de mecánica nunca se haya abierto.
+  for (const a of archivos.filter((x) => /^(js\/[^/]+\.js|js\/generico\/.*|.*\.html)$/.test(x))) {
+    for (const pide of loQuePide(a)) assert.ok(!mecanica.includes(pide), a + ' pide ' + pide + ', que es de la mecánica');
+  }
+  const total = mecanica.reduce((s, a) => s + fs.statSync(path.join(RAIZ, a)).size, 0);
+  assert.ok(total < 600 * 1024, 'la mecánica pesa ' + total + ' bytes');
 });
 
 // ---------- El service worker corriendo en un vm ----------
@@ -121,7 +155,7 @@ class RespuestaFalsa {
 function navegadorFalso({ ubicacion, cachesIniciales = {}, red = () => respuestaFalsa('de la red'), sinRed = false }) {
   const manejadores = {};
   const almacenes = {};
-  const registro = { puts: [], matches: [], borradas: [], fetches: [], addAll: [], skipWaiting: 0, claim: 0 };
+  const registro = { puts: [], matches: [], borradas: [], fetches: [], addAll: [], skipWaiting: 0, claim: 0, esperas: [] };
   for (const [nombre, contenido] of Object.entries(cachesIniciales)) almacenes[nombre] = new Map(Object.entries(contenido));
   const abrir = async (nombre) => {
     almacenes[nombre] ||= new Map();
@@ -130,6 +164,9 @@ function navegadorFalso({ ubicacion, cachesIniciales = {}, red = () => respuesta
       async match(clave) {
         registro.matches.push({ nombre, clave });
         return mapa.get(clave) || undefined;
+      },
+      async keys() {
+        return [...mapa.keys()].map((url) => ({ url }));
       },
       async put(clave, respuesta) {
         registro.puts.push({ nombre, clave, etiqueta: respuesta.etiqueta });
@@ -189,7 +226,7 @@ function navegadorFalso({ ubicacion, cachesIniciales = {}, red = () => respuesta
   vm.runInContext(leer('sw.js'), contexto, { filename: 'sw.js' });
   // Lo que el navegador haría con una petición: null si el SW no se metió.
   const pedir = async (url, init = {}) => {
-    const evento = { request: new Request(url, init), respuesta: null, respondWith(p) { this.respuesta = p; } };
+    const evento = { request: new Request(url, init), respuesta: null, respondWith(p) { this.respuesta = p; }, waitUntil(p) { registro.esperas.push(p); } };
     manejadores.fetch(evento);
     return evento.respuesta ? await evento.respuesta : null;
   };
@@ -312,4 +349,96 @@ test('la página y los workers salen con las cabeceras de aislamiento; el .wasm 
   assert.equal(recibidos.length, 1);
   assert.equal(recibidos[0].version, leerSello(leer('sw.js')).version);
   manejadores.message({ data: { tipo: 'version' } }); // sin source no revienta
+});
+
+// ---------- La mecánica: se guarda entera la primera vez que se abre con señal ----------
+
+const BASE = 'https://joanhispanista-star.github.io/taller/';
+const DE_MECANICA = 'taller-mecanica-' + (leerSello(leer('sw.js')) || {}).versionMecanica;
+const abrirLaPagina = (n) => n.pedir(BASE + 'mecanica.html?placa=DEM006', { mode: 'navigate', destination: 'document' });
+const corta = () => {
+  throw new TypeError('Failed to fetch');
+};
+
+test('la primera vez que se abre la mecánica con señal queda toda guardada, y después abre sin señal', async () => {
+  const { mecanica } = sellos();
+  let red = () => respuestaFalsa('de la red');
+  const n = navegadorFalso({ ubicacion: PUBLICA, red: (p) => red(p) });
+  const pagina = await abrirLaPagina(n);
+  assert.equal(pagina.etiqueta, 'de la red');
+  assert.equal(pagina.headers.get('Cross-Origin-Embedder-Policy'), 'require-corp', 'como las demás páginas');
+  assert.equal((await n.pedir(BASE + 'js/mecanica/pantalla.js')).etiqueta, 'de la red');
+  await Promise.all(n.registro.esperas);
+  assert.deepEqual([...n.almacenes[DE_MECANICA].keys()].sort(), mecanica.map((a) => BASE + a).sort());
+  assert.deepEqual(n.registro.fetches.map((u) => u.replace(/[?].*/, '')).sort(), mecanica.map((a) => BASE + a).sort(), 'cada archivo se baja una sola vez, lo pida la página o el que guarda');
+  red = corta;
+  const pedidos = n.registro.fetches.length;
+  assert.equal((await abrirLaPagina(n)).etiqueta, 'de la red', 'la que se guardó');
+  for (const a of mecanica) assert.ok(await n.pedir(BASE + a), a);
+  await Promise.all(n.registro.esperas);
+  assert.equal(n.registro.fetches.length, pedidos, 'ya no sale a la red');
+});
+
+test('la mecánica se pide preguntando si cambió: la memoria del navegador puede tener la versión de hace diez minutos', async () => {
+  const como = [];
+  const n = navegadorFalso({ ubicacion: PUBLICA, red: (p) => (como.push(p.cache), respuestaFalsa('de la red')) });
+  await abrirLaPagina(n);
+  await Promise.all(n.registro.esperas);
+  assert.deepEqual([...new Set(como)], ['no-cache']);
+});
+
+test('si la señal se corta a la mitad, sin señal no abre a medias; y al volver termina lo que falta', async () => {
+  const { mecanica } = sellos();
+  let red = (p) => (/(revision|frenos)\.js$/.test(p.url) ? corta() : respuestaFalsa('de la red'));
+  const n = navegadorFalso({ ubicacion: PUBLICA, red: (p) => red(p) });
+  await abrirLaPagina(n);
+  await Promise.all(n.registro.esperas);
+  assert.equal(n.almacenes[DE_MECANICA].size, mecanica.length - 2, 'lo que alcanzó a llegar se queda');
+  red = corta;
+  const sinSenal = await abrirLaPagina(n);
+  assert.equal(sinSenal.status, 503);
+  assert.match(String(sinSenal.body), /necesita internet la primera vez/);
+  assert.match(String(sinSenal.body), /href="garaje\.html"/);
+  assert.match(sinSenal.headers.get('content-type'), /text\/html; charset=utf-8/);
+  await Promise.all(n.registro.esperas);
+  red = () => respuestaFalsa('de la red');
+  const antes = n.registro.fetches.length;
+  await abrirLaPagina(n);
+  await Promise.all(n.registro.esperas);
+  assert.equal(n.registro.fetches.length - antes, 3, 'los dos que faltaban y la página');
+  assert.equal(n.almacenes[DE_MECANICA].size, mecanica.length);
+});
+
+test('el video no se guarda ni se toca: el navegador lo pide por partes', async () => {
+  const n = navegadorFalso({ ubicacion: PUBLICA });
+  assert.equal(await n.pedir(BASE + 'videos/pastillas-delanteras.mp4', { destination: 'video' }), null);
+  assert.equal((await n.pedir(BASE + 'videos/pastillas-delanteras.jpg')).etiqueta, 'de la red', 'la portada sí es de lo guardado');
+});
+
+test('con una versión nueva, el que ya usa la mecánica la recibe entera antes de cambiar; el que no, no baja nada', async () => {
+  const { mecanica } = sellos();
+  const usa = navegadorFalso({ ubicacion: PUBLICA, cachesIniciales: { 'taller-app-vieja': {}, 'taller-mecanica-vieja': { [BASE + 'mecanica.html']: respuestaFalsa('vieja') } } });
+  await usa.esperar('install');
+  assert.equal(usa.almacenes[DE_MECANICA].size, mecanica.length);
+  await usa.esperar('activate');
+  assert.deepEqual(usa.registro.borradas.sort(), ['taller-app-vieja', 'taller-mecanica-vieja']);
+  assert.equal((await abrirLaPagina(usa)).etiqueta, 'de la red', 'la nueva');
+
+  const noUsa = navegadorFalso({ ubicacion: PUBLICA, cachesIniciales: { 'taller-app-vieja': {} } });
+  await noUsa.esperar('install');
+  assert.equal(noUsa.registro.fetches.length, 0);
+  assert.equal(noUsa.almacenes[DE_MECANICA], undefined);
+});
+
+test('en el PC la mecánica también va primero a la red, y con el servidor apagado abre lo guardado', async () => {
+  const pc = 'http://127.0.0.1:8310/';
+  let red = () => respuestaFalsa('de la red');
+  const n = navegadorFalso({ ubicacion: LOCAL, red: (p) => red(p) });
+  await n.pedir(pc + 'mecanica.html', { mode: 'navigate', destination: 'document' });
+  await Promise.all(n.registro.esperas);
+  red = () => respuestaFalsa('editada');
+  assert.equal((await n.pedir(pc + 'js/mecanica/pantalla.js')).etiqueta, 'editada');
+  red = corta;
+  assert.equal((await n.pedir(pc + 'js/mecanica/pantalla.js')).etiqueta, 'editada');
+  assert.equal((await n.pedir(pc + 'mecanica.html?placa=DEM006', { mode: 'navigate', destination: 'document' })).status, 200);
 });

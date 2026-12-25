@@ -167,6 +167,36 @@ test('«medio día» de trabajo no es el mediodía: se muestra lo que dijo y se 
   assert.equal(cuando('queda al medio día'), '2026-12-28 12:00');
 });
 
+test('una semana, un fin de mes o «unos días» no son un día: se muestra lo que dijo y se pregunta', () => {
+  for (const dicho of [
+    'para la próxima semana', 'para la otra semana', 'la otra semana', 'para la semana que viene', 'para la semana entrante', 'esta semana', 'para el fin de semana', 'este fin de semana',
+    'para fin de mes', 'a fin de mes', 'para fin de año', 'en unos días', 'en un par de días',
+  ]) {
+    const e = leer(dicho);
+    assert.equal(e?.cuando, null, dicho);
+    assert.equal(e.sinDia, true, dicho);
+    assert.deepEqual(e.opciones, [], dicho);
+    assert.equal(e.dicho, dicho);
+  }
+  // Con el día dicho, ya no hay qué preguntar. Hoy es lunes 28.
+  assert.equal(cuando('la otra semana el martes a las 10 de la mañana'), '2027-01-05 10:00');
+  assert.equal(cuando('para la próxima semana, el viernes').slice(0, 10), '2027-01-08');
+  assert.equal(cuando('el martes de la semana que viene').slice(0, 10), '2027-01-05');
+  assert.equal(cuando('esta semana, el jueves').slice(0, 10), '2026-12-31');
+  for (const nada of ['hace una semana', 'desde la otra semana suena', 'lleva una semana varado', 'la semana pasada le cambiaron las pastillas']) assert.equal(leer(nada), null, nada);
+});
+
+test('«para la tarde» es hoy por la tarde y falta la hora; «por la noche», si no habla de la entrega, no es nada', () => {
+  for (const dicho of ['para la tarde', 'se lo entrego por la tarde', 'queda en la tarde']) {
+    const e = leer(dicho);
+    assert.equal(corta(e?.cuando).slice(0, 10), '2026-12-28', dicho);
+    assert.deepEqual([e.conHora, e.parte], [false, 'tarde'], dicho);
+  }
+  assert.equal(leer('para la mañana')?.sinDia, true, 'la de hoy ya pasó o ya casi: que diga el día');
+  assert.equal(cuando('para el jueves en la tarde').slice(0, 10), '2026-12-31');
+  for (const nada of ['por la noche no prende', 'suena en la noche', 'llegó por la tarde']) assert.equal(leer(nada), null, nada);
+});
+
 test('«de hoy en ocho», «eso son tres días», y la medianoche', () => {
   assert.equal(cuando('de hoy en ocho').slice(0, 10), '2027-01-04');
   assert.equal(cuando('eso son tres días').slice(0, 10), '2026-12-31');

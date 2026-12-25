@@ -6,7 +6,7 @@
 // carro (el menú de la pieza, en el 3D); lo que faltaba era verlo sin abrir carro por carro.
 //
 // Sin DOM: lo usa la pantalla Trabajos (garaje-pantalla.js) y se prueba en Node.
-import { inicioDeSemana } from './tablero.js';
+import { inicioDeSemana, pesos } from './tablero.js';
 
 export const GRUPOS = [
   { id: 'pendientes', nombre: 'Pendientes' },
@@ -176,6 +176,53 @@ export function fechaDeEntrada(carro, ahora = new Date()) {
 }
 
 const diaCorto = (fecha) => fecha.getDate() + ' ' + MESES[fecha.getMonth()];
+
+// ---------- Lo de mecánica ----------
+
+// Para cuándo se prometió: «hoy, 5:00 p. m.», «mañana, 10:00 a. m.», «mié 30 dic, 12:00 p. m.». Sin hora, solo el día.
+export function textoDeEntrega(iso, conHora = true, ahora = new Date()) {
+  const fecha = new Date(iso);
+  if (!iso || Number.isNaN(fecha.getTime())) return '';
+  const inicio = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const dias = Math.round((inicio(fecha) - inicio(ahora)) / 86400000);
+  const conAnno = fecha.getFullYear() === ahora.getFullYear() ? '' : ' ' + fecha.getFullYear();
+  const dia = { 0: 'hoy', 1: 'mañana', '-1': 'ayer' }[dias] || DIAS[fecha.getDay()] + ' ' + diaCorto(fecha) + conAnno;
+  if (!conHora) return dia;
+  const h = fecha.getHours();
+  return dia + ', ' + (h % 12 || 12) + ':' + String(fecha.getMinutes()).padStart(2, '0') + (h < 12 ? ' a. m.' : ' p. m.');
+}
+
+// Lo que dice la fila de un carro que entró por mecánica: el trabajo, cuánto vale y para cuándo. null si no hay nada que
+// decir. `falta`: entró por mecánica y nadie ha dicho qué se le hace; si ya lleva piezas de pintura, eso se calla.
+export function loDeMecanica(carro, ahora = new Date()) {
+  const m = carro.mecanica;
+  if (!m) return null;
+  if (!m.trabajos.length) {
+    return Object.keys(carro.piezas).length ? null : { trabajo: 'Mecánica: falta decir qué se le va a hacer', valor: '', entrega: '', falta: true };
+  }
+  const otros = m.trabajos.length - 1;
+  const cuando = carro.entregado ? '' : textoDeEntrega(m.entrega, m.entregaConHora, ahora);
+  return {
+    trabajo: m.trabajos[0].nombre + (otros ? ' y ' + plural(otros, 'trabajo más', 'trabajos más') : ''),
+    valor: m.valor ? pesos(m.valor) : '',
+    entrega: cuando ? 'para ' + cuando : '',
+    falta: false,
+  };
+}
+
+const conPlaca = (pagina, carro) => pagina + '?placa=' + encodeURIComponent(carro.placa);
+
+// A dónde lleva la fila: donde está el trabajo. Con piezas de pintura, al 3D de siempre, que tiene la puerta a la mecánica.
+export function enlaceDelCarro(carro) {
+  return conPlaca(carro.mecanica && !Object.keys(carro.piezas).length ? 'mecanica.html' : 'index.html', carro);
+}
+
+// La puerta desde el 3D: «¿Las dos cosas? Empieza por una y agrega la otra después» tiene que ser verdad.
+export function entradaAMecanica(carro) {
+  if (!carro.placa) return null;
+  const m = carro.mecanica;
+  return { href: conPlaca('mecanica.html', carro), texto: m && m.trabajos.length ? 'Mecánica: ' + loDeMecanica(carro).trabajo : '¿También lleva mecánica? Dilo hablando' };
+}
 
 // ---------- Lo que dice la pantalla cuando un grupo no tiene carros, y de los entregados que no lista ----------
 

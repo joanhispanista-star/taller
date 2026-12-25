@@ -1,0 +1,453 @@
+/* La página de mecánica (mecanica.html). Usa los colores y las hojas de css/estilos.css; aquí va lo propio.
+   No está en css/ a propósito: todo lo de esa carpeta se baja al instalar la app, y no queda sitio. */
+
+.pagina-mecanica {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--fondo);
+  color-scheme: dark; /* si no, el calendario y el reloj de los campos salen negros sobre lo oscuro */
+}
+
+/* ---------- Arriba ---------- */
+
+.cabeza {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 58px;
+  padding: calc(6px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 6px calc(4px + env(safe-area-inset-left));
+  background: var(--letrero);
+  border-bottom: 1px solid var(--borde);
+}
+
+.volver {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  color: var(--texto);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.la-placa {
+  flex: none;
+  padding: 6px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 9px;
+  background: var(--panel-2);
+  font-weight: 800;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.la-placa:empty { display: none; }
+
+/* ---------- El cuerpo y cada pantalla ---------- */
+
+.cuerpo {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pantalla {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 16px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+}
+
+.pagina-mecanica h1 { margin: 0; font-size: 22px; line-height: 1.2; }
+.pagina-mecanica h1:focus, .hoja-mec h2:focus { outline: none; }
+.suave { margin: 0; color: var(--texto-suave); font-size: 14px; line-height: 1.4; }
+.titular { display: flex; flex-direction: column; gap: 4px; }
+
+/* Lo que se empuja contra el borde de abajo. */
+.abajo { display: flex; flex-direction: column; gap: 9px; margin-top: auto; padding-top: 4px; }
+
+.noticia {
+  margin: 12px calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));
+  padding: 11px 14px;
+  border: 1px solid #7a681e;
+  border-radius: 12px;
+  background: #2a2410;
+  color: #ffe08a;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+.noticia.buena { border-color: #1f6b43; background: #10291c; color: #9df0c1; }
+
+/* ---------- Los botones ---------- */
+
+.boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--acento);
+  color: var(--acento-texto);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+
+.boton:disabled { border-color: var(--borde); background: var(--panel-2); color: var(--texto-suave); cursor: default; }
+.boton.linea { border-color: var(--borde); background: none; color: var(--texto); font-weight: 600; }
+.boton.chico { min-height: 46px; border-radius: 12px; font-size: 15px; }
+.boton small { display: block; color: var(--texto-suave); font-size: 13px; font-weight: 500; }
+
+/* ---------- 1. Decirlo ---------- */
+
+.dictado {
+  width: 100%;
+  min-height: 150px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 2px solid var(--acento);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--texto);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1.42;
+  resize: none;
+}
+
+.dictado::placeholder { color: #7d858f; }
+.dictado:focus { outline: none; box-shadow: 0 0 0 3px rgba(34, 184, 240, 0.28); }
+
+.micro {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  margin: 14px 0 6px;
+  padding: 14px 10px 4px;
+  border: 0;
+  background: none;
+  color: var(--texto);
+  font-size: 16.5px;
+  font-weight: 700;
+}
+
+.redondo {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--acento);
+  color: var(--acento-texto);
+  box-shadow: 0 0 0 10px rgba(34, 184, 240, 0.12);
+  font-size: 44px;
+}
+
+/* Mientras oye, los aros laten: se ve de reojo, con el celular en el banco. */
+.micro.oyendo .redondo { box-shadow: 0 0 0 12px rgba(34, 184, 240, 0.24), 0 0 0 26px rgba(34, 184, 240, 0.1); animation: oyendo 1.1s ease-in-out infinite alternate; }
+
+@keyframes oyendo {
+  to { box-shadow: 0 0 0 16px rgba(34, 184, 240, 0.3), 0 0 0 32px rgba(34, 184, 240, 0.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .micro.oyendo .redondo { animation: none; }
+}
+
+.notas { display: flex; flex-direction: column; gap: 10px; margin: auto 0 0; padding: 0; list-style: none; }
+.notas li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; color: #c3cbd4; font-size: 14px; line-height: 1.38; }
+.notas li[hidden] { display: none; }
+.notas .icono { margin-top: 1px; color: var(--texto-suave); font-size: 19px; }
+
+/* ---------- 2. «Esto entendí» ---------- */
+
+.tarjetas-mec { display: flex; flex-direction: column; gap: 10px; }
+.tarjeta-mec { padding: 12px 14px; border: 1px solid var(--borde); border-radius: 14px; background: var(--panel); }
+
+/* Título, lo que se entendió, sus detalles; y el lápiz a la derecha. */
+.dato { position: relative; display: flex; flex-direction: column; gap: 2px; padding-right: 44px; }
+.dato small { color: var(--texto-suave); font-size: 12.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.dato b { font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; }
+.dato span { color: var(--texto-suave); font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+.dato .falta { color: var(--estado-pendiente); }
+
+.corregir {
+  position: absolute;
+  top: 50%;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-top: -23px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--texto-suave);
+  font-size: 21px;
+}
+
+/* Una pregunta, o algo que no se entendió: en amarillo, para que se vea qué falta. */
+.ojo {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #7a681e;
+  border-radius: 14px;
+  background: #2a2410;
+  color: #ffe08a;
+  font-size: 14.5px;
+  line-height: 1.38;
+}
+
+.ojo[hidden] { display: none; }
+.tarjeta-mec .ojo { margin-top: 10px; }
+.ojo b { font-size: 16.5px; line-height: 1.3; }
+.ojo .suave { color: #d9c98f; }
+.botones { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.ojo .boton {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 96px;
+  min-height: 46px;
+  border-color: #8a7628;
+  border-radius: 12px;
+  background: #3a3215;
+  color: #ffe9a8;
+  font-size: 15px;
+}
+
+.ojo .boton.si { border-color: #ffd75e; background: #ffd75e; color: #221c05; }
+
+/* Con muchas tarjetas, lo que falta por hacer queda a la mano y no al final de la lista. */
+#trabajo > .abajo:has(> #guardar:not([hidden])) {
+  position: sticky;
+  bottom: 0;
+  margin-bottom: calc(-16px - env(safe-area-inset-bottom));
+  padding: 14px 0 calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--fondo) 14px);
+}
+
+.dijiste { color: var(--texto-suave); font-size: 14px; line-height: 1.45; }
+.dijiste summary { min-height: 44px; padding: 12px 0; cursor: pointer; }
+.dijiste p { margin: 0 0 6px; white-space: pre-line; overflow-wrap: anywhere; }
+
+/* ---------- 3 y 4. El carro por dentro y la pieza sola ---------- */
+
+.con-visor { gap: 0; padding: 0; }
+.visor-mec { position: relative; height: 46vh; height: 46dvh; min-height: 230px; overflow: hidden; background: var(--fondo); }
+.lienzo-mec { display: block; width: 100%; height: 100%; touch-action: none; }
+
+/* La imagen de antes, que se borra encima de la nueva al pasar de pintado a por dentro. */
+.copia-mec { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 1; }
+.copia-mec.se-va { opacity: 0; transition: opacity .38s ease; }
+.marcas-mec { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.marcas-mec, .rotulo-mec { opacity: 0; transition: opacity .2s ease; }
+.marcas-mec.se-ve, .rotulo-mec.se-ve { opacity: 1; }
+
+.rotulo-mec {
+  position: absolute;
+  left: 50%;
+  bottom: 36px;
+  max-width: calc(100% - 24px);
+  min-height: 44px;
+  padding: 6px 14px;
+  overflow: hidden;
+  transform: translateX(-50%);
+  border: 1.5px solid #ff7a1a;
+  border-radius: 10px;
+  background: rgba(10, 11, 12, .86);
+  color: var(--texto);
+  font-size: 15.5px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Apagado, el rótulo sigue diciendo cuál es; solo que tocarlo no lleva a nada. */
+.rotulo-mec:disabled { color: var(--texto); opacity: 0; }
+.rotulo-mec.se-ve:disabled { opacity: 1; }
+.rotulo-mec:not(.se-ve) { pointer-events: none; }
+.indicacion-mec { position: absolute; right: 8px; bottom: 9px; left: 8px; margin: 0; color: #c3cbd4; font-size: 13.5px; text-align: center; pointer-events: none; }
+
+/* En qué va mientras abre, o por qué no abrió. */
+.visor-dice { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px 24px; color: #c3cbd4; font-size: 15px; line-height: 1.4; text-align: center; }
+.visor-dice p { margin: 0; max-width: 34em; }
+.visor-dice .boton { width: auto; padding: 8px 20px; }
+.visor-dice.abriendo::before { content: ""; width: 34px; height: 34px; border: 3px solid rgba(34, 184, 240, .22); border-top-color: var(--acento); border-radius: 50%; animation: girando 1s linear infinite; }
+.visor-mec.sin-3d { height: auto; min-height: 0; }
+.sin-3d .visor-dice { position: static; padding: 22px 24px 18px; border-bottom: 1px solid var(--borde); }
+
+@keyframes girando { to { transform: rotate(1turn); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .visor-dice.abriendo::before { animation-duration: 6s; }
+}
+
+/* Dos maneras de ver lo mismo. */
+.partido { display: flex; overflow: hidden; border: 1px solid var(--borde); border-radius: 12px; background: var(--panel); }
+.partido button { flex: 1; min-width: 0; min-height: 46px; padding: 8px 6px; border: 0; background: none; color: var(--texto-suave); font-size: 15px; }
+.partido button[aria-pressed="true"] { border-radius: 11px; background: #10303d; color: #9fe2fb; font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--acento); }
+
+.pie-mec { margin: 0; color: var(--texto-suave); font-size: 13px; line-height: 1.4; text-align: center; }
+
+.debajo {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+}
+
+.debajo > * { flex-shrink: 0; }
+
+/* ---------- 5. El video ---------- */
+
+/* Lo más grande que quepa, dejando ver que debajo hay algo más. */
+.cine { position: relative; height: min(177.78vw, calc(100vh - 160px)); height: min(177.78vw, calc(100dvh - 160px)); min-height: 230px; background: #08090a; }
+.cine video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.cine .visor-dice { background: rgba(8, 9, 10, .92); }
+
+/* ---------- Las hojas de corregir ---------- */
+
+.hoja-mec .ficha-cuerpo { gap: 14px; padding: 18px 16px calc(16px + env(safe-area-inset-bottom)); }
+.hoja-mec h2 { font-size: 19px; line-height: 1.25; }
+.hoja-mec .campo { display: flex; flex-direction: column; gap: 6px; color: var(--texto-suave); font-size: 14px; }
+
+/* 16 px como mínimo: con menos, el iPhone agranda la página al tocar el campo. */
+.hoja-mec .campo input {
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--texto);
+  font: inherit;
+  font-size: 17px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.hoja-mec .acciones button { min-height: 50px; font-size: 16px; }
+.hoja-mec .enlace { align-self: center; min-height: 44px; padding: 0 12px; font-size: 15px; }
+.hoja-mec .enlace.peligroso { color: var(--peligro); }
+.hoja-mec .aviso { margin: 0; color: var(--peligro); font-size: 14.5px; line-height: 1.4; }
+.hoja-mec .ayuda { margin: 0; font-size: 14px; line-height: 1.4; }
+/* El día y la hora, lado a lado si caben; en un celular angosto, uno debajo del otro. */
+.hoja-mec .ficha-campos { flex-wrap: wrap; }
+.hoja-mec .ficha-campos .campo { flex: 1 1 145px; min-width: 0; }
+
+.grupo-mec, .lista-mec { display: flex; flex-direction: column; gap: 10px; }
+.grupo-mec small { color: var(--texto-suave); font-size: 14px; }
+.nombre-mec { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.opciones-mec { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.opcion-mec {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: var(--panel-2);
+  color: var(--texto);
+  font-size: 15px;
+  text-align: left;
+}
+
+.opcion-mec[aria-pressed="true"] { border-color: var(--acento); background: #10303d; color: #9fe2fb; font-weight: 700; box-shadow: inset 0 0 0 1px var(--acento); }
+
+/* ---------- A lo ancho: tableta y computador ---------- */
+
+.al-lado { display: contents; }
+
+@media (min-width: 600px) {
+  .pantalla { max-width: 760px; }
+  .con-visor { max-width: none; }
+  .visor-mec { height: 56vh; height: 56dvh; }
+  .debajo { width: 100%; max-width: 640px; margin: 0 auto; }
+  .tarjetas-mec { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+}
+
+@media (min-width: 900px) {
+  .cabeza { padding-right: calc(28px + env(safe-area-inset-right)); padding-left: calc(18px + env(safe-area-inset-left)); }
+  .pagina-mecanica h1 { font-size: 27px; }
+  .suave { font-size: 15px; }
+
+  /* A la izquierda lo que se dice o se entendió; a la derecha, con qué se sigue. */
+  #decir, #trabajo { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-content: start; column-gap: 44px; max-width: 1320px; padding: 30px 32px; }
+  #decir { grid-template-rows: auto auto auto auto 1fr; }
+  #decir .boton { align-self: start; }
+  .al-lado { display: flex; flex-direction: column; gap: 26px; grid-column: 2; grid-row: 1 / 6; }
+  .dictado { min-height: 300px; font-size: 22px; }
+  .notas { margin-top: 0; }
+  #trabajo { grid-template-rows: auto auto auto 1fr; }
+  #trabajo > .abajo, #trabajo > .abajo:has(> #guardar:not([hidden])) { position: static; grid-column: 2; grid-row: 1 / 5; margin: 0; padding: 4px 0 0; background: none; }
+  .tarjetas-mec { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+}
+
+/* El carro llena todo el alto, y los textos van al lado. También con el celular acostado, donde uno debajo del otro no caben. */
+@media (min-width: 900px), (orientation: landscape) and (max-height: 520px) {
+  .con-visor { flex: 1 1 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(290px, 34%, 420px); grid-template-rows: minmax(0, 1fr); min-height: 0; }
+  .visor-mec, .visor-mec.sin-3d, .cine { height: 100%; min-height: 0; }
+  .debajo { max-width: none; overflow-y: auto; border-left: 1px solid var(--borde); }
+}
+
+@media (min-width: 900px) {
+  .debajo { gap: 14px; padding: 26px 28px; }
+  /* Abajo las alcanza el pulgar; con ratón, en la mitad. */
+  .hoja-mec { margin: auto; border-bottom: 1px solid var(--borde); border-radius: 18px; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lienzo-mec { cursor: grab; }
+  .lienzo-mec:active { cursor: grabbing; }
+  .boton:not(:disabled):hover { filter: brightness(1.08); }
+  .boton.linea:hover, .corregir:hover, .opcion-mec:not([aria-pressed="true"]):hover { background: #30343a; }
+}
+
+/* ---------- Los dibujitos ---------- */
+
+/* Van como máscara: toman el color de la letra y el código los pone sin armar un SVG. */
+.icono {
+  flex: none;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background: currentColor;
+  -webkit-mask: var(--dibujo) center / contain no-repeat;
+  mask: var(--dibujo) center / contain no-repeat;
+}
+
+.i-micro { --dibujo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2.5' width='6' height='11.5' rx='3'/%3E%3Cpath d='M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7'/%3E%3C/svg%3E"); }
+.i-lapiz { --dibujo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.8z'/%3E%3C/svg%3E"); }
+.i-nube { --dibujo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 18.5a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 10.6a4 4 0 0 1-.6 7.9z'/%3E%3C/svg%3E"); }
+.i-candado { --dibujo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E"); }
+.i-telefono { --dibujo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6.5' y='2.5' width='11' height='19' rx='2.5'/%3E%3Cpath d='M11 18.5h2'/%3E%3C/svg%3E"); }
+.i-ver { --dibujo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 3.5v17l14.5-8.5z'/%3E%3C/svg%3E"); }

@@ -47,6 +47,9 @@ const ES_LUCA = { luca: 1, lucas: 1, barra: 1, barras: 1 };
 // En este orden: lo que parece un número y no lo es (la viscosidad del aceite, una hora) va antes que los números.
 const TROZOS = /(?<visco>\d{1,2}\s?w\s?-?\s?\d{2}(?!\d))|(?<hora>\d{1,2}:\d{2})|(?<ampm>[ap]\.?\s?m(?!\p{L})\.?)|(?<num>(?:\$\s?)?\d+(?:[.,'’]\d+)*)|(?<por>%)|(?<pal>\p{L}+)|(?<punto>[.;!?\n]+)|(?<coma>[,:()¡¿–—-])/giu;
 
+// «Pa las cinco», «pal viernes».
+const COMO_SE_DICE = { pa: 'para', pal: 'para' };
+
 function valorEscrito(crudo) {
   const t = crudo.replace(/[$\s]/g, '');
   if (/^\d{1,3}(?:[.,'’]\d{3})+$/.test(t)) return { n: Number(t.replace(/\D/g, '')), miles: true };
@@ -77,7 +80,7 @@ function partir(texto) {
       // «A las 9.000»: el dictado le pegó un mil a la hora.
       if (leido.miles && leido.n % 1000 === 0 && leido.n <= 12000 && !corte && /^las?$/.test(ultimo) && /^(a|para)$/.test(penultimo)) Object.assign(leido, { n: leido.n / 1000, miles: false });
       Object.assign(t, leido, { v: String(leido.n), escrito: true, plata: g.num.includes('$') });
-    } else t.v = sinTildes(g.pal);
+    } else t.v = COMO_SE_DICE[sinTildes(g.pal)] || sinTildes(g.pal);
     // «De lanteras», «a tras»: el dictado las parte en dos.
     const antes = trozos[trozos.length - 1];
     if (antes && !corte && /^(de|a)$/.test(antes.v) && /^(lanter[oa]s?|lante|tras)$/.test(t.v)) {
