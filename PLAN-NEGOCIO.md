@@ -3,7 +3,8 @@
 Plan escrito el sáb 5-dic-2026 y **aprobado por Joan ese mismo día**: a la pregunta «¿Arranco a construir con el
 nombre Cabina y el letrero de la opción A?» contestó «Sí, arranca». **Las fases 1, 2 y 3 quedaron hechas el 5-dic** (ver
 los tres «Estado», abajo) **y se publicaron el vie 25-dic-2026**, cuando Joan contestó «Sí, publica» (ver «Publicado»,
-abajo). Las fases 4 y 5 siguen siendo plan y bocetos, y publicarlas pide otro «publica».
+abajo). Ese mismo 25-dic quedaron hechos, **sin publicar**, el Panel de ganancias (fase 4) y la copia de seguridad (de la
+fase 5): cada uno espera su propio «publica». Faltan los modos Ayudante y Administrador.
 
 ## El pedido, en palabras de Joan (5-dic, con la foto de la fachada de un taller)
 
@@ -34,7 +35,8 @@ abajo). Las fases 4 y 5 siguen siendo plan y bocetos, y publicarlas pide otro «
 
 La tabla es la del 5-dic por la mañana, antes de construir. **Al cierre de la fase 3** ya están hechos el nombre, el
 diseño, el taller de demostración, los tres grupos de Trabajos, los gastos de insumos y el arriendo de los dos locales
-con sus recibos. Faltan la ganancia y su gráfica (el Panel, fase 4) y los modos Ayudante y Administrador (fase 5).
+con sus recibos. **Desde el 25-dic también** la ganancia y su gráfica (el Panel, fase 4). Faltan los modos Ayudante y
+Administrador (fase 5).
 
 ## Lo que se decidió (Joan, 5-dic: el nombre Cabina, el letrero de la opción A y este plan)
 
@@ -53,7 +55,7 @@ con sus recibos. Faltan la ganancia y su gráfica (el Panel, fase 4) y los modos
    **En la fase 1 las pestañas son Trabajos · Vehículos · Empleados · Historial · Indicadores**: Gastos y Panel
    aparecen cuando existan (fases 3 y 4), no antes; una pestaña que no abre nada sería prometer lo que no hay.
    **Desde la fase 3 son Trabajos · Gastos · Empleados · Historial · Indicadores**, y «Vehículos» ya es el botón
-   «Modelos en 3D» de Trabajos; Panel toma el lugar de Indicadores en la fase 4.
+   «Modelos en 3D» de Trabajos. **Desde la fase 4 (25-dic), Panel tomó el lugar de Indicadores.**
 5. **Dos modos en el mismo teléfono**: Ayudante (anota trabajos y gastos) y Administrador (además ve el Panel, el
    arriendo y lo cobrado), con una clave para pasar a Administrador.
 
@@ -64,16 +66,16 @@ con sus recibos. Faltan la ganancia y su gráfica (el Panel, fase 4) y los modos
 | 1 | Nombre y diseño: colores, letrero, «nombre del taller», pestañas con sus nombres nuevos, iconos | **hecha el sáb 5-dic** (era para el lun 7) · **publicada el vie 25-dic** |
 | 2 | Taller de demostración completo (5 empleados y 34 carros en ocho semanas, cada pieza con su pintor) y Trabajos en tres grupos | **hecha el sáb 5-dic** (era para el mié 9) · **publicada el vie 25-dic** |
 | 3 | Gastos: insumos con foto del recibo; arriendo de los dos locales con su recibo de cada mes; servicios | **hecha el sáb 5-dic** (era para el vie 11) · **publicada el vie 25-dic** |
-| 4 | Panel del administrador: entró, salió y ganancia; gráfica por semana; en qué se fue la plata; por cobrar y avisos | dom 27-dic (era lun 14-dic; al 25-dic no ha arrancado) |
+| 4 | Panel del administrador: entró, salió y ganancia; gráfica por semana; en qué se fue la plata; por cobrar y avisos | **hecha el vie 25-dic** (era para el dom 27; antes, el lun 14) · sin publicar · falta cómo se acomoda en un computador |
 | 5 | Copia de seguridad: sacar y volver a meter todo en un archivo | **hecha el vie 25-dic** (era para el mar 29) · sin publicar |
 | 5 | Ayudante y Administrador con clave | mar 29-dic (era mar 15-dic) |
 | — | Publicar las fases 4 y 5, **solo con el «publica» de Joan**: `npm test`, `npm run sellar`, `git push`, y mirarlo en un iPhone | mié 30-dic (era mié 16-dic) |
 
 Cada fase termina con las pruebas en verde, una hoja de pantallazos de la app DE VERDAD para Joan y un commit local.
 Con las fases 1 a 3 (hechas el sáb 5-dic y publicadas el vie 25-dic) ya se le puede mostrar a un taller, en su propio
-teléfono, con los gastos y el arriendo funcionando de verdad: lo único de plata que todavía se muestra con las hojas del
-boceto es el Panel de ganancias. Las fechas de las fases 4 y 5 sí se movieron, trece y catorce días: nadie las arrancó
-mientras las tres primeras esperaban el «publica».
+teléfono, con los gastos y el arriendo funcionando de verdad; el Panel de ganancias se le puede mostrar cuando se publique.
+Las fechas de las fases 4 y 5 se movieron unas dos semanas: nadie las arrancó mientras las tres primeras esperaban el
+«publica».
 
 ## Estado: fase 1 hecha (sáb 5-dic-2026), publicada el vie 25-dic
 
@@ -117,14 +119,14 @@ Para arrancar la fase 3 desde cero, esto es lo que hay además de lo de la fase 
   Pendientes, En curso y Hechos, con quién pinta cada carro y, en naranja, las piezas sin pintor. Hechos trae esta
   semana y las cuatro anteriores; lo más viejo queda en Historial.
 - **Lo real y la demostración no se suman** (`numerosDeQuien`, en `js/demo.js`; el interruptor «Del taller ·
-  Demostración» de `tablero.html`): Empleados, Historial e Indicadores cuentan lo uno o lo otro. **La fase 3 tiene que
+  Demostración» de `tablero.html`): Empleados, Historial y el Panel cuentan lo uno o lo otro. **La fase 3 tiene que
   respetarlo**: un gasto de demostración lleva `demo: true` y solo cuenta en la vista «Demostración»; `js/plata.js`
   recibe los carros y los gastos ya escogidos, no los escoge por su cuenta.
 - **Una demostración vieja se pone al día**: la de otra semana, o la de la versión publicada (8 carros y 3
   empleados), se ofrece quitar y cargar de nuevo con las fechas de hoy, preguntando antes. Los gastos de demostración
   de la fase 3 tienen que entrar en ese mismo «quitar y cargar» (`quitarLaDemostracion`, `cargarDemo`).
-- **Las gráficas por semana** quedaron a escala y con la cifra corta encima (`pesosCortos`, en `js/tablero.js`): el
-  Panel de la fase 4 puede usar las mismas clases (`.serie`, `.columna`).
+- **Las gráficas por semana** quedaron a escala y con la cifra corta encima (`pesosCortos`, en `js/tablero.js`). Se fueron
+  con Indicadores: el Panel (fase 4) trae la suya.
 - **La fila de la lista** (Trabajos, Historial, «En el taller ahora») cabe en un celular de 320: foto, y a su derecha
   placa, fecha y marca; lo demás, por debajo y a todo el ancho.
 - **Las miniaturas de `vehiculos/`** se rehicieron con el carbón nuevo (las tres de la tabla).
@@ -192,7 +194,7 @@ Para arrancar la fase 4 desde cero, esto es lo que hay además de lo de las fase
   la semana del 30-nov: 7 compras por $ 961.000 y una sin recibo; el Local 1 pagado el 3-dic con su recibo; el Local 2
   vence el 10; esperan pago 2 cosas (ese arriendo y el agua).
 - **Las pestañas son Trabajos · Gastos · Empleados · Historial · Indicadores.** «Vehículos» es el botón «Modelos en
-  3D» de Trabajos (`tablero.html?p=vehiculos`; en esa pantalla ninguna pestaña queda marcada). **«Panel» entra en la
+  3D» de Trabajos (`tablero.html?p=vehiculos`; en esa pantalla ninguna pestaña queda marcada). **«Panel» entró en la
   fase 4 en el lugar de Indicadores**: la lista de pestañas está repetida en `garaje.html`, `tablero.html` y
   `gastos.html`, y `pruebas/letrero.test.js` la vigila en las tres.
 - **Pruebas**: `pruebas/gastos.test.js` (23: modelo, base, cuentas y demostración) y
@@ -203,11 +205,10 @@ Para arrancar la fase 4 desde cero, esto es lo que hay además de lo de las fase
   medir | hojas`, fuera de git; servidor propio en el puerto 8364, clics de verdad y una foto escogida de verdad):
   `fase3-hoja-1.png` y `fase3-hoja-2.png` de esa carpeta son las hojas que se le mandaron a Joan. De 320 a 412 px nada
   se corta ni se monta y las cinco pestañas caben en un renglón.
-- **Lo PRIMERO de la fase 4: que el Panel quepa en la precarga.** Va en 4.121.003 bytes (89 archivos) y el tope de
-  `pruebas/instalable.test.js` es de 4 MiB: **quedan 73 KB**, ya sin las cuatro miniaturas viejas de `vehiculos/` (se quitaron el
-  25-dic) y con la copia de seguridad adentro. Los seis archivos de Gastos pesaron 102 KB; si el Panel pesa parecido no cabe, y la
-  salida que ya funciona es la de la mecánica: por fuera de la precarga, con su propio paquete, que se guarda al abrirlo una vez
-  con señal. Subir el tope no es la salida.
+- **El Panel cupo en la precarga** (la duda de la fase 4): pesó 21 KB, porque vive en `tablero.html` y se llevó lo de
+  Indicadores. Va en 4.142.505 bytes (91 archivos) y el tope de `pruebas/instalable.test.js` es de 4 MiB: **quedan 52 KB** para los
+  modos Ayudante y Administrador. Si algo nuevo no cabe, la salida que ya funciona es la de la mecánica: por fuera de la precarga,
+  con su propio paquete, que se guarda al abrirlo una vez con señal. Subir el tope no es la salida.
 - **Lo que NO se hizo, a propósito**: el Panel, `js/plata.js` y la ganancia (fase 4: Gastos no resta nada todavía);
   los modos Ayudante y Administrador y la copia de seguridad (fase 5; la copia se hizo el 25-dic). Tampoco recibos en PDF (se guarda la imagen;
   la hoja dice que se le tome un pantallazo) ni gastos repartidos entre varios carros.
@@ -255,6 +256,28 @@ cómo se comprobó:
 - **La precarga, medida como la sirve GitHub** (finales de línea LF): 4.145.015 bytes, a 49.289 del tope de 4 MiB. En el
   PC, con algunos archivos en CRLF, la prueba mide 4.147.196.
 
+## Estado: fase 4 hecha (vie 25-dic-2026), sin publicar
+
+- **Qué quedó**: la pestaña **Panel** (`tablero.html?p=panel`): entró, salió y quedó de esta semana, de este mes o del mes pasado;
+  las últimas ocho semanas en barras, y en una tabla; en qué se fue la plata; los trabajos; y lo que está pendiente de cobrar, de
+  pagar o de anotar. Qué cuenta y qué no, y cómo se probó: LEEME, «El Panel». Las cuentas están en `js/plata.js` y la pantalla en
+  `js/panel-pantalla.js`.
+- **No es una página aparte**, como decía el plan (`panel.html`): vive dentro del tablero, así que pesa menos, abre sin recargar y usa el
+  mismo interruptor «Del taller · Demostración». Ese interruptor decide ahora contando también los gastos y los locales: con un solo
+  recibo de verdad anotado, las tres pestañas muestran lo del taller.
+- **Noviembre da las cifras del boceto** (demostración cargada el 5-dic-2026): entró $ 21.300.000, salió $ 15.870.000, quedó
+  $ 5.430.000. **Una cosa que decía el boceto no era cierta**: en la semana del 2-nov no salió más de lo que entró; quedaron $ 19.000.
+  Cargada otro día las cifras cambian, porque sus fechas se corren con ella: el 30-dic, diciembre da $ 24.200.000, $ 16.346.000 y
+  $ 7.854.000.
+- **La demostración cambió en una cosa**: los 5 carros en curso traen su cobro ($ 4.150.000 en total), para que «Por cobrar» tenga qué
+  mostrar. A una cargada antes le falta hasta que se ponga al día.
+- **Lo que se fue con Indicadores**: el rango «Todo», la gráfica de piezas terminadas por semana y la lista de los carros en el taller
+  (está en Trabajos).
+- **Falta**: cómo se acomoda en un computador. Hoy sale en una columna, de lado a lado; hay dos dibujos hechos
+  (`pruebas/datos-externos/panel/`, fuera de git) y Joan escoge.
+- **No comprobado**: un iPhone y un Android de verdad.
+- **Para publicarla** hace falta el «publica» de Joan. Sale con la copia de seguridad o después de ella, nunca antes: va encima.
+
 ## Estado: la copia de seguridad (fase 5), hecha el vie 25-dic-2026, sin publicar
 
 - **Qué quedó**: en Trabajos, la fila «Copia de seguridad» (siempre) y una franja cuando ya toca hacer una; `copia.html`, para
@@ -300,9 +323,9 @@ cómo se comprobó:
 - Empleados: Carlos Pérez y Yeison Rojas (pintores), Andrés Mora y Wilmer Díaz (latoneros), Luisa Gómez (ayudante).
   Todo con `demo: true`, placas DEM y nombres inventados, como hoy.
 - **Desde la fase 2 la app da esas mismas entradas y pagos de noviembre** (14 carros, $ 21.300.000 y 95 piezas,
-  cargando la demostración en diciembre de 2026; `pruebas/demo-taller.test.js` lo vigila). **Desde la fase 3 da también los
-  insumos, el arriendo y los servicios de esta lista** (`pruebas/gastos.test.js` lo vigila); falta que el Panel los reste
-  (fase 4).
+  cargando la demostración entre el 3 y el 6-dic-2026; `pruebas/demo-taller.test.js` lo vigila). **Desde la fase 3 da también los
+  insumos, el arriendo y los servicios de esta lista** (`pruebas/gastos.test.js` lo vigila), y **desde la fase 4 el Panel los
+  resta** y da los $ 5.430.000 (`pruebas/plata.test.js`).
 
 ## Cómo se construye (para la sesión que lo haga)
 
@@ -312,8 +335,8 @@ cómo se comprobó:
   `css/negocio.css`, y sus pruebas (`pruebas/gastos.test.js`, `pruebas/plata.test.js`). A los archivos que ya existen
   se les toca lo mínimo y de último, con `git status` antes. **Hechos en la fase 3**: `js/gastos.js`,
   `js/gastos-cuentas.js` (las cuentas de gastos, que el plan no nombraba), `js/gastos-pantalla.js`, `js/demo-gastos.js`,
-  `gastos.html`, `css/negocio.css` y sus pruebas. **Faltan** `js/plata.js`, `panel.html` con su pantalla y
-  `pruebas/plata.test.js` (fase 4).
+  `gastos.html`, `css/negocio.css` y sus pruebas. **Hechos en la fase 4**: `js/plata.js`, `js/panel-pantalla.js` (dentro de
+  `tablero.html`, sin página propia) y sus pruebas.
 - **Base** (hecho en la fase 3; el gasto lleva además `mes`): `taller-pintura` pasa de la versión 2 a la 3 con los almacenes `gastos` (`{ id, tipo: insumo | arriendo |
   servicio | otro, que, detalle, valor, fecha, local, placa, recibo, pagado, demo, creado }`), `locales` y `recibos`
   (la foto, como las fotos de las piezas). Se crean en `onupgradeneeded` y se prueban como en `tablero.test.js`.
@@ -321,16 +344,16 @@ cómo se comprobó:
   perderían lo guardado.
 - **Qué es «entró» y qué es «salió»**: entró = el cobro de los carros entregados en el período (como hoy). Salió = lo
   que pagan las piezas terminadas en el período (`pagoDePieza`, como hoy) más los gastos con fecha en el período.
-- **La demostración no se suma con lo real**: hoy `indicadores` e `historial` mezclan los carros demo con los de
-  verdad. Con plata de por medio eso deja de ser aceptable.
+- **La demostración no se suma con lo real** (hecho en la fase 2): el 5-dic por la mañana los indicadores y el historial mezclaban
+  los carros demo con los de verdad. Con plata de por medio eso dejó de ser aceptable.
 - **El nombre** (hecho en la fase 1): cambió lo que se lee (`manifest.webmanifest`, los `<title>`,
   `apple-mobile-web-app-title`, `garaje.html`, `diagnostico.html`, `estado.js` «Enviado desde…»). El `name` de
   `package.json` (`taller-pintura`) se dejó: es el nombre de la carpeta y del repositorio, no se lee en la app.
 - **Colores escritos en el código** (hecho en la fase 1), fuera de la hoja de estilos: `js/visor.js` (fondo de la
   escena), `js/piso-vitrina.js` (`fondo` y `piso`), `herramientas/generar-iconos.mjs`, el `theme-color` de cada
   página y el del manifest. `pruebas/letrero.test.js` falla si alguno se separa del CSS.
-- La precarga tiene tope de 4 MiB y **el 25-dic va en 3,93**: hay que ver si el Panel cabe antes de construirlo (ver
-  «Estado: fase 3»). Las fotos de recibos no van en la precarga.
+- La precarga tiene tope de 4 MiB y **el 25-dic, con el Panel, va en 3,95** (ver «Estado: fase 3»). Las fotos de recibos no van en
+  la precarga.
 - Textos al usuario en español; nada que borre trabajo con un solo toque; los empleados se citan por su id.
 
 ## Los bocetos

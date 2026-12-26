@@ -1,13 +1,14 @@
-// Los números del taller: la nómina de la semana por empleado, el historial
-// de carros entregados con lo cobrado, y los indicadores del dueño. Todo
-// son funciones puras sobre los carros y los empleados del registro: sin
-// DOM, probadas en Node. La pantalla (tablero-pantalla.js) solo las pinta.
+// Los números del taller: la nómina de la semana por empleado y el historial
+// de carros entregados con lo cobrado (lo que entró, salió y quedó, para el
+// dueño, está en plata.js). Todo son funciones puras sobre los carros y los
+// empleados del registro: sin DOM, probadas en Node. La pantalla
+// (tablero-pantalla.js) solo las pinta.
 //
 // Regla de plata (LEEME, decisión 3; la 9 la cerró Joan el 15-oct-2026):
 // toda pieza que queda terminada paga TARIFA_PIEZA al pintor que la tiene
 // asignada, sea de pintura o de latonería, exterior o de interior. Una sola
 // tarifa, pareja.
-import { PIEZAS_POR_ID, esInterior } from './piezas.js';
+import { PIEZAS_POR_ID } from './piezas.js';
 import { TARIFA_PIEZA } from './garaje.js';
 
 // ---------- Semanas ----------
@@ -42,7 +43,7 @@ export function etiquetaDeSemana({ inicio, fin }) {
   return dia(inicio) + ' al ' + dia(ultimo);
 }
 
-function enRango(iso, { inicio, fin }) {
+export function enRango(iso, { inicio, fin }) {
   const t = new Date(iso).getTime();
   return !Number.isNaN(t) && t >= inicio.getTime() && t < fin.getTime();
 }
@@ -54,10 +55,9 @@ export function pesos(n) {
   return (n < 0 ? '-$ ' : '$ ') + texto;
 }
 
-// Lo mismo, corto, para donde el número entero no cabe: encima de cada barra de «Cobrado por semana», que en un celular
-// mide unos 35 px, «4.600.000» se montaba sobre el de la barra de al lado. 4,6 M · 850 mil · 0, con una decimal y coma,
-// como se dice: «cuatro coma seis millones». El número entero sigue en las tarjetas de arriba y al dejar el dedo encima
-// de la barra.
+// Lo mismo, corto, para donde el número entero no cabe: al lado de las rayas de la gráfica del Panel. 4,6 M · 850 mil · 0,
+// con una decimal y coma, como se dice: «cuatro coma seis millones». El número entero sale al tocar la semana y en su
+// tabla.
 export function pesosCortos(n) {
   const valor = Math.round(Math.abs(n || 0));
   const signo = n < 0 ? '-' : '';
@@ -92,7 +92,7 @@ export function textoParaQuitar(nombre, pieza, id, empleados = []) {
     texto += 'Está terminada: salen ' + pesos(pago) + ' de la nómina de ' + pintor.nombre + ', semana del ' + etiquetaDeSemana(semanaDe(new Date(pieza.desde))) + '.';
   } else if (pago) {
     // Sin pintor (o con uno que ya se borró de Empleados) no está en la nómina de nadie,
-    // pero sí en los indicadores y en el historial como pieza terminada.
+    // pero sí en el Panel y en el historial como pieza terminada.
     texto += 'Está terminada, sin pintor: no sale plata de la nómina, pero deja de contar como pieza terminada.';
   } else {
     const estado = pieza.estado === 'en-proceso' ? 'en proceso' : 'pendiente';
@@ -166,61 +166,6 @@ export function historial(carros) {
       };
     })
     .sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0));
-}
-
-// ---------- Indicadores ----------
-
-// Los números juntos, para el dueño: cuántos carros entraron y se
-// entregaron, piezas por estado, lo cobrado, lo pagado a pintores y el
-// margen, en el rango pedido (por defecto todo), más una serie por semana
-// (las últimas `semanas`) para ver la tendencia.
-export function indicadores(carros, { desde = null, hasta = null, ahora = new Date(), semanas = 8 } = {}) {
-  const rango = { inicio: desde ? new Date(desde) : new Date(0), fin: hasta ? new Date(hasta) : new Date(8640000000000000) };
-  const entregados = carros.filter((c) => c.entregado && enRango(c.entregado, rango));
-  const entrados = carros.filter((c) => enRango(c.creado, rango));
-  const enTaller = carros.filter((c) => !c.entregado);
-  const piezas = { pendientes: 0, enProceso: 0, terminadas: 0, latoneria: 0, interior: 0 };
-  let pagado = 0;
-  for (const c of carros) {
-    for (const [id, p] of Object.entries(c.piezas)) {
-      if (p.estado === 'pendiente') piezas.pendientes += 1;
-      else if (p.estado === 'en-proceso') piezas.enProceso += 1;
-      else if (enRango(p.desde, rango)) {
-        piezas.terminadas += 1;
-        pagado += pagoDePieza(p, id);
-      }
-      if (p.trabajo === 'latoneria') piezas.latoneria += 1;
-      if (esInterior(id)) piezas.interior += 1;
-    }
-  }
-  const cobrado = entregados.reduce((s, c) => s + c.cobro, 0);
-
-  const serie = [];
-  for (let i = semanas - 1; i >= 0; i--) {
-    const semana = semanaDe(ahora, -i);
-    let terminadas = 0;
-    let pagadoSemana = 0;
-    for (const c of carros) {
-      for (const [id, p] of Object.entries(c.piezas)) {
-        if (p.estado === 'terminada' && enRango(p.desde, semana)) {
-          terminadas += 1;
-          pagadoSemana += pagoDePieza(p, id);
-        }
-      }
-    }
-    const cobradoSemana = carros.filter((c) => c.entregado && enRango(c.entregado, semana)).reduce((s, c) => s + c.cobro, 0);
-    serie.push({ semana, etiqueta: etiquetaDeSemana(semana), terminadas, pagado: pagadoSemana, cobrado: cobradoSemana });
-  }
-
-  return {
-    carros: { entrados: entrados.length, entregados: entregados.length, enTaller: enTaller.length, total: carros.length },
-    piezas,
-    cobrado,
-    pagado,
-    margen: cobrado - pagado,
-    serie,
-    enTaller: enTaller.sort((a, b) => (a.actualizado < b.actualizado ? 1 : -1)),
-  };
 }
 
 export function nombreDePiezaDe(id) {

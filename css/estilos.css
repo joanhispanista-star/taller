@@ -1043,7 +1043,7 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
   .pestanas a { font-size: 12px; padding-inline: 2px; }
 }
 
-/* ---------- Tablero: Empleados, Historial, Indicadores ---------- */
+/* ---------- Tablero: Empleados, Historial, Panel (lo propio del Panel, en negocio.css) ---------- */
 
 .pestana { display: flex; flex-direction: column; gap: 10px; }
 
@@ -1231,53 +1231,6 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
 /* «Estos números son de la demostración»: con la raya partida de todo lo que es de demostración (la insignia «demo»,
    el bloque de cargarla y quitarla). */
 .vista-nota { border: 1px dashed var(--borde); border-radius: 10px; padding: 8px 10px; }
-
-/* Las barras por semana, sin librería: ocho columnas, alto en %. */
-.serie {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 6px;
-  height: 130px;
-  background: var(--panel);
-  border: 1px solid var(--borde);
-  border-radius: 12px;
-  padding: 8px 10px 6px;
-}
-
-.columna {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 3px;
-  min-width: 0;
-  height: 100%;
-}
-
-/* El hueco de arriba y la barra se reparten el sitio que dejan libre la cifra y la fecha: a cada uno su `flex-grow` se
-   lo pone tablero-pantalla.js (la parte de la barra, y lo que le falta para 1). Hasta el 5-dic-2026 la barra medía un %
-   del alto ENTERO de la columna: con la cifra y la fecha no cabía, el navegador encogía las más altas, y una semana de
-   4,6 millones se veía igual de alta que una de 6,3. */
-.columna .hueco { flex: 0 0 0px; }
-
-.columna .barra {
-  flex: 0 0 0px;
-  min-height: 2px;
-  width: 100%;
-  max-width: 28px;
-  /* La barra de arriba de la app también es `.barra`: sin esto la de la gráfica heredaba su relleno y su raya, y una
-     semana en cero medía 19 px. */
-  padding: 0;
-  border: 0;
-  background: var(--acento);
-  border-radius: 4px 4px 0 0;
-  opacity: 0.9;
-}
-
-.columna.vacia .barra { background: var(--borde); }
-.columna b { font-size: 10px; white-space: nowrap; }
-.columna small { font-size: 10px; color: var(--texto-suave); white-space: nowrap; }
 
 .demo {
   margin-top: auto;

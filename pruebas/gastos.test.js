@@ -618,6 +618,6 @@ test('los gastos del taller y los de la demostración nunca se suman', () => {
   assert.deepEqual(cuenta(deLaDemo), ['demo', true, 79, 2]);
   assert.ok(deLaDemo.gastos.every((g) => g.demo) && deLaDemo.locales.every((l) => l.demo));
   assert.equal(salidasPorGastos(deLaDemo.gastos, rangoDelMes('2026-11')).insumos, 3460000, 'ni un peso de lo real en las cuentas de la demostración');
-  // Quien no pasa gastos (Empleados, Historial, Indicadores) recibe las listas vacías, no un error.
+  // Quien no pasa gastos recibe las listas vacías, no un error.
   assert.deepEqual(numerosDeQuien([], [], 'real').gastos, []);
 });

@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#0a0b0c">
   <title>Cabina · Tablero</title>
   <link rel="stylesheet" href="css/estilos.css">
+  <!-- De aquí salen los estilos del Panel. -->
+  <link rel="stylesheet" href="css/negocio.css">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="iconos/icono-192.png">
   <!-- iPhone no lee los iconos ni el "standalone" del manifest: lo suyo son
@@ -39,13 +41,13 @@
     <a href="gastos.html">Gastos</a>
     <a href="tablero.html?p=empleados" data-pestana="empleados">Empleados</a>
     <a href="tablero.html?p=historial" data-pestana="historial">Historial</a>
-    <a href="tablero.html?p=indicadores" data-pestana="indicadores">Indicadores</a>
+    <a href="tablero.html?p=panel" data-pestana="panel">Panel</a>
   </nav>
 
   <main class="garaje tablero">
     <p id="aviso" class="aviso" hidden></p>
 
-    <!-- De quién son los números de Empleados, Historial e Indicadores. Solo sale cuando en este teléfono hay
+    <!-- De quién son los números de Empleados, Historial y Panel. Solo sale cuando en este teléfono hay
          carros o empleados del taller y además la demostración: la plata inventada nunca se suma con la de
          verdad (js/demo.js, numerosDeQuien). Con solo la demostración sale la nota, sin botones. En los modelos en 3D no
          sale nada de esto: ahí no hay números. La clase es `rangos` y nada más: `vistas` es la de los botones de
@@ -130,32 +132,63 @@
       <ul id="hist-lista" class="carros"></ul>
     </section>
 
-    <!-- ===== Indicadores: todo junto, para el dueño ===== -->
-    <section id="indicadores" class="pestana" hidden aria-label="Indicadores">
-      <div class="rangos" role="group" aria-label="Período">
-        <button type="button" data-rango="semana">Esta semana</button>
-        <button type="button" data-rango="mes">Este mes</button>
-        <button type="button" data-rango="todo" aria-pressed="true">Todo</button>
+    <!-- ===== Panel: cuánto entró, cuánto salió y cuánto quedó, para el dueño (js/panel-pantalla.js) ===== -->
+    <section id="panel" class="pestana" hidden aria-label="Panel">
+      <div class="rangos" id="panel-periodos" role="group" aria-label="Período">
+        <button type="button" id="panel-semana">Esta semana</button>
+        <button type="button" id="panel-mes" aria-pressed="true">Este mes</button>
+        <button type="button" id="panel-mes-pasado">El mes pasado</button>
       </div>
+      <p id="panel-vacio" class="vacio" hidden>Todavía no hay plata que contar. Sale sola: lo que entró, cuando entregas un carro con su cobro; lo que salió, cuando una pieza queda terminada o anotas un gasto.</p>
 
-      <div class="tarjetas tres">
-        <div class="tarjeta"><small>En el taller</small><b id="ind-en-taller">0</b></div>
-        <div class="tarjeta"><small>Entregados</small><b id="ind-entregados">0</b></div>
-        <div class="tarjeta"><small>Piezas terminadas</small><b id="ind-terminadas">0</b></div>
-        <div class="tarjeta destacada"><small>Cobrado</small><b id="ind-cobrado">$ 0</b></div>
-        <div class="tarjeta"><small>Pagado a pintores</small><b id="ind-pagado">$ 0</b></div>
-        <div class="tarjeta"><small>Queda</small><b id="ind-margen">$ 0</b></div>
+      <div id="panel-cuentas" class="panel">
+        <div class="tarjetas cifras-plata">
+          <div class="tarjeta"><small>Entró</small><b id="panel-entro">$ 0</b><span id="panel-entregados"></span></div>
+          <div class="tarjeta"><small>Salió</small><b id="panel-salio">$ 0</b><span>pagos, insumos, arriendo</span></div>
+          <div id="panel-quedo" class="tarjeta quedo"><small id="panel-quedo-titulo"></small><b id="panel-quedo-valor">$ 0</b><span id="panel-quedo-detalle"></span></div>
+        </div>
+
+        <div class="bloque semanas">
+          <h2>Entró y salió, semana por semana</h2>
+          <div class="caja-semanas">
+            <div class="semanas-plata">
+              <div id="panel-eje" class="eje" aria-hidden="true"></div>
+              <div id="panel-pares" class="pares" role="group" aria-label="Escoge una semana"><div id="panel-rayas" class="rayas"></div></div>
+            </div>
+            <p class="leyenda"><span><i class="entra"></i>Entró</span><span><i class="sale"></i>Salió</span><span id="panel-mejor" class="mejor"></span></p>
+            <p id="panel-lectura" class="lectura" role="status"></p>
+            <details class="semanas-numeros">
+              <summary>Ver las semanas en números</summary>
+              <table>
+                <thead><tr><th>Semana</th><th>Entró</th><th>Salió</th><th>Quedó</th></tr></thead>
+                <tbody id="panel-numeros"></tbody>
+              </table>
+            </details>
+          </div>
+        </div>
+
+        <div class="bloque en-que">
+          <h2 id="panel-en-que">En qué se fue la plata</h2>
+          <ul id="panel-reparto" class="reparto"></ul>
+          <p id="panel-mecanica" class="ayuda" hidden></p>
+        </div>
+
+        <div class="bloque trabajos">
+          <h2>Trabajos</h2>
+          <div class="tarjetas tres trabajos-plata">
+            <div class="tarjeta"><small id="panel-hechos-titulo">Hechos</small><b id="panel-hechos">0</b></div>
+            <div class="tarjeta"><small>En curso ahora</small><b id="panel-en-curso">0</b></div>
+            <div class="tarjeta"><small>Pendientes ahora</small><b id="panel-pendientes">0</b></div>
+          </div>
+        </div>
+
+        <div class="bloque para-hacer">
+          <h2>Para estar pendiente</h2>
+          <ul id="panel-para-hacer" class="pendientes-plata"></ul>
+          <p id="panel-nada" class="ayuda" hidden>Con lo que está anotado no hay nada pendiente. Aquí salen los cobros, los pagos que se vencen y lo que quedó sin anotar.</p>
+        </div>
       </div>
-      <p id="ind-nota" class="ayuda"></p>
-
-      <h2>Piezas terminadas por semana</h2>
-      <div id="serie-piezas" class="serie" role="img" aria-label="Piezas terminadas por semana"></div>
-      <h2>Cobrado por semana</h2>
-      <div id="serie-cobrado" class="serie" role="img" aria-label="Cobrado por semana"></div>
-
-      <h2>En el taller ahora</h2>
-      <p id="ind-taller-vacio" class="vacio" hidden>No hay carros en el taller.</p>
-      <ul id="ind-taller" class="carros"></ul>
+      <p class="ayuda nota-control">Es el control interno del taller: no es contabilidad ni factura electrónica.</p>
     </section>
 
     <!-- La demostración: un taller inventado, con empleados y carros de ocho

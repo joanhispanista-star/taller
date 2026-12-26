@@ -204,7 +204,7 @@ test('ningún texto del código dice el nombre viejo (los comentarios pueden con
 test('la pantalla de entrada se llama Trabajos en las pestañas y en el camino de vuelta, y ya nadie lee «Garaje»', () => {
   // Desde el 5-dic-2026 la segunda es Gastos. «Vehículos» salió de las pestañas (seis no caben en un celular de
   // 320) y es el botón «Modelos en 3D» de Trabajos: sigue a un toque, y lleva a la misma sección del tablero.
-  const esperadas = ['Trabajos', 'Gastos', 'Empleados', 'Historial', 'Indicadores'];
+  const esperadas = ['Trabajos', 'Gastos', 'Empleados', 'Historial', 'Panel'];
   for (const pagina of CON_LETRERO) assert.deepEqual(pestanasDe(leer(pagina)), esperadas, pagina);
   assert.ok(leer('garaje.html').includes('<a id="modelos-3d" class="boton-modelos" href="tablero.html?p=vehiculos">'), 'los modelos en 3D se abren desde Trabajos');
   assert.ok(sinComentarios(leer('tablero.html')).includes('<h2>Modelos en 3D</h2>'), 'la sección dice cómo se llama, ahora que ninguna pestaña la nombra');

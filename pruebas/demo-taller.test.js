@@ -8,7 +8,8 @@ import assert from 'node:assert/strict';
 import { EMPLEADOS_DEL_TALLER, PLACAS_DE_MUESTRA, carrosDelTaller } from '../js/demo-taller.js';
 import { TARIFA_PIEZA, crearEmpleado } from '../js/garaje.js';
 import { MODELOS, modeloQueLeToca } from '../js/modelos-catalogo.js';
-import { historial, indicadores, nominaSemanal, semanaDe } from '../js/tablero.js';
+import { cuentasDe, semanasDe } from '../js/plata.js';
+import { etiquetaDeSemana, historial, nominaSemanal, semanaDe } from '../js/tablero.js';
 
 // El sábado en que se hicieron los bocetos, y otros días donde las cuentas se podían torcer: el primer medio minuto
 // de un lunes, un lunes antes de abrir, un martes, un domingo por la noche y un año nuevo.
@@ -35,7 +36,9 @@ test('el taller de demostración: 34 carros y 5 empleados, todo marcado «demo»
   assert.ok(entregados.every((c) => c.cobro > 0));
   const abiertos = carros.filter((c) => !c.entregado);
   assert.equal(abiertos.length, 8);
-  assert.ok(abiertos.every((c) => c.cobro === 0));
+  // Los cinco que se están haciendo ya tienen escrito lo que se le va a cobrar al cliente: son los $ 4.150.000 «Por
+  // cobrar» del Panel. A los tres que nadie ha empezado todavía no se les ha puesto precio.
+  assert.deepEqual(abiertos.map((c) => c.cobro), [1150000, 900000, 800000, 750000, 550000, 0, 0, 0]);
 
   // Ninguna pieza se perdió por el camino: son las de la tabla, una por una.
   assert.equal(piezasDe(carros).length, 185);
@@ -62,16 +65,17 @@ test('lo que entró y lo que se pagó cada semana no depende del día en que se 
   for (const ahora of DIAS) {
     const carros = carrosDelTaller(ahora);
     const dicho = ahora.toString();
-    const { serie } = indicadores(carros, { ahora, semanas: 8 });
+    const serie = semanasDe({ carros, gastos: [] }, ahora, 8);
     // De la semana de hace siete a esta.
-    assert.deepEqual(serie.map((s) => s.cobrado), [4600000, 5900000, 4100000, 5200000, 4400000, 6300000, 5400000, 2900000], dicho);
-    assert.deepEqual(serie.map((s) => s.terminadas), [20, 23, 12, 26, 18, 25, 26, 9], dicho);
+    assert.deepEqual(serie.map((s) => s.entro), [4600000, 5900000, 4100000, 5200000, 4400000, 6300000, 5400000, 2900000], dicho);
+    assert.deepEqual(serie.map((s) => s.piezas), [20, 23, 12, 26, 18, 25, 26, 9], dicho);
     const entregas = historial(carros);
     const porSemana = serie.map((s) => entregas.filter((e) => new Date(e.fecha) >= s.semana.inicio && new Date(e.fecha) < s.semana.fin).length);
     assert.deepEqual(porSemana, [3, 4, 3, 3, 3, 4, 4, 2], dicho);
     // Nada antes de esas ocho semanas... y nada después de hoy.
-    assert.equal(serie.reduce((s, x) => s + x.cobrado, 0), indicadores(carros, { ahora }).cobrado, dicho);
-    assert.equal(serie.reduce((s, x) => s + x.terminadas, 0), 159, dicho);
+    const siempre = cuentasDe({ carros, gastos: [] }, { inicio: new Date(0), fin: new Date(2100, 0, 1) });
+    assert.equal(serie.reduce((s, x) => s + x.entro, 0), siempre.entro, dicho);
+    assert.deepEqual([serie.reduce((s, x) => s + x.piezas, 0), siempre.piezas], [159, 159], dicho);
   }
 });
 
@@ -94,18 +98,18 @@ test('ninguna fecha está en el futuro ni en desorden: entró, se pintó, se ent
 test('vistas en la semana del 30-nov-2026, las cuatro semanas de noviembre dan las cuentas del plan', () => {
   const carros = carrosDelTaller(SABADO);
   // Del lunes 2 al domingo 29, y el mes de calendario: dan lo mismo, porque el 1 fue domingo y el 30 no se entregó nada.
-  for (const [desde, hasta] of [[new Date(2026, 10, 2), new Date(2026, 10, 30)], [new Date(2026, 10, 1), new Date(2026, 11, 1)]]) {
-    const n = indicadores(carros, { desde, hasta, ahora: SABADO });
-    assert.equal(n.carros.entregados, 14);
-    assert.equal(n.cobrado, 21300000);
-    assert.equal(n.piezas.terminadas, 95);
-    assert.equal(n.pagado, 95 * TARIFA_PIEZA);
-    assert.equal(n.pagado, 8550000);
+  for (const [inicio, fin] of [[new Date(2026, 10, 2), new Date(2026, 10, 30)], [new Date(2026, 10, 1), new Date(2026, 11, 1)]]) {
+    const n = cuentasDe({ carros, gastos: [] }, { inicio, fin });
+    assert.equal(n.entregados, 14);
+    assert.equal(n.entro, 21300000);
+    assert.equal(n.piezas, 95);
+    assert.equal(n.nomina, 95 * TARIFA_PIEZA);
+    assert.equal(n.nomina, 8550000);
   }
   // Semana por semana, como las pinta la gráfica del boceto: 5,2 + 4,4 + 6,3 + 5,4 millones.
-  const { serie } = indicadores(carros, { ahora: SABADO, semanas: 8 });
-  assert.deepEqual(serie.slice(3, 7).map((s) => s.cobrado), [5200000, 4400000, 6300000, 5400000]);
-  assert.deepEqual(serie.slice(3, 7).map((s) => s.etiqueta), ['2 nov al 8 nov', '9 nov al 15 nov', '16 nov al 22 nov', '23 nov al 29 nov']);
+  const serie = semanasDe({ carros, gastos: [] }, SABADO, 8);
+  assert.deepEqual(serie.slice(3, 7).map((s) => s.entro), [5200000, 4400000, 6300000, 5400000]);
+  assert.deepEqual(serie.slice(3, 7).map((s) => etiquetaDeSemana(s.semana)), ['2 nov al 8 nov', '9 nov al 15 nov', '16 nov al 22 nov', '23 nov al 29 nov']);
 });
 
 test('la nómina de cada semana reparte toda la plata entre los cuatro que pintan y latonean', () => {

@@ -1,5 +1,5 @@
-// Los números del taller (nómina, historial, indicadores), los empleados
-// y la demostración, probados en Node. Las fechas se fijan con un "ahora"
+// Los números del taller (nómina e historial; la plata del dueño está en
+// plata.test.js), los empleados y la demostración, probados en Node. Las fechas se fijan con un "ahora"
 // de referencia: la nómina depende de en qué semana cayó cada pieza, y
 // una prueba que dependa del reloj real falla el lunes siguiente.
 import { test } from 'node:test';
@@ -17,7 +17,6 @@ import {
 import {
   etiquetaDeSemana,
   historial,
-  indicadores,
   inicioDeSemana,
   nominaSemanal,
   pagoDePieza,
@@ -60,7 +59,7 @@ test('pesos escribe los miles con punto y el signo adelante', () => {
   assert.equal(pesos(-45000), '-$ 45.000');
 });
 
-test('pesosCortos cabe encima de una barra: millones con una decimal y coma, miles en «mil»', () => {
+test('pesosCortos cabe al lado de la gráfica: millones con una decimal y coma, miles en «mil»', () => {
   // Las ocho semanas de la demostración: con el número entero se montaban unos sobre otros en un celular.
   assert.deepEqual([4600000, 5900000, 4100000, 5200000, 4400000, 6300000, 5400000, 2900000].map(pesosCortos),
     ['4,6 M', '5,9 M', '4,1 M', '5,2 M', '4,4 M', '6,3 M', '5,4 M', '2,9 M']);
@@ -237,42 +236,6 @@ test('el historial lista los entregados del más reciente al más viejo, con cob
   assert.equal(fa.cobro, 500000);
   assert.equal(fa.pagado, 2 * TARIFA_PIEZA); // el techo con latonería paga igual; el baúl sin hacer no paga
   assert.equal(fa.margen, 500000 - 2 * TARIFA_PIEZA);
-});
-
-test('los indicadores juntan carros, piezas, cobrado, pagado y una serie por semana', () => {
-  const a = crearCarro({ placa: 'aaa111', cobro: 500000, entregado: dia(3) }, dia(9));
-  asignarPintor(a, 'capo', 'carlos');
-  fijarEstado(a, 'capo', 'terminada', dia(8)); // semana pasada
-  asignarPintor(a, 'techo', 'carlos');
-  fijarEstado(a, 'techo', 'terminada', dia(2)); // esta semana
-  const b = crearCarro({ placa: 'bbb222' }, dia(1));
-  fijarEstado(b, 'baul', 'en-proceso', dia(0));
-  fijarEstado(b, 'baul-int', 'pendiente', dia(0));
-  fijarEstado(b, 'bomper-del', 'terminada', dia(0));
-  b.piezas['bomper-del'].trabajo = 'latoneria';
-
-  const ind = indicadores([a, b], { ahora: HOY, semanas: 4 });
-  assert.deepEqual(ind.carros, { entrados: 2, entregados: 1, enTaller: 1, total: 2 });
-  assert.deepEqual(ind.piezas, { pendientes: 1, enProceso: 1, terminadas: 3, latoneria: 1, interior: 1 });
-  assert.equal(ind.cobrado, 500000);
-  assert.equal(ind.pagado, 3 * TARIFA_PIEZA); // las tres terminadas, la de latonería incluida
-  assert.equal(ind.margen, 500000 - 3 * TARIFA_PIEZA);
-  assert.equal(ind.porDefinir, undefined);
-  assert.equal(ind.enTaller[0].placa, 'BBB222');
-  assert.equal(ind.serie.length, 4);
-  const [, , pasada, actual] = ind.serie;
-  assert.equal(pasada.etiqueta, '5 oct al 11 oct');
-  assert.equal(pasada.terminadas, 1);
-  assert.equal(pasada.pagado, TARIFA_PIEZA);
-  assert.equal(pasada.cobrado, 0);
-  assert.equal(actual.terminadas, 2);
-  assert.equal(actual.cobrado, 500000);
-
-  // Con rango: solo lo que cae adentro.
-  const soloEstaSemana = indicadores([a, b], { ahora: HOY, desde: semanaDe(HOY).inicio, semanas: 1 });
-  assert.equal(soloEstaSemana.carros.entregados, 1);
-  assert.equal(soloEstaSemana.carros.entrados, 1);
-  assert.equal(soloEstaSemana.piezas.terminadas, 2);
 });
 
 test('la demostración trae carros de marcas y colores distintos, entregados y en taller, y empleados con piezas', () => {

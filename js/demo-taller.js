@@ -80,17 +80,18 @@ const ENTREGADOS_ESTA_SEMANA = [
 ];
 
 // Los que están en el taller. `entraHace`: hace cuántos días entró. Cada pieza dice cómo va: :P pendiente, :E1 en
-// proceso desde hace un día, :T2 terminada hace dos.
+// proceso desde hace un día, :T2 terminada hace dos. `cobro`: lo que se le va a cobrar al cliente. Lo traen los cinco que
+// se están haciendo, y suman los $ 4.150.000 «Por cobrar» del Panel; a los pendientes nadie les ha puesto precio.
 //
 // `muestra`: es el carro que abre «Ver en 3D» en la pestaña Vehículos para el modelo de su línea (demo.js,
 // carroDeMuestra). Sus piezas están del lado que se ve al abrir el 3D (el izquierdo y el frente): antes estaban del
 // derecho, y el carro abría sin una sola pieza de color a la vista.
 const EN_EL_TALLER = [
-  { placa: 'DEM006', marca: 'Chevrolet', linea: 'Captiva (nueva)', version: 'LT 2020', color: '', entraHace: 5, muestra: true, piezas: 'capo:C:T1 bomper-del:C:E1 guardafango-del-izq:C:E1 puerta-del-izq:Y:E0 puerta-tras-izq:Y:P costado-izq:C:P' },
-  { placa: 'DEM007', marca: 'Renault', linea: 'Logan II', version: 'Intens 2020', color: '', entraHace: 4, muestra: true, piezas: 'bomper-del:Y:T2 capo:Y:T1 guardafango-del-izq:Y:E0 puerta-del-izq:-+:E1 espejo-izq:-:P' },
-  { placa: 'DEM008', marca: 'Chevrolet', linea: 'Spark GT', version: '2014', color: '', entraHace: 3, muestra: true, piezas: 'puerta-del-izq:C:T2 puerta-tras-izq:C:T1 costado-izq:C:T1 estribo-izq:C:T0 guardafango-del-izq:C:E0' },
-  { placa: 'DEM003', marca: 'Mazda', linea: 'CX-30', version: '2021', color: '#6d7278', entraHace: 2, piezas: 'puerta-del-izq:A+:E1 costado-izq:A+:P techo:C:P capo:C:P' },
-  { placa: 'DEM004', marca: 'Toyota', linea: 'Hilux (AN120) doble cabina', version: '2018', color: '#1b1d21', entraHace: 1, piezas: 'baul:W+:E0 costado-izq:-:P bomper-tras:-:P' },
+  { placa: 'DEM006', marca: 'Chevrolet', linea: 'Captiva (nueva)', version: 'LT 2020', color: '', entraHace: 5, muestra: true, cobro: 1150000, piezas: 'capo:C:T1 bomper-del:C:E1 guardafango-del-izq:C:E1 puerta-del-izq:Y:E0 puerta-tras-izq:Y:P costado-izq:C:P' },
+  { placa: 'DEM007', marca: 'Renault', linea: 'Logan II', version: 'Intens 2020', color: '', entraHace: 4, muestra: true, cobro: 900000, piezas: 'bomper-del:Y:T2 capo:Y:T1 guardafango-del-izq:Y:E0 puerta-del-izq:-+:E1 espejo-izq:-:P' },
+  { placa: 'DEM008', marca: 'Chevrolet', linea: 'Spark GT', version: '2014', color: '', entraHace: 3, muestra: true, cobro: 800000, piezas: 'puerta-del-izq:C:T2 puerta-tras-izq:C:T1 costado-izq:C:T1 estribo-izq:C:T0 guardafango-del-izq:C:E0' },
+  { placa: 'DEM003', marca: 'Mazda', linea: 'CX-30', version: '2021', color: '#6d7278', entraHace: 2, cobro: 750000, piezas: 'puerta-del-izq:A+:E1 costado-izq:A+:P techo:C:P capo:C:P' },
+  { placa: 'DEM004', marca: 'Toyota', linea: 'Hilux (AN120) doble cabina', version: '2018', color: '#1b1d21', entraHace: 1, cobro: 550000, piezas: 'baul:W+:E0 costado-izq:-:P bomper-tras:-:P' },
   // Los pendientes: entraron y nadie ha empezado. Uno ya tiene a quién, otro a medias y otro a nadie.
   { placa: 'DEM034', marca: 'Renault', linea: 'Duster I', version: '2016', color: '#6b1f2a', entraHace: 1, piezas: 'capo:C:P techo:C:P puerta-del-izq:A+:P puerta-tras-izq:A+:P' },
   { placa: 'DEM032', marca: 'Renault', linea: 'Logan II', version: '2022', color: '#f2f2f0', entraHace: 0, piezas: 'guardafango-del-der:W+:P puerta-del-der:Y:P bomper-del:Y:P' },
@@ -205,7 +206,7 @@ function carroEnElTaller(c, ahora, lunes) {
     if (desde.getTime() > ultimo.getTime()) ultimo = desde;
     lasPiezas[p.id] = { estado: p.como === 'T' ? 'terminada' : p.como === 'E' ? 'en-proceso' : 'pendiente', desde: iso(desde), trabajo: p.trabajo, pintor: p.pintor };
   });
-  return crearCarro({ placa: c.placa, ...ficha(c.marca, c.linea), version: c.version, color: c.color, cobro: 0, demo: true, creado: iso(entro), actualizado: iso(ultimo), piezas: lasPiezas });
+  return crearCarro({ placa: c.placa, ...ficha(c.marca, c.linea), version: c.version, color: c.color, cobro: c.cobro || 0, demo: true, creado: iso(entro), actualizado: iso(ultimo), piezas: lasPiezas });
 }
 
 // Los carros de la demostración, del que entró hace más tiempo al más nuevo.

@@ -181,7 +181,7 @@ export function crearCarro(datos = {}, ahora = new Date().toISOString()) {
     color: limpiarColor(datos.color),
     medidas: limpiarMedidas(datos.medidas),
     // Lo que se le cobró al cliente por este carro (pesos), y cuándo se le
-    // entregó: con eso el historial y los indicadores tienen con qué contar.
+    // entregó: con eso el historial y el Panel tienen con qué contar.
     cobro: limpiarPesos(datos.cobro),
     entregado: fechaValida(datos.entregado) || '',
     // Un carro de demostración se ve igual pero se puede quitar en bloque.

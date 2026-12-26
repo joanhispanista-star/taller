@@ -346,13 +346,18 @@ const nodo = (clave) => {
   return nodos.get(clave);
 };
 const espera = (ms = 30) => new Promise((listo) => setTimeout(listo, ms));
+// Espera a que pase algo, y no un rato fijo: con el PC ocupado, 60 ms no alcanzaban y la prueba fallaba sola. Si en cinco
+// segundos no pasó, sigue: el assert de después dice qué faltó.
+async function hasta(yaPaso) {
+  for (let i = 0; i < 500 && !yaPaso(); i += 1) await espera(10);
+}
 
 function ponerPagina(url, guardado) {
   globalThis.window = globalThis;
   globalThis.document = {
     getElementById: nodo,
     querySelector: nodo,
-    querySelectorAll: (selector) => (selector === '.pestana' ? ['vehiculos', 'empleados', 'historial', 'indicadores'].map(nodo) : []),
+    querySelectorAll: (selector) => (selector === '.pestana' ? ['vehiculos', 'empleados', 'historial', 'panel'].map(nodo) : []),
     createElement: (etiqueta) => new Nodo(etiqueta),
     title: '',
   };
@@ -450,12 +455,15 @@ test('"Cargar el resto" no pisa lo que se marcó en DEM006, ni vuelve a cargar l
 test('el carro de muestra que nadie tocó recibe a sus pintores al cargar la demostración, y conserva lo que le pusieron en la ficha', async () => {
   const almacen = await nuevoAlmacen();
   await asegurarCarroDeMuestra(almacen, CAPTIVA, HOY);
+  // Llegó solo a ver el 3D: en un taller de verdad no puede traer un cobro inventado, que el Panel lo daría «por cobrar».
+  assert.equal((await almacen.obtener('DEM006')).cobro, 0);
   // Cambiarle el color o la versión en la ficha no es marcarle piezas: se pone al día y eso se queda.
   await almacen.guardar({ ...(await almacen.obtener('DEM006')), color: '#b8232a', version: 'Premier' });
   assert.deepEqual(await cargarDemo(almacen, HOY), { carros: 33, empleados: 5, puestosAlDia: 1, gastos: gastosDelTaller(HOY).length, locales: 2 });
   const dem = await almacen.obtener('DEM006');
   assert.deepEqual(dem.piezas, carrosDemo(HOY).find((c) => c.placa === 'DEM006').piezas);
   assert.ok(Object.values(dem.piezas).every((p) => p.pintor));
+  assert.equal(dem.cobro, 1150000, 'y su cobro, como los demás que se están haciendo');
   assert.equal(dem.color, '#b8232a');
   assert.equal(dem.version, 'Premier');
   assert.equal(dem.demo, true);
@@ -539,14 +547,14 @@ test('"Usar en un carro" lista los carros del taller (no los de demostración) y
   const caja = tarjeta.buscar((n) => n.className === 'usar-en');
   assert.equal(caja.hidden, true);
   boton('Usar en un carro').click();
-  await espera(60);
+  await hasta(() => caja.texto);
   assert.equal(caja.hidden, false);
   assert.match(caja.texto, /Le pone la línea «Chevrolet Captiva \(nueva\)» con su carrocería y sus medidas\. Las piezas marcadas y el color se quedan\./);
   assert.equal(caja.buscar((n) => n.tagName === 'BUTTON' && n.textContent.startsWith('DEM006')), null, 'los de demostración no');
   const opcion = caja.buscar((n) => n.tagName === 'BUTTON' && n.textContent.startsWith('JPX248'));
   assert.equal(opcion.textContent, 'JPX248 · Chevrolet Captiva');
   opcion.click();
-  await espera(60);
+  await hasta(() => location.href === 'index.html?placa=JPX248');
   assert.equal(location.href, 'index.html?placa=JPX248');
   const nuevo = await almacen.obtener('JPX248');
   assert.equal(modeloQueLeToca(nuevo), CAPTIVA, 'con "Chevrolet Captiva" escrito, la receta vieja dejaba la carrocería de cajas');
@@ -567,7 +575,7 @@ test('del enlace de prueba con un JPX248 que en este teléfono no está: dice po
   const crear = caja.buscar((n) => n.tagName === 'BUTTON' && n.textContent === 'Crear JPX248 como Chevrolet Captiva (nueva)');
   assert.ok(crear);
   crear.click();
-  await espera(60);
+  await hasta(() => location.href === 'index.html?placa=JPX248');
   assert.equal(location.href, 'index.html?placa=JPX248');
   assert.equal(modeloQueLeToca(await almacen.obtener('JPX248')), CAPTIVA);
 });
@@ -598,7 +606,7 @@ test('los números son los del taller o los de la demostración, nunca los dos s
   // Solo la demostración: son sus números, y se dice que son inventados.
   const sola = numerosDeQuien(demo, gente);
   assert.deepEqual(resumen(sola), ['demo', false, 34, 5, true]);
-  assert.equal(sola.nota, 'Estos números son de la demostración: carros y empleados inventados.');
+  assert.equal(sola.nota, 'Estos números son de la demostración: carros, empleados y gastos inventados.');
   // De los dos: se escoge, y mientras nadie escoja, lo del taller.
   const delTaller = numerosDeQuien([real, ...demo], [marta, ...gente]);
   assert.deepEqual(resumen(delTaller), ['real', true, 1, 1, false]);
@@ -638,7 +646,7 @@ test('en el tablero: con carros del taller y la demostración, el interruptor di
   assert.equal(nodo('vistas').hidden, false);
   assert.deepEqual(oprimidos(), ['false', 'true']);
   assert.equal(nodo('vista-nota').hidden, false);
-  assert.equal(nodo('vista-nota').textContent, 'Estos números son de la demostración: carros y empleados inventados.');
+  assert.equal(nodo('vista-nota').textContent, 'Estos números son de la demostración: carros, empleados y gastos inventados.');
   assert.deepEqual(historial(), ['26', '$ 38.800.000'], 'los 900.000 del carro de verdad no están sumados');
 
   // De vuelta a lo del taller: el carro de verdad, solo.
@@ -648,12 +656,13 @@ test('en el tablero: con carros del taller y la demostración, el interruptor di
   assert.equal(nodo('vista-nota').hidden, true);
   assert.deepEqual(historial(), ['1', '$ 900.000']);
 
-  // Indicadores cuenta igual, y la nómina también.
-  await window.__tablero.mostrar('indicadores');
-  assert.deepEqual([nodo('ind-en-taller').textContent, nodo('ind-entregados').textContent, nodo('ind-cobrado').textContent], ['0', '1', '$ 900.000']);
+  // El Panel cuenta igual (lo suyo está en panel-pantalla.test.js), y la nómina también.
+  await window.__tablero.mostrar('panel');
+  nodo('panel-semana').click();
+  assert.deepEqual([nodo('panel-entregados').textContent, nodo('panel-entro').textContent], ['1 carro entregado', '$ 900.000']);
   nodo('vista-demo').click();
   await espera(60);
-  assert.deepEqual([nodo('ind-en-taller').textContent, nodo('ind-entregados').textContent, nodo('ind-cobrado').textContent], ['8', '26', '$ 38.800.000']);
+  assert.deepEqual([nodo('panel-entregados').textContent, nodo('panel-entro').textContent], ['2 carros entregados', '$ 2.900.000']);
   await window.__tablero.mostrar('empleados');
   assert.equal(nodo('nomina').children.length, 5, 'los cinco de la demostración');
   assert.equal(nodo('nomina-vacia').hidden, true);
@@ -684,14 +693,14 @@ test('en el tablero: con carros del taller y la demostración, el interruptor di
 
 test('en el tablero: con solo la demostración no hay interruptor, pero sí la nota de que los números son inventados', async (t) => {
   t.mock.method(console, 'warn', () => {});
-  await tableroCon('http://x/taller/tablero.html?p=indicadores', [], 'solo-demo');
+  await tableroCon('http://x/taller/tablero.html?p=historial', [], 'solo-demo');
   assert.equal(nodo('vistas').hidden, true);
   assert.equal(nodo('vista-nota').hidden, true);
   nodo('demo-boton').click();
   await espera(500);
   assert.equal(nodo('vistas').hidden, true, 'no hay nada del taller entre lo que escoger');
   assert.equal(nodo('vista-nota').hidden, false);
-  assert.equal(nodo('ind-entregados').textContent, '26');
+  assert.equal(nodo('hist-carros').textContent, '26');
   // Se agrega un empleado de verdad: los números pasan a ser los del taller, que es donde está él.
   await window.__tablero.mostrar('empleados');
   nodo('empleado-nombre').value = 'Marta Díaz';

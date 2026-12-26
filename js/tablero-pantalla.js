@@ -1,10 +1,10 @@
 // La pantalla del tablero: cuatro pestañas sobre el mismo registro. Vehículos
 // (los modelos que la app ya trae en 3D), Empleados (la nómina de la semana),
-// Historial (los carros entregados y lo que se cobró) e Indicadores (todo
-// junto, para el dueño). Los números los calcula tablero.js (puro y
-// probado); aquí solo se lee el almacén y se pinta. Sin Three.js: esta
-// pantalla tiene que abrir al instante.
-import { NOMBRE_ROL, TARIFA_PIEZA, abrirAlmacen, crearCarro, fechaCorta, mensajeParaLaPantalla, nombreCompletoDelCarro, resumen, serializarCarro } from './garaje.js';
+// Historial (los carros entregados y lo que se cobró) y Panel (cuánto entró,
+// cuánto salió y cuánto quedó, para el dueño: panel-pantalla.js). Los números
+// los calculan tablero.js y plata.js (puros y probados); aquí solo se lee el
+// almacén y se pinta. Sin Three.js: esta pantalla tiene que abrir al instante.
+import { NOMBRE_ROL, abrirAlmacen, crearCarro, fechaCorta, mensajeParaLaPantalla, nombreCompletoDelCarro, serializarCarro } from './garaje.js';
 import { CARROCERIAS, nombreDePiezaEn, normalizarCarroceria } from './carrocerias.js';
 import { datosDeEntrada, entradaDe } from './catalogo.js';
 import { CATALOGO } from './catalogo-carros.js';
@@ -12,7 +12,8 @@ import { nombreDeColor } from './color-foto.js';
 import { CLAVE_GUARDADO, normalizarPlaca } from './estado.js';
 import { tituloDePagina } from './marca.js';
 import { MODELOS, MODELOS_EN_OBRA, anosDelModelo, colorQueSeVe, datosParaUsarModelo, modeloParecido, modeloQueLeToca, partesDelCredito, textosDeLaTarjeta } from './modelos-catalogo.js';
-import { etiquetaDeSemana, historial, indicadores, nominaSemanal, pesos, pesosCortos, semanaDe } from './tablero.js';
+import { crearPanel } from './panel-pantalla.js';
+import { etiquetaDeSemana, historial, nominaSemanal, pesos, semanaDe } from './tablero.js';
 import { PREGUNTA_AL_PONER_AL_DIA, PREGUNTA_AL_QUITAR, actualizarLaDemostracion, asegurarCarroDeMuestra, cargarDemo, carroDeMuestra, estadoDemo, numerosDeQuien, ofertaDeLaDemo, quitarLaDemostracion } from './demo.js';
 import { porQueNoSeVeria } from './enlace-prueba.js';
 
@@ -46,19 +47,6 @@ const ui = {
   histCobrado: $('hist-cobrado'),
   histVacio: $('hist-vacio'),
   histLista: $('hist-lista'),
-  // Indicadores
-  rangos: document.querySelector('#indicadores .rangos'),
-  indEnTaller: $('ind-en-taller'),
-  indEntregados: $('ind-entregados'),
-  indTerminadas: $('ind-terminadas'),
-  indCobrado: $('ind-cobrado'),
-  indPagado: $('ind-pagado'),
-  indMargen: $('ind-margen'),
-  indNota: $('ind-nota'),
-  seriePiezas: $('serie-piezas'),
-  serieCobrado: $('serie-cobrado'),
-  indTallerVacio: $('ind-taller-vacio'),
-  indTaller: $('ind-taller'),
   // Demo
   demo: $('demo'),
   demoTexto: $('demo-texto'),
@@ -71,15 +59,18 @@ const ui = {
   vistaNota: $('vista-nota'),
 };
 
-const PESTANAS = ['vehiculos', 'empleados', 'historial', 'indicadores'];
+const PESTANAS = ['vehiculos', 'empleados', 'historial', 'panel'];
 // «Modelos en 3D»: la sección se sigue llamando `vehiculos` (y su enlace, ?p=vehiculos), pero en pantalla dejó de
 // ser la pestaña «Vehículos» el 5-dic-2026: se llega desde el botón de Trabajos.
-const TITULOS = { vehiculos: 'Modelos en 3D', empleados: 'Empleados', historial: 'Historial', indicadores: 'Indicadores' };
+const TITULOS = { vehiculos: 'Modelos en 3D', empleados: 'Empleados', historial: 'Historial', panel: 'Panel' };
+const panel = crearPanel();
 
 let almacen = null;
 let carros = [];
 let empleados = [];
-// De quién son los números de Empleados, Historial e Indicadores: lo del taller o lo de la demostración, nunca sumados
+let gastos = [];
+let locales = [];
+// De quién son los números de Empleados, Historial y Panel: lo del taller o lo de la demostración, nunca sumados
 // (demo.js, numerosDeQuien). `preferida` es lo que la persona escogió, y dura lo que dure la visita (sessionStorage):
 // mañana la app abre otra vez en lo del taller, para que nadie lea como suya la plata inventada.
 const CLAVE_VISTA = 'taller-pintura:vista';
@@ -92,7 +83,6 @@ try {
 let numeros = numerosDeQuien([], [], preferida);
 let pestana = 'empleados';
 let desplazamiento = 0; // semanas respecto a la actual (0 = esta, -1 = la pasada)
-let rango = 'todo';
 
 function avisar(texto) {
   ui.aviso.textContent = texto;
@@ -125,6 +115,8 @@ function descripcionDe(carro) {
 // ---------- Pestañas ----------
 
 function mostrar(nombre) {
+  // Hasta el 25-dic-2026 el Panel era «Indicadores»: quien guardó ese enlace llega al Panel.
+  if (nombre === 'indicadores') nombre = 'panel';
   pestana = PESTANAS.includes(nombre) ? nombre : 'empleados';
   for (const seccion of document.querySelectorAll('.pestana')) seccion.hidden = seccion.id !== pestana;
   for (const a of ui.pestanas.querySelectorAll('a')) {
@@ -553,105 +545,6 @@ function filaHistorial(f) {
   return li;
 }
 
-// ---------- Indicadores ----------
-
-function rangoActual() {
-  const ahora = new Date();
-  if (rango === 'semana') return { desde: semanaDe(ahora).inicio };
-  if (rango === 'mes') return { desde: new Date(ahora.getFullYear(), ahora.getMonth(), 1) };
-  return {};
-}
-
-const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-
-function pintarIndicadores() {
-  const { desde } = rangoActual();
-  const ind = indicadores(numeros.carros, { desde, semanas: 8 });
-  ui.indEnTaller.textContent = String(ind.carros.enTaller);
-  ui.indEntregados.textContent = String(ind.carros.entregados);
-  ui.indTerminadas.textContent = String(ind.piezas.terminadas);
-  ui.indCobrado.textContent = pesos(ind.cobrado);
-  ui.indPagado.textContent = pesos(ind.pagado);
-  ui.indMargen.textContent = pesos(ind.margen);
-
-  const partes = [];
-  if (desde) {
-    partes.push(
-      'Entregas, piezas terminadas y plata desde el ' + desde.getDate() + ' de ' + MESES_LARGOS[desde.getMonth()] + '; los carros en el taller se cuentan siempre.',
-    );
-  } else {
-    partes.push('Todo lo registrado.');
-  }
-  partes.push(ind.piezas.enProceso + ' en proceso y ' + ind.piezas.pendientes + (ind.piezas.pendientes === 1 ? ' pendiente' : ' pendientes') + ' en el taller.');
-  partes.push('"Pagado a pintores" es cada pieza terminada a ' + pesos(TARIFA_PIEZA) + ', latonería e interior incluidos. "Queda" no descuenta materiales.');
-  ui.indNota.textContent = partes.join(' ');
-
-  pintarSerie(ui.seriePiezas, ind.serie, (s) => s.terminadas, (n) => String(n));
-  pintarSerie(ui.serieCobrado, ind.serie, (s) => s.cobrado, pesosCortos, pesos);
-
-  ui.indTallerVacio.hidden = ind.enTaller.length > 0;
-  ui.indTaller.replaceChildren(...ind.enTaller.map(filaEnTaller));
-}
-
-// Barras a mano (sin librería): ocho columnas, alto proporcional al máximo. `formato` es lo que se lee encima de la
-// barra, y tiene que caber en el ancho de una columna de celular; `completo`, lo que dice al dejar el dedo encima.
-function pintarSerie(contenedor, serie, valorDe, formato, completo = formato) {
-  const max = Math.max(1, ...serie.map(valorDe));
-  contenedor.replaceChildren(
-    ...serie.map((s) => {
-      const valor = valorDe(s);
-      const columna = elemento('div', 'columna' + (valor === 0 ? ' vacia' : ''));
-      columna.title = s.etiqueta + ': ' + completo(valor);
-      const cifra = elemento('b', '', formato(valor));
-      // El alto sale de repartir el sitio libre de la columna entre el hueco de arriba y la barra (css/estilos.css,
-      // `.columna .barra`): así 4,6 millones mide de verdad el 73 % de 6,3, con la cifra encima de su barra.
-      const parte = valor / max;
-      const hueco = elemento('span', 'hueco');
-      hueco.style.flexGrow = String(1 - parte);
-      const barra = elemento('div', 'barra');
-      barra.style.flexGrow = String(parte);
-      const inicio = s.semana.inicio;
-      const etiqueta = elemento('small', '', inicio.getDate() + ' ' + MESES[inicio.getMonth()]);
-      columna.append(hueco, cifra, barra, etiqueta);
-      return columna;
-    }),
-  );
-}
-
-function filaEnTaller(carro) {
-  const li = elemento('li');
-  const enlace = elemento('a', 'carro');
-  enlace.href = enlaceAlVisor(carro.placa);
-  const placa = elemento('strong', '', carro.placa);
-  if (carro.demo) placa.append(' ', insigniaDemo());
-  const fecha = elemento('time', '', fechaCorta(carro.actualizado));
-  fecha.dateTime = carro.actualizado;
-  const descripcion = elemento('span', 'carro-marca', descripcionDe(carro));
-  const cuentas = elemento('div', 'cuentas');
-  const r = resumen(carro);
-  if (r.total === 0) cuentas.textContent = 'Sin piezas marcadas';
-  else {
-    cuentas.append(
-      cuenta('pendiente', r.pendientes, 'pendiente', 'pendientes'),
-      cuenta('en-proceso', r.enProceso, 'en proceso', 'en proceso'),
-      cuenta('terminada', r.terminadas, 'terminada', 'terminadas'),
-    );
-    if (r.latoneria) cuentas.append(elemento('span', 'cuenta cuenta-latoneria', r.latoneria + ' con latonería'));
-  }
-  enlace.append(cuadroColor(carro), placa, fecha, descripcion, cuentas);
-  li.append(enlace);
-  return li;
-}
-
-ui.rangos.addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-rango]');
-  if (!b) return;
-  rango = b.dataset.rango;
-  for (const otro of ui.rangos.querySelectorAll('button')) otro.setAttribute('aria-pressed', String(otro === b));
-  pintarIndicadores();
-});
-
 // ---------- De quién son los números ----------
 
 function preferir(cual) {
@@ -661,7 +554,7 @@ function preferir(cual) {
   } catch {
     // Sin almacenamiento dura hasta que se cierre la página.
   }
-  numeros = numerosDeQuien(carros, empleados, preferida);
+  numeros = numerosDeQuien(carros, empleados, preferida, { gastos, locales });
 }
 
 // El interruptor «Del taller · Demostración» solo sale cuando hay de los dos. Con solo la demostración sale la nota
@@ -735,7 +628,9 @@ async function cargar() {
   if (!almacen) return;
   carros = await almacen.listar();
   empleados = await almacen.listarEmpleados();
-  numeros = numerosDeQuien(carros, empleados, preferida);
+  gastos = await almacen.listarGastos();
+  locales = await almacen.listarLocales();
+  numeros = numerosDeQuien(carros, empleados, preferida, { gastos, locales });
 }
 
 async function pintar() {
@@ -743,7 +638,7 @@ async function pintar() {
   if (pestana === 'vehiculos') pintarVehiculos();
   else if (pestana === 'empleados') pintarEmpleados();
   else if (pestana === 'historial') pintarHistorial();
-  else pintarIndicadores();
+  else panel.pintar(numeros);
   await pintarDemo();
 }
 
@@ -751,6 +646,10 @@ async function recargar() {
   await cargar();
   await pintar();
 }
+
+// Los avisos del Panel mandan a otra pantalla a arreglar algo. Al devolverse con «atrás», el navegador muestra esta
+// página como la tenía guardada, con la plata de antes: se lee todo otra vez.
+globalThis.addEventListener?.('pageshow', (e) => (e.persisted ? recargar() : undefined));
 
 async function arrancar() {
   try {

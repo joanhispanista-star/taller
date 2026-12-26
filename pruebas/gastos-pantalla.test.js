@@ -79,7 +79,7 @@ test('gastos.html: dice que no es contabilidad, y el recibo se puede tomar o esc
   assert.deepEqual(documento.raiz.todos((x) => x.getAttribute('required') !== null), []);
   // Las tres páginas con letrero traen las mismas cinco pestañas, y aquí la de Gastos es la que está puesta.
   const pestanas = documento.raiz.buscar((x) => x.tagName === 'NAV').children;
-  assert.deepEqual(pestanas.map((a) => a.textContent), ['Trabajos', 'Gastos', 'Empleados', 'Historial', 'Indicadores']);
+  assert.deepEqual(pestanas.map((a) => a.textContent), ['Trabajos', 'Gastos', 'Empleados', 'Historial', 'Panel']);
   assert.deepEqual(pestanas.filter((a) => a.getAttribute('aria-current') === 'page').map((a) => a.textContent), ['Gastos']);
 });
 

@@ -1,5 +1,5 @@
 // Los carros, los empleados y los gastos de demostración: para ver Trabajos, la
-// nómina, el historial, los indicadores y los gastos con algo adentro antes de
+// nómina, el historial, los gastos y el Panel con algo adentro antes de
 // que el taller los llene. Todo lo que se crea lleva `demo: true` y se quita en
 // bloque; lo real nunca se toca. Qué carros y qué empleados son, con sus fechas
 // y sus cuentas, está en demo-taller.js, y los gastos (locales, compras,
@@ -29,11 +29,11 @@ export function empleadosDemo(ahora = new Date()) {
 // El carro de muestra como llega solo a un taller de verdad con «Ver en 3D»: las mismas piezas, sin pintores y sin
 // nada terminado. Los pintores de la demostración allá no existen: con uno de ellos en una pieza, su menú solo
 // ofrecía a los pintores reales, y una terminada salía «sin pintor» pidiendo que se la asignaran a uno de ellos
-// (revisión del 9-nov-2026).
+// (revisión del 9-nov-2026). Y sin cobro: es un carro para mirar, no una plata por cobrar.
 function soloParaVer(carro) {
   const piezas = {};
   for (const [id, p] of Object.entries(carro.piezas)) piezas[id] = { ...p, estado: p.estado === 'terminada' ? 'en-proceso' : p.estado, pintor: '' };
-  return crearCarro({ ...carro, piezas });
+  return crearCarro({ ...carro, piezas, cobro: 0 });
 }
 
 // Qué piezas tiene un carro, en qué va cada una y con qué trabajo, sin fechas ni pintores: para comparar dos carros.
@@ -76,8 +76,8 @@ export async function cargarDemo(almacen, ahora = new Date()) {
     const guardado = await almacen.obtener(carro.placa);
     if (guardado) {
       if (!PLACAS_DE_MUESTRA.includes(carro.placa) || !sigueDeMuestra(guardado, soloParaVer(carro))) continue;
-      // Le cambian las piezas y el día en que entró, nada más: el color o la versión que le hayan puesto en la ficha se quedan.
-      await almacen.guardar({ ...guardado, piezas: carro.piezas, creado: carro.creado }, carro.actualizado);
+      // Le cambian las piezas, el cobro y el día en que entró, nada más: el color o la versión que le hayan puesto en la ficha se quedan.
+      await almacen.guardar({ ...guardado, piezas: carro.piezas, cobro: carro.cobro, creado: carro.creado }, carro.actualizado);
       puestosAlDia += 1;
       continue;
     }
@@ -285,7 +285,7 @@ export async function actualizarLaDemostracion(almacen, opciones = {}, ahora = n
 
 // ---- De quién son los números ----
 
-// Lo que cuentan Empleados, Historial e Indicadores: lo del taller o lo de la demostración, nunca las dos cosas
+// Lo que cuentan Empleados, Historial, Gastos y el Panel: lo del taller o lo de la demostración, nunca las dos cosas
 // sumadas. La demostración trae 26 carros entregados y $ 38.800.000 cobrados: sumados a lo de un taller de verdad, el
 // dueño leería plata que nunca entró (5-dic-2026). Trabajos sí lista los dos juntos, con la marca «demo» en cada
 // fila: eso lo decidió Joan el 15-oct, y una lista con marcas no suma nada.
@@ -295,8 +295,9 @@ export async function actualizarLaDemostracion(almacen, opciones = {}, ahora = n
 // - sin demostración que contar, son los del taller. Un carro de muestra de «Ver en 3D» solo, sin nada terminado ni
 //   entregado, no es una demostración que contar: en un taller con carros de verdad no entra en ninguna cuenta.
 //
-// Los gastos y los locales (fase 3) entran en la misma decisión y salen partidos igual: la pantalla Gastos y el Panel
-// los pasan en `otros`; Empleados, Historial e Indicadores no los cuentan y no los pasan.
+// Los gastos y los locales (fase 3) entran en la misma decisión y salen partidos igual. Los pasan todas las pantallas,
+// también las que no los cuentan: si no, con un solo recibo de verdad el Panel hablaría del taller y el Historial de la
+// demostración, con el mismo interruptor encima.
 export function numerosDeQuien(carros, empleados, preferida = 'real', { gastos = [], locales = [] } = {}) {
   const hayReal = [carros, empleados, gastos, locales].some((lista) => lista.some((x) => !x.demo));
   const hayDemo = [carros, empleados, gastos, locales].some((lista) => lista.some((x) => x.demo));
@@ -311,7 +312,7 @@ export function numerosDeQuien(carros, empleados, preferida = 'real', { gastos =
     empleados: empleados.filter(suyo),
     gastos: gastos.filter(suyo),
     locales: locales.filter(suyo),
-    nota: vista === 'demo' ? 'Estos números son de la demostración: carros y empleados inventados.' : '',
+    nota: vista === 'demo' ? 'Estos números son de la demostración: carros, empleados y gastos inventados.' : '',
   };
 }
 
