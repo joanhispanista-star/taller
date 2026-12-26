@@ -351,6 +351,9 @@ const espera = (ms = 30) => new Promise((listo) => setTimeout(listo, ms));
 async function hasta(yaPaso) {
   for (let i = 0; i < 500 && !yaPaso(); i += 1) await espera(10);
 }
+// Cargar o quitar la demostración apaga su botón y lo vuelve a prender al terminar, salga bien o mal. Con 19 pruebas corriendo
+// a la vez, cargarla pasó de medio segundo 91 de 228 veces, y quitarla 4: esperar 500 ms fijos fallaba solo (25-dic-2026).
+const terminaLaDemo = () => hasta(() => !nodo('demo-boton').disabled);
 
 function ponerPagina(url, guardado) {
   globalThis.window = globalThis;
@@ -404,7 +407,7 @@ test('la pestaña Vehículos: una tarjeta por modelo, sin "Los que siguen", y "V
   assert.equal(nodo('demo-boton').textContent, 'Cargar demostración');
 
   tarjetas[0].buscar((n) => n.tagName === 'BUTTON' && n.textContent === 'Ver en 3D').click();
-  await espera(60);
+  await hasta(() => location.href === 'index.html?placa=DEM006');
   assert.equal(location.href, 'index.html?placa=DEM006');
   const almacen = window.__tablero.almacen;
   assert.deepEqual((await almacen.listar()).map((c) => c.placa), ['DEM006']);
@@ -427,7 +430,7 @@ test('sin registro, "Ver en 3D" deja DEM006 de borrador, que es de donde lee el 
   assert.equal(window.__tablero.almacen, null);
   assert.equal(nodo('demo').hidden, true);
   nodo('vehiculos-lista').children[0].buscar((n) => n.tagName === 'BUTTON' && n.textContent === 'Ver en 3D').click();
-  await espera(30);
+  await hasta(() => location.href === 'index.html?placa=DEM006');
   assert.equal(location.href, 'index.html?placa=DEM006');
   const borrador = deserializarCarro(guardado.get(CLAVE_GUARDADO));
   assert.equal(borrador.placa, 'DEM006');
@@ -521,8 +524,9 @@ async function tableroCon(url, carros, sufijo) {
   globalThis.indexedDB = fabrica;
   await import('../js/tablero-pantalla.js?' + sufijo);
   await window.__tablero.listo;
-  await espera(60);
   const tarjeta = nodo('vehiculos-lista').children[0];
+  // Con una placa en el enlace, la lista de carros se abre sola y se llena un momento después.
+  if (url.includes('placa=')) await hasta(() => tarjeta.buscar((n) => n.className === 'usar-en').texto);
   const boton = (texto) => tarjeta.buscar((n) => n.tagName === 'BUTTON' && n.textContent.startsWith(texto));
   return { almacen: window.__tablero.almacen, tarjeta, boton, guardado };
 }
@@ -533,7 +537,7 @@ test('con un carro del taller de placa DEM006, "Ver en 3D" no lo abre: lo dice, 
   const { almacen, boton } = await tableroCon('http://x/taller/tablero.html?p=vehiculos', [fiat], 'dem-real');
   const antes = await almacen.obtener('DEM006');
   boton('Ver en 3D').click();
-  await espera(60);
+  await hasta(() => nodo('aviso').textContent);
   assert.equal(location.href, 'http://x/taller/tablero.html?p=vehiculos', 'abría el Fiat del taller mientras la tarjeta prometía uno de demostración');
   assert.match(nodo('aviso').textContent, /^Ya hay un carro del taller con la placa DEM006, que es la de la muestra de la Captiva: no se abre/);
   assert.equal(nodo('aviso').hidden, false);
@@ -642,7 +646,7 @@ test('en el tablero: con carros del taller y la demostración, el interruptor di
   // Se carga la demostración desde aquí: se ve lo que se acaba de cargar, y la pantalla dice que es inventado.
   assert.equal(nodo('demo-boton').textContent, 'Cargar demostración');
   nodo('demo-boton').click();
-  await espera(500);
+  await terminaLaDemo();
   assert.equal(nodo('vistas').hidden, false);
   assert.deepEqual(oprimidos(), ['false', 'true']);
   assert.equal(nodo('vista-nota').hidden, false);
@@ -651,7 +655,7 @@ test('en el tablero: con carros del taller y la demostración, el interruptor di
 
   // De vuelta a lo del taller: el carro de verdad, solo.
   nodo('vista-real').click();
-  await espera(60);
+  await hasta(() => oprimidos()[0] === 'true');
   assert.deepEqual(oprimidos(), ['true', 'false']);
   assert.equal(nodo('vista-nota').hidden, true);
   assert.deepEqual(historial(), ['1', '$ 900.000']);
@@ -661,20 +665,20 @@ test('en el tablero: con carros del taller y la demostración, el interruptor di
   nodo('panel-semana').click();
   assert.deepEqual([nodo('panel-entregados').textContent, nodo('panel-entro').textContent], ['1 carro entregado', '$ 900.000']);
   nodo('vista-demo').click();
-  await espera(60);
+  await hasta(() => oprimidos()[1] === 'true');
   assert.deepEqual([nodo('panel-entregados').textContent, nodo('panel-entro').textContent], ['2 carros entregados', '$ 2.900.000']);
   await window.__tablero.mostrar('empleados');
   assert.equal(nodo('nomina').children.length, 5, 'los cinco de la demostración');
   assert.equal(nodo('nomina-vacia').hidden, true);
   nodo('vista-real').click();
-  await espera(60);
+  await hasta(() => oprimidos()[0] === 'true');
   assert.equal(nodo('nomina').children.length, 0);
   assert.equal(nodo('nomina-vacia').hidden, false, 'el taller todavía no tiene empleados, y se dice');
   assert.equal(nodo('nomina-total').textContent, '$ 0');
 
   // En Vehículos no hay números: ni interruptor ni nota.
   nodo('vista-demo').click();
-  await espera(60);
+  await hasta(() => oprimidos()[1] === 'true');
   await window.__tablero.mostrar('vehiculos');
   assert.equal(nodo('vistas').hidden, true);
   assert.equal(nodo('vista-nota').hidden, true);
@@ -684,7 +688,7 @@ test('en el tablero: con carros del taller y la demostración, el interruptor di
   assert.deepEqual(historial(), ['26', '$ 38.800.000']);
   assert.equal(nodo('demo-boton').textContent, 'Quitar la demostración');
   nodo('demo-boton').click();
-  await espera(500);
+  await terminaLaDemo();
   assert.equal(nodo('vistas').hidden, true);
   assert.equal(nodo('vista-nota').hidden, true);
   assert.deepEqual(historial(), ['1', '$ 900.000']);
@@ -697,7 +701,7 @@ test('en el tablero: con solo la demostración no hay interruptor, pero sí la n
   assert.equal(nodo('vistas').hidden, true);
   assert.equal(nodo('vista-nota').hidden, true);
   nodo('demo-boton').click();
-  await espera(500);
+  await terminaLaDemo();
   assert.equal(nodo('vistas').hidden, true, 'no hay nada del taller entre lo que escoger');
   assert.equal(nodo('vista-nota').hidden, false);
   assert.equal(nodo('hist-carros').textContent, '26');
@@ -706,7 +710,7 @@ test('en el tablero: con solo la demostración no hay interruptor, pero sí la n
   nodo('empleado-nombre').value = 'Marta Díaz';
   nodo('empleado-rol').value = 'pintor';
   for (const oyente of nodo('nuevo-empleado').oyentes.submit || []) await oyente({ preventDefault() {} });
-  await espera(60);
+  await hasta(() => !nodo('vistas').hidden);
   assert.equal(nodo('vistas').hidden, false);
   assert.equal(nodo('vista-real').getAttribute('aria-pressed'), 'true');
   assert.equal(nodo('nomina').children.length, 1);
