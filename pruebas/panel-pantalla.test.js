@@ -188,6 +188,23 @@ test('sin nada pendiente lo dice, y un renglón sin plata no muestra un cero', a
   assert.equal(n('panel-nada').hidden, true);
 });
 
+test('un taller que solo hace mecánica no lee «no hay nada pendiente»: el Panel dice qué falta para que su plata cuente', async (t) => {
+  const mecanica = { trabajos: [{ id: 'pastillas-del', nombre: 'Cambio de pastillas delanteras' }], valor: 280000, dicho: 'cambiarle las pastillas' };
+  const deMecanica = (mas = {}) => crearCarro({ placa: 'AAA111', mecanica, creado: dia(12, 1), ...mas });
+  const { n, pantalla } = await abrirPanel(t, { fabrica: await registroCon((almacen) => almacen.guardar(deMecanica())) });
+  assert.deepEqual(cifras(n), ['$ 0', '$ 0', '$ 0'], 'lo que se le dijo al cliente no se suma');
+  assert.equal(n('panel-nada').hidden, true);
+  assert.deepEqual(pendientes(n), [
+    ['Un carro de mecánica sin entregar AAA111. Cuando lo entregues, toca aquí: arriba a la derecha anotas el cobro y lo marcas entregado. Sin eso su plata no cuenta.', '', 'index.html?placa=AAA111'],
+  ]);
+  // Entregado y con su cobro, su plata entra y el aviso se va.
+  await pantalla.almacen.guardar(deMecanica({ cobro: 300000, entregado: dia(12, 4) }));
+  await pantalla.recargar();
+  assert.deepEqual(cifras(n), ['$ 300.000', '$ 0', '$ 300.000']);
+  assert.deepEqual(pendientes(n), []);
+  assert.equal(n('panel-nada').seVe, true);
+});
+
 test('un taller sin nada anotado: no inventa cifras, dice de dónde salen, y la demostración se carga desde aquí', async (t) => {
   const { n } = await abrirPanel(t);
   assert.equal(n('panel-vacio').seVe, true);

@@ -14,7 +14,7 @@
 import { INSUMOS, SERVICIOS, mesDe } from './gastos.js';
 import { cuandoDelServicio, diaCorto, esCompra, estadoDelArriendo, mesAnterior, nombreDelGasto, nombreDelMes, porPagar, rangoDelMes, salidasPorGastos, textoDeCompras } from './gastos-cuentas.js';
 import { enRango, etiquetaDeSemana, pagoDePieza, pesos, semanaDe } from './tablero.js';
-import { grupoDelCarro } from './trabajos.js';
+import { faltaEntregarlo, grupoDelCarro } from './trabajos.js';
 
 const conMayuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
@@ -177,6 +177,11 @@ export function trabajosDe(carros, rango) {
 
 // ---------- Para estar pendiente ----------
 
+// Un carro que entró solo por mecánica: su fila abre mecanica.html, que todavía no tiene dónde entregarlo ni cobrarlo. De
+// ahí se sale al 3D por el botón que dice AL_3D (js/mecanica/pantalla.js; pruebas/plata.test.js vigila que diga lo mismo).
+const soloMecanica = (c) => Boolean(c.mecanica && c.mecanica.trabajos.length && !Object.keys(c.piezas).length);
+const AL_3D = '¿También lleva latonería o pintura?';
+
 // Lo que el dueño tiene que cobrar, pagar o mandar anotar, cada cosa con la pantalla donde se arregla. Lo que falta por
 // anotar solo se saca a relucir si es de lo que el Panel muestra (el mes pasado y las ocho semanas de la gráfica).
 export function paraEstarPendiente({ carros, gastos, locales, empleados }, ahora = new Date()) {
@@ -193,6 +198,27 @@ export function paraEstarPendiente({ carros, gastos, locales, empleados }, ahora
     const cuantos = conCobro.length === 1 ? '1 carro en el taller' : conCobro.length + ' carros en el taller';
     agregar('cobrar', 'Por cobrar', cuantos + (sin ? ' · ' + (sin === 1 ? 'otro' : 'otros ' + sin) + ' sin su cobro anotado' : ''), conCobro.reduce((s, c) => s + c.cobro, 0), 'garaje.html');
   }
+
+  // Los que se cobran al entregar: sin este renglón, un taller con los carros listos leía «no hay nada pendiente». En el 3D
+  // el botón de arriba a la derecha lleva el nombre del carro, o «Datos del carro» si no tiene: por eso se dice dónde está.
+  // Se nombran los que llevan más tiempo, en el orden de Trabajos.
+  const porEntregar = (id, clase, suyos, paso = '') => {
+    if (!suyos.length) return;
+    const uno = suyos.length === 1;
+    const placas = suyos.sort((a, b) => (a.creado < b.creado ? -1 : a.creado > b.creado ? 1 : a.placa < b.placa ? -1 : 1)).map((c) => c.placa);
+    const como = uno ? 'Cuando lo entregues, toca aquí' : 'Cuando entregues uno, ábrelo' + paso;
+    agregar(
+      id,
+      (uno ? 'Un carro ' : suyos.length + ' carros ') + clase + ' sin entregar',
+      algunos(placas) + '. ' + como + ': arriba a la derecha anotas el cobro y lo marcas entregado. Sin eso su plata no cuenta.',
+      0,
+      uno ? 'index.html?placa=' + placas[0] : 'garaje.html',
+    );
+  };
+  const sinAnotar = enElTaller.filter((c) => !c.cobro);
+  const terminados = sinAnotar.filter(faltaEntregarlo);
+  porEntregar('terminados', terminados.length === 1 ? 'terminado' : 'terminados', terminados);
+  porEntregar('mecanica', 'de mecánica', sinAnotar.filter(soloMecanica), ' y toca «' + AL_3D + '»');
 
   const sinCobro = carros.filter((c) => c.entregado && !c.cobro && enRango(c.entregado, reciente)).map((c) => c.placa);
   if (sinCobro.length) {

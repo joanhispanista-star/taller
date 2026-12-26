@@ -5,6 +5,7 @@
 // la mecánica le dijo al cliente (que no es plata cobrada) y un mes en que salió más de lo que entró.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { crearCarro } from '../js/garaje.js';
 import { crearGasto, crearLocal } from '../js/gastos.js';
 import { rangoDelMes } from '../js/gastos-cuentas.js';
@@ -295,6 +296,63 @@ test('para estar pendiente: varios de lo mismo van en un solo renglón, y sin na
   assert.deepEqual(paraEstarPendiente({ carros: [carro('GGG777')], gastos: [], locales: [], empleados: [] }, ahora), []);
   const muchos = ['A', 'B', 'C', 'D', 'E'].map((x) => carro(x + 'AA111', { entregado: iso(11, 3) }));
   assert.equal(paraEstarPendiente({ carros: muchos, gastos: [], locales: [], empleados: [] }, ahora)[0].texto, 'AAA111, BAA111, CAA111 y 2 más. Esa plata no está en lo que entró.');
+});
+
+// Un taller que solo hace mecánica, o que anota el cobro al entregar, leía «$ 0» y «no hay nada pendiente» con los carros
+// listos en la puerta (25-dic-2026). La pantalla de la mecánica todavía no tiene dónde entregar: el aviso dice por dónde.
+test('para estar pendiente: los carros a los que les falta la entrega y el cobro, y dónde se anota', () => {
+  const ahora = new Date(2026, 11, 30, 15, 0);
+  const mecanica = { trabajos: [{ id: 'pastillas-del', nombre: 'Cambio de pastillas delanteras' }], valor: 280000, dicho: 'cambiarle las pastillas' };
+  const piezas = { capo: terminada(iso(12, 20)) };
+  const con = (...carros) => paraEstarPendiente({ carros, gastos: [], locales: [], empleados: [{ id: 'emp-1' }] }, ahora);
+
+  assert.deepEqual(con(carro('AAA111', { mecanica })), [
+    {
+      id: 'mecanica',
+      titulo: 'Un carro de mecánica sin entregar',
+      texto: 'AAA111. Cuando lo entregues, toca aquí: arriba a la derecha anotas el cobro y lo marcas entregado. Sin eso su plata no cuenta.',
+      valor: 0,
+      enlace: 'index.html?placa=AAA111',
+    },
+  ]);
+  assert.deepEqual(con(...['A', 'B', 'C', 'D', 'E'].map((x) => carro(x + 'AA111', { mecanica }))), [
+    {
+      id: 'mecanica',
+      titulo: '5 carros de mecánica sin entregar',
+      texto: 'AAA111, BAA111, CAA111 y 2 más. Cuando entregues uno, ábrelo y toca «¿También lleva latonería o pintura?»: arriba a la derecha anotas el cobro y lo marcas entregado. Sin eso su plata no cuenta.',
+      valor: 0,
+      enlace: 'garaje.html',
+    },
+  ]);
+  assert.deepEqual(con(carro('DDD444', { piezas })), [
+    {
+      id: 'terminados',
+      titulo: 'Un carro terminado sin entregar',
+      texto: 'DDD444. Cuando lo entregues, toca aquí: arriba a la derecha anotas el cobro y lo marcas entregado. Sin eso su plata no cuenta.',
+      valor: 0,
+      enlace: 'index.html?placa=DDD444',
+    },
+  ]);
+  assert.deepEqual(con(carro('DDD444', { piezas }), carro('EEE555', { piezas })).map((x) => [x.titulo, x.texto, x.enlace]), [
+    ['2 carros terminados sin entregar', 'DDD444 y EEE555. Cuando entregues uno, ábrelo: arriba a la derecha anotas el cobro y lo marcas entregado. Sin eso su plata no cuenta.', 'garaje.html'],
+  ]);
+
+  // El botón que nombra el aviso es el que se lee en la mecánica de un carro sin piezas de pintura.
+  assert.ok(readFileSync(new URL('../js/mecanica/pantalla.js', import.meta.url), 'utf8').includes(": '¿También lleva latonería o pintura?'"), 'cambió el botón de mecanica.html: hay que cambiar AL_3D en js/plata.js');
+
+  // Los que se nombran son los que llevan más tiempo, en el mismo orden de Trabajos: el registro los entrega al revés.
+  const entro = (placa, dia) => carro(placa, { mecanica, creado: iso(12, dia) });
+  assert.match(con(entro('NUEVO1', 29), entro('MEDIO2', 20), entro('VIEJO3', 2))[0].texto, /^VIEJO3, MEDIO2 y NUEVO1\. /);
+  assert.match(con(entro('NUEVO1', 29), entro('NUEVO2', 28), entro('MEDIO3', 20), entro('MEDIO4', 19), entro('VIEJO5', 2))[0].texto, /^VIEJO5, MEDIO4, MEDIO3 y 2 más\. /);
+
+  // Cada carro sale una sola vez, y solo si le falta eso.
+  const ids = (...carros) => con(...carros).map((x) => x.id);
+  assert.deepEqual(ids(carro('AAA111', { mecanica, cobro: 300000 }), carro('DDD444', { piezas, cobro: 500000 })), ['cobrar'], 'con el cobro escrito ya están en lo que falta por cobrar');
+  assert.deepEqual(ids(carro('AAA111', { mecanica, piezas })), ['terminados'], 'con piezas de pintura es de los de siempre: su fila abre el 3D');
+  assert.deepEqual(ids(carro('AAA111', { mecanica, piezas: { capo: { estado: 'en-proceso', desde: iso(12, 20), trabajo: 'pintura', pintor: 'emp-1' } } })), []);
+  assert.deepEqual(ids(carro('AAA111', { mecanica: {} })), [], 'nadie ha dicho qué se le hace: eso lo dice su fila en Trabajos');
+  assert.deepEqual(ids(carro('AAA111', { mecanica, entregado: iso(12, 29) })), ['sin-cobro']);
+  assert.deepEqual(ids(carro('AAA111', { mecanica, entregado: iso(12, 29), cobro: 300000 })), []);
 });
 
 test('para estar pendiente: a quien ya no está en Empleados no se le paga, y lo de hace meses no se saca a relucir', () => {

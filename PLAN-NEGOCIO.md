@@ -205,8 +205,8 @@ Para arrancar la fase 4 desde cero, esto es lo que hay además de lo de las fase
   medir | hojas`, fuera de git; servidor propio en el puerto 8364, clics de verdad y una foto escogida de verdad):
   `fase3-hoja-1.png` y `fase3-hoja-2.png` de esa carpeta son las hojas que se le mandaron a Joan. De 320 a 412 px nada
   se corta ni se monta y las cinco pestañas caben en un renglón.
-- **El Panel cupo en la precarga** (la duda de la fase 4): pesó 21 KB, porque vive en `tablero.html` y se llevó lo de
-  Indicadores. Va en 4.142.505 bytes (91 archivos) y el tope de `pruebas/instalable.test.js` es de 4 MiB: **quedan 52 KB** para los
+- **El Panel cupo en la precarga** (la duda de la fase 4): pesó 24 KB, porque vive en `tablero.html` y se llevó lo de
+  Indicadores. Va en 4.145.307 bytes (91 archivos) y el tope de `pruebas/instalable.test.js` es de 4 MiB: **quedan 49 KB** para los
   modos Ayudante y Administrador. Si algo nuevo no cabe, la salida que ya funciona es la de la mecánica: por fuera de la precarga,
   con su propio paquete, que se guarda al abrirlo una vez con señal. Subir el tope no es la salida.
 - **Lo que NO se hizo, a propósito**: el Panel, `js/plata.js` y la ganancia (fase 4: Gastos no resta nada todavía);
@@ -273,6 +273,10 @@ cómo se comprobó:
   mostrar. A una cargada antes le falta hasta que se ponga al día.
 - **Lo que se fue con Indicadores**: el rango «Todo», la gráfica de piezas terminadas por semana y la lista de los carros en el taller
   (está en Trabajos).
+- **Dos cosas se corrigieron el mismo 25-dic.** (1) Un taller que solo hace mecánica veía «Entró $ 0» y «no hay nada pendiente»: esos
+  carros se cobran y se entregan en la página del 3D, y nadie se lo decía. Ahora el Panel avisa los que faltan por entregar y dice dónde.
+  (2) Al abrir un carro en el 3D, por cerca de un segundo se podían guardar los datos en el carro que no era, con su cobro; eso venía de
+  antes y **está en la versión publicada** hasta que salga la próxima.
 - **Falta**: cómo se acomoda en un computador. Hoy sale en una columna, de lado a lado; hay dos dibujos hechos
   (`pruebas/datos-externos/panel/`, fuera de git) y Joan escoge.
 - **No comprobado**: un iPhone y un Android de verdad.

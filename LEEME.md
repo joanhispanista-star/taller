@@ -778,15 +778,23 @@ el de vitrina.
   barras miden lo que valen, una semana en cero no dibuja nada, y lo que hubo se alcanza a ver aunque sea poquito.
 - **El Panel, el resto.** **En qué se fue la plata**: pago a pintores y latoneros, insumos, arriendo y servicios, cada uno con su
   tajada, y en cero dice «nada anotado». **Trabajos**: los hechos en el período, los que están en curso y los pendientes. **Para estar
-  pendiente**, y cada renglón lleva a donde se arregla: lo que falta por cobrar de los carros que siguen en el taller, los carros
-  entregados sin su cobro anotado, los pagos vencidos o por vencer, los gastos sin recibo y las piezas terminadas sin pintor.
-- **El Panel: cómo se probó** (25-dic-2026). (1) `pruebas/plata.test.js` (19 pruebas): las cuentas; con la demostración cargada el
-  5-dic-2026, noviembre da las del plan ($ 21.300.000 − $ 15.870.000 = $ 5.430.000). (2) `pruebas/panel-pantalla.test.js` (16 pruebas):
+  pendiente**, y cada renglón lleva a donde se arregla: lo que falta por cobrar de los carros que siguen en el taller, los carros a los
+  que les falta la entrega y el cobro, los entregados sin su cobro anotado, los pagos vencidos o por vencer, los gastos sin recibo y las
+  piezas terminadas sin pintor.
+- **La plata de un carro entra al Panel cuando se le anota el cobro y se marca entregado**, y las dos cosas se hacen en un solo sitio: el
+  botón de arriba a la derecha de la página del 3D. La pantalla de la mecánica todavía no tiene dónde, así que un taller que solo hace
+  mecánica veía «Entró $ 0» y «no hay nada pendiente». Desde el 25-dic-2026 el Panel avisa los carros **terminados** y los de **solo
+  mecánica** que siguen sin entregar y sin cobro, dice el camino, y si es uno solo lo abre. Que un carro de mecánica ya esté listo la app
+  no lo sabe: por eso el aviso dice «cuando lo entregues». Poder cobrar y entregar desde la mecánica está pendiente; cuando se pueda, se
+  cambia este texto (`paraEstarPendiente`, en `js/plata.js`).
+- **El Panel: cómo se probó** (25-dic-2026). (1) `pruebas/plata.test.js` (20 pruebas): las cuentas; con la demostración cargada el
+  5-dic-2026, noviembre da las del plan ($ 21.300.000 − $ 15.870.000 = $ 5.430.000). (2) `pruebas/panel-pantalla.test.js` (17 pruebas):
   la pantalla entera sobre `tablero.html` de verdad, con lo del taller y lo de la demostración sin sumarse nunca. (3) La app de verdad en
   Edge sin ventana (`pruebas/datos-externos/panel/`, fuera de git): `recorrido.mjs` (98 comprobaciones) carga la demostración, toca todo y
   mide de 320 a 1.920 px, con un taller vacío, uno de un solo carro y uno de más de cien millones al mes; `angosto.mjs`, los celulares
-  angostos; y `salto.mjs`, el teléfono que ya tiene la versión publicada: se actualiza, conserva todo y abre el Panel sin internet. **No se
-  ha mirado en un iPhone ni en un Android de verdad.**
+  angostos; `solo-mecanica.mjs`, el camino del aviso hasta la entrega de un carro que solo lleva mecánica; y `salto.mjs`, el teléfono que
+  ya tiene la versión publicada: se actualiza, conserva todo y abre el Panel sin internet. (4) Todas las fechas de 101 días seguidos a seis
+  horas distintas, por los comienzos de mes, los lunes y los domingos. **No se ha mirado en un iPhone ni en un Android de verdad.**
 - **La copia de seguridad** (25-dic-2026, de la fase 5 de `PLAN-NEGOCIO.md`; **hecha y sin publicar**). Sin ella, si se pierde el
   teléfono se pierde todo. Abajo en Trabajos está siempre la fila **«Copia de seguridad»**, que dice de cuándo es la última. Arriba
   sale además una franja de raya naranja cuando ya toca: a los 2 días de tener algo anotado si nunca se ha guardado una, y desde ahí
@@ -1481,7 +1489,7 @@ npm test
 | `css/negocio.css` | Los estilos de lo del negocio (Gastos y el Panel), aparte de `estilos.css`, que ya pasa de 1.500 renglones: los botones de anotar, los grupos que se abren y se cierran, la fila de un gasto, la tarjeta de un local, las hojas y la foto del recibo. Solo con los colores de `:root`. |
 | `pruebas/gastos.test.js` | 23 pruebas: el modelo, la base (guardar con recibo, reemplazarlo, borrarlo; **subir de la versión 2 a la 3 sin perder nada**), las cuentas, y la demostración con las cifras del plan, sin sumarse nunca con lo real. |
 | `pruebas/gastos-pantalla.test.js` | 12 pruebas de la pantalla Gastos entera, con el módulo de verdad sobre `gastos.html` y el reloj parado en el 5-dic-2026: anotar con foto, corregir, borrar, la demostración con sus cifras, pagar el arriendo y un servicio, lo de práctica y lo de verdad, los locales, la vista compartida con el tablero y el navegador sin registro. |
-| `pruebas/plata.test.js` y `pruebas/panel-pantalla.test.js` | 19 y 16 pruebas del Panel: las cuentas, y la pantalla entera sobre `tablero.html` con el reloj parado en el 5-dic-2026 (arriba, «El Panel: cómo se probó»). |
+| `pruebas/plata.test.js` y `pruebas/panel-pantalla.test.js` | 20 y 17 pruebas del Panel: las cuentas, y la pantalla entera sobre `tablero.html` con el reloj parado en el 5-dic-2026 (arriba, «El Panel: cómo se probó»). |
 | `pruebas/visor-espera.test.js` | 3 pruebas: mientras el 3D trae el carro que se pidió, no se puede tocar nada del anterior, y siempre se suelta. |
 | `pruebas/dom-de-mentira.js` | El navegador de mentira de las pruebas de pantalla (no es una prueba): arma los nodos **leyendo el `.html` de verdad**, así un id mal escrito da `null` como en el navegador; `tocar()` no deja tocar lo que no se ve, lo apagado ni lo que queda debajo de una hoja abierta; los `<dialog>` avisan «close» después, como el navegador. No mira estilos: eso es de Edge sin ventana. Lo usa también la prueba del Panel. Desde el 25-dic-2026 entiende además el «atrás» (`history`) y un `<video>` que suena, se pausa o no baja. |
 | `css/estilos.css` | Colores como variables `--*` (incluidos los tres de estado), tema oscuro (luz de taller). Empieza con `[hidden] { display: none !important }` por una trampa conocida. |
@@ -1721,9 +1729,9 @@ escaneo
   de la app que pida la 2: IndexedDB contesta `VersionError` y la app no ve nada (los datos siguen ahí, pero esa versión no los
   lee). Por eso, una vez publicada la fase 3 (lo está desde el vie 25-dic-2026), **no se publica encima una versión anterior**; un arreglo va siempre hacia adelante.
   `pruebas/gastos.test.js` arma una base de la versión 2 a mano y comprueba que la subida conserva carros, fotos y empleados.
-- **La precarga está a 52 KB de su tope** (25-dic-2026). Pesa 4.142.505 bytes (91 archivos) y `pruebas/instalable.test.js` falla al
+- **La precarga está a 49 KB de su tope** (25-dic-2026). Pesa 4.145.307 bytes (91 archivos) y `pruebas/instalable.test.js` falla al
   pasar de 4 MiB (4.194.304). Llegó a estar a 31 KB: las cuatro miniaturas viejas de `vehiculos/` que nadie usaba se quitaron el
-  25-dic (105 KB), la copia de seguridad gastó 63 y el Panel, 21. Una pantalla del tamaño de Gastos (102 KB) ya no cabe: antes de
+  25-dic (105 KB), la copia de seguridad gastó 63 y el Panel, 24. Una pantalla del tamaño de Gastos (102 KB) ya no cabe: antes de
   construirla hay que decidir qué sale, o dejarla por fuera como la mecánica. Subir el tope sin mirar es la salida mala: todo lo de
   la precarga se baja de una vez al instalar.
 - **El campo de la foto del recibo no lleva `capture`** (`gastos.html`), a propósito: con `capture` el celular solo deja tomar la
