@@ -159,6 +159,13 @@ function destaparLienzo() {
 }
 const placaDeLaDireccion = normalizarPlaca(new URL(location.href).searchParams.get('placa') || '');
 if (modeloQueLeToca(carro) || (placaDeLaDireccion && placaDeLaDireccion !== carro.placa)) taparLienzo();
+// Mientras llega el carro que se pidió, en pantalla sigue el borrador, que es OTRO: lo que se tocara en ese rato (de medio segundo a
+// uno y medio) quedaba en el carro que no era. Abrir los datos ahí y guardar le ponía al nuevo el cobro y la entrega del anterior
+// (25-dic-2026). Nada se puede tocar, salvo «‹ Trabajos», hasta que arrancar() lo tenga.
+const quietos = placaDeLaDireccion && placaDeLaDireccion !== carro.placa ? document.querySelectorAll('.barra > :not(a), #escena, .vistas, .hoja') : [];
+for (const e of quietos) e.inert = true;
+// Un registro que no contesta tarda 10 s en darse por perdido: quieta y callada, la página parecería dañada.
+const demora = quietos.length ? setTimeout(() => hoja.avisar('Este celular se está demorando en abrir el carro ' + placaDeLaDireccion + '. Espera un momento: apenas abra, se puede tocar.'), TOPE_DE_LA_TAPA) : 0;
 
 // ---------- Escena ----------
 
@@ -1376,6 +1383,11 @@ async function arrancar() {
     if (placaURL && placaURL !== carro.placa) carro = crearCarro({ placa: placaURL });
     guardarBorrador();
     avisoDelRegistro = avisoDeBorrador(e);
+    hoja.avisar(avisoDelRegistro);
+  }
+  for (const e of quietos) e.inert = false; // ya es el que se pidió
+  if (quietos.length) {
+    clearTimeout(demora);
     hoja.avisar(avisoDelRegistro);
   }
   refrescar();

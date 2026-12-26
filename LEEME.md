@@ -1482,6 +1482,7 @@ npm test
 | `pruebas/gastos.test.js` | 23 pruebas: el modelo, la base (guardar con recibo, reemplazarlo, borrarlo; **subir de la versión 2 a la 3 sin perder nada**), las cuentas, y la demostración con las cifras del plan, sin sumarse nunca con lo real. |
 | `pruebas/gastos-pantalla.test.js` | 12 pruebas de la pantalla Gastos entera, con el módulo de verdad sobre `gastos.html` y el reloj parado en el 5-dic-2026: anotar con foto, corregir, borrar, la demostración con sus cifras, pagar el arriendo y un servicio, lo de práctica y lo de verdad, los locales, la vista compartida con el tablero y el navegador sin registro. |
 | `pruebas/plata.test.js` y `pruebas/panel-pantalla.test.js` | 19 y 16 pruebas del Panel: las cuentas, y la pantalla entera sobre `tablero.html` con el reloj parado en el 5-dic-2026 (arriba, «El Panel: cómo se probó»). |
+| `pruebas/visor-espera.test.js` | 3 pruebas: mientras el 3D trae el carro que se pidió, no se puede tocar nada del anterior, y siempre se suelta. |
 | `pruebas/dom-de-mentira.js` | El navegador de mentira de las pruebas de pantalla (no es una prueba): arma los nodos **leyendo el `.html` de verdad**, así un id mal escrito da `null` como en el navegador; `tocar()` no deja tocar lo que no se ve, lo apagado ni lo que queda debajo de una hoja abierta; los `<dialog>` avisan «close» después, como el navegador. No mira estilos: eso es de Edge sin ventana. Lo usa también la prueba del Panel. Desde el 25-dic-2026 entiende además el «atrás» (`history`) y un `<video>` que suena, se pausa o no baja. |
 | `css/estilos.css` | Colores como variables `--*` (incluidos los tres de estado), tema oscuro (luz de taller). Empieza con `[hidden] { display: none !important }` por una trampa conocida. |
 | `js/piezas.js` | El catálogo de piezas. Sin Three.js: lo usan el registro y la nómina. |
@@ -1858,6 +1859,14 @@ escaneo
   pasa al Garaje como carro: si aparece un carro que nadie registró, es ese.
 - `?placa=` en la URL manda sobre el borrador; al cambiar la placa en la
   barra, la URL se reescribe para que recargar traiga el mismo carro.
+- **Al abrir un carro, el 3D pinta primero el borrador (el último que se vio) y después el que se pidió.** Medido el 25-dic-2026: tarda
+  de medio segundo a uno y medio. Hasta ese día en ese rato se podía tocar todo: quien abría los datos ahí y guardaba le ponía al carro
+  nuevo la marca, el cobro y la entrega del anterior, y esa plata quedaba contada dos veces. Ahora la barra (menos «‹ Trabajos»), el
+  lienzo, las vistas y la hoja van con `inert` hasta que `arrancar()` tenga el carro que se pidió. A los 3 segundos la página dice que
+  el celular se está demorando, y si el registro no contesta se suelta a los 10, con el carro pedido como borrador y su aviso de siempre.
+  **Un botón nuevo en `index.html` tiene que quedar dentro de una de esas partes**: lo vigila `pruebas/visor-espera.test.js`, y con el
+  dedo se probó en Edge sin ventana (`pruebas/datos-externos/panel/visor-suelta.mjs`, fuera de git) con el registro bien, lento, dañado
+  y colgado.
 - En el computador, `capture="environment"` abre el selector de archivos,
   no una cámara: para probar sirve igual.
 - Con el panel de Claude oculto, Chrome también frena los temporizadores y
