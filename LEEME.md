@@ -28,12 +28,11 @@ pieza encendida dentro del carro en rayos X, después sola, y el video de esa re
 (`mecanica.html`, con lo suyo en `js/mecanica/`). **La lista de piezas, dónde queda cada una y el video los hizo Claude, y
 ningún mecánico los ha revisado.** La orden, el WhatsApp al cliente y el aviso de «está listo» no existen todavía.
 
-**La copia de seguridad del teléfono quedó hecha el vie 25-dic-2026, y no está publicada**: espera el «publica» de Joan. Desde
-Trabajos se saca a un archivo todo lo del taller y se vuelve a meter en ese teléfono, en otro o en otra dirección web (abajo,
-«La copia de seguridad»).
-
-**El Panel de ganancias (la fase 4) quedó hecho el vie 25-dic-2026, y tampoco está publicado**: cuánto entró, cuánto salió y cuánto
-quedó, semana por semana y en qué se fue. Tomó el lugar de la pestaña Indicadores (abajo, «El Panel»). Falta cómo se acomoda en un
+**La copia de seguridad del teléfono y el Panel de ganancias (la fase 4) quedaron hechos el vie 25-dic-2026 y se publicaron el
+sáb 26-dic**, cuando Joan contestó «Publica todo» (versión `a62db9031919`; cómo se comprobó, en `PLAN-NEGOCIO.md`, «Publicado: el
+Panel y la copia de seguridad»). Con la copia, desde Trabajos se saca a un archivo todo lo del taller y se vuelve a meter en ese
+teléfono, en otro o en otra dirección web (abajo, «La copia de seguridad»). El Panel dice cuánto entró, cuánto salió y cuánto quedó,
+semana por semana y en qué se fue; tomó el lugar de la pestaña Indicadores (abajo, «El Panel»). Falta cómo se acomoda en un
 computador: hoy sale en una sola columna, de lado a lado.
 
 Estado al **16 de octubre de 2026**: **instalable en el celular** como una
@@ -760,7 +759,7 @@ el de vitrina.
 
 ## Lo que sí hace hoy
 
-- **El Panel: cuánto entró, cuánto salió y cuánto quedó** (25-dic-2026, fase 4 de `PLAN-NEGOCIO.md`; **hecho y sin publicar**). Es la
+- **El Panel: cuánto entró, cuánto salió y cuánto quedó** (25-dic-2026, fase 4 de `PLAN-NEGOCIO.md`; publicado el 26-dic). Es la
   quinta pestaña (`tablero.html?p=panel`), donde estaba Indicadores; el enlace viejo (`?p=indicadores`) la abre. Arriba se escoge
   «Esta semana», el mes en curso o el mes pasado, cada uno con su nombre; abre en el mes en curso. Debajo, lo que entró, lo que salió y
   lo que quedó: en verde, «Ganancia de noviembre: lo que te quedó» y «De cada $ 100 que entraron te quedaron $ 25»; en naranja, «salió
@@ -793,9 +792,9 @@ el de vitrina.
   Edge sin ventana (`pruebas/datos-externos/panel/`, fuera de git): `recorrido.mjs` (98 comprobaciones) carga la demostración, toca todo y
   mide de 320 a 1.920 px, con un taller vacío, uno de un solo carro y uno de más de cien millones al mes; `angosto.mjs`, los celulares
   angostos; `solo-mecanica.mjs`, el camino del aviso hasta la entrega de un carro que solo lleva mecánica; y `salto.mjs`, el teléfono que
-  ya tiene la versión publicada: se actualiza, conserva todo y abre el Panel sin internet. (4) Todas las fechas de 101 días seguidos a seis
+  tenía la versión de antes: se actualiza, conserva todo y abre el Panel sin internet. (4) Todas las fechas de 101 días seguidos a seis
   horas distintas, por los comienzos de mes, los lunes y los domingos. **No se ha mirado en un iPhone ni en un Android de verdad.**
-- **La copia de seguridad** (25-dic-2026, de la fase 5 de `PLAN-NEGOCIO.md`; **hecha y sin publicar**). Sin ella, si se pierde el
+- **La copia de seguridad** (25-dic-2026, de la fase 5 de `PLAN-NEGOCIO.md`; publicada el 26-dic). Sin ella, si se pierde el
   teléfono se pierde todo. Abajo en Trabajos está siempre la fila **«Copia de seguridad»**, que dice de cuándo es la última. Arriba
   sale además una franja de raya naranja cuando ya toca: a los 2 días de tener algo anotado si nunca se ha guardado una, y desde ahí
   cada 7 días, solo si algo cambió. Dice qué se perdería («Si se pierde este teléfono, se pierde lo de 1 carro y 1 gasto»). Las dos
@@ -1470,7 +1469,7 @@ npm test
 | `vehiculos/` | Las miniaturas de los modelos de catálogo (JPEG de 700 x 380, unos 23 KB), con el nombre del GLB: la tarjeta de «Modelos en 3D» (antes, la pestaña Vehículos) y la portada en el Garaje. Dentro de la precarga (solo los `.jpg`). `CREDITOS.txt`, al lado: de qué fotos salen. |
 | `manifest.webmanifest` | Lo que el celular lee para instalar la app: nombre, `start_url` y `scope` relativos (la app vive en `/taller/`, no en la raíz del dominio), `display: standalone`, colores e iconos (192 y 512, normales y maskable). |
 | `sw.js` | El service worker: al instalar precarga lo propio (91 archivos y 3,95 MiB el 25-dic-2026, a 49 KB del tope de 4 MiB que vigila `pruebas/instalable.test.js` (ver «Trampas conocidas»): páginas, CSS, módulos, Three.js, etiquetas, el bundle de Transformers.js, las miniaturas de `vehiculos/`, manifest e iconos) y desde ahí lo sirve de la caché; el motor ONNX (`ort-*`, 39 MB) se guarda al primer uso en su propia caché; Hugging Face no se toca. **La mecánica va en un paquete aparte** (25-dic-2026: `mecanica.html`, `js/mecanica/` y las portadas de los videos; 20 archivos, unos 395 KB): no se baja al instalar, se guarda entera la primera vez que se abre, y sin señal solo se abre si está completa; si no, dice que necesita internet la primera vez. Los `.mp4` no los toca. Las páginas y los scripts de los workers salen con COOP/COEP (los hilos del motor); el `.wasm` sale tal cual para no perder su código compilado. Contesta su versión cuando la ficha se la pregunta. La versión del nombre de la caché la escribe `npm run sellar`. En el PC va primero a la red. |
-| `js/instalable.js` | Registra el service worker con ruta relativa (solo https o localhost) y enciende en el Garaje el botón "Hay una versión nueva, toca para actualizar" cuando hay una esperando; tocarlo la activa y recarga. Lo cargan las cuatro páginas (el visor, Trabajos, el tablero y Gastos). |
+| `js/instalable.js` | Registra el service worker con ruta relativa (solo https o localhost) y enciende en el Garaje el botón "Hay una versión nueva, toca para actualizar" cuando hay una esperando; tocarlo la activa y recarga. Lo cargan las seis páginas de la app (el visor, Trabajos, el tablero, Gastos, la copia de seguridad y la mecánica). |
 | `iconos/` | Los iconos de la app (dibujo propio: carro naranja de perfil con la línea de la puerta y una gota de pintura): 192 y 512 normales y maskable, 180 para iPhone, y el `icono.svg` original. Se regeneran con `npm run iconos`. |
 | `herramientas/generar-iconos.mjs` | Dibuja el SVG y lo convierte a PNG con `sharp`, que ya está en `node_modules` porque lo trae Transformers.js (no es una dependencia nueva). |
 | `herramientas/sellar-version.mjs` | `npm run sellar`: escribe en `sw.js` la lista de archivos a precargar y una huella SHA-256 de su contenido (otra del motor y otra de la mecánica). Sin eso el navegador no ve que hay versión nueva. Exporta lo que usa la prueba. |
@@ -1628,9 +1627,9 @@ Decisiones que conviene conocer:
 
 **Desde el 5-dic-2026 el plan vigente es `PLAN-NEGOCIO.md`** (el control del taller, en seis
 fases; la fase 1, nombre y diseño, la fase 2, la demostración completa y Trabajos en
-tres grupos, y la fase 3, Gastos con el arriendo y los recibos, quedaron hechas el 5-dic y se publicaron el vie 25-dic-2026; sigue la fase 4,
-el Panel, que tenía tope el lun 14-dic y al 25-dic no ha arrancado: su fecha nueva es el dom 27-dic; de la fase 5, la copia de
-seguridad quedó hecha el vie 25-dic, sin publicar, y faltan los modos Ayudante y Administrador). **La mecánica va aparte, por partes**: la 1 (de la foto al video) quedó
+tres grupos, y la fase 3, Gastos con el arriendo y los recibos, quedaron hechas el 5-dic y se publicaron el vie 25-dic-2026; la fase 4,
+el Panel, y la copia de seguridad, que es de la fase 5, quedaron hechas el vie 25-dic y se publicaron el sáb 26-dic; faltan los modos
+Ayudante y Administrador, mar 29-dic). **La mecánica va aparte, por partes**: la 1 (de la foto al video) quedó
 hecha el vie 25-dic; la 2 (la orden, el WhatsApp y la página del cliente) y la 3 (la cuenta atrás y «Está listo») no arrancan hasta que un
 mecánico de verdad pruebe la 1. La tabla de abajo
 es la del plan original de octubre, ya cumplido salvo la nube.
@@ -1825,6 +1824,14 @@ escaneo
   Las herramientas quedaron en `pruebas/datos-externos/publicar-25-dic/` (fuera de git): `fechas.mjs` (la demostración cargada en
   diez fechas, cruzando el año), `vivo.mjs` (cada archivo de la dirección pública contra el del commit, byte por byte) y
   `vivo-fotos.mjs` (la dirección pública en un Edge sin ventana: que guarde entera la precarga, cargue la demostración y abra sin internet).
+- **Antes de subir se deja esperando un teléfono que ya tiene la versión de la calle** (26-dic-2026): `publicar-26-dic/en-vivo-actualizar.mjs`
+  (en `pruebas/datos-externos/`, fuera de git) entra a la dirección pública, guarda un taller y espera; cuando sale la nueva mira que avise,
+  que espere el toque, que no pierda nada y que la copia de seguridad vaya y vuelva. Con `VIEJA=<carpeta>` y `RAIZ=<carpeta>` se ensaya
+  en el PC sin tocar la calle. Los recorridos del Panel, de la copia y de la mecánica corren contra la dirección pública con
+  `BASE=<dirección>/`.
+- **El 3D en Edge sin ventana se puede quedar pegado por la tarjeta de video de este PC** (25-dic-2026): con `--use-angle=d3d11` no termina
+  de armar el segundo sombreador y parece un error de la app. El banco lo dibuja por programa (`--use-angle=swiftshader`); para medir
+  velocidad con la tarjeta de verdad, `TARJETA=1`.
 - En el PC (`127.0.0.1`) el service worker va **primero a la red** y usa su
   caché solo si el servidor está apagado; en la dirección pública es al
   revés (caché primero). Si fuera caché primero también en el PC, editar un

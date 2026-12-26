@@ -3,8 +3,9 @@
 Plan escrito el sáb 5-dic-2026 y **aprobado por Joan ese mismo día**: a la pregunta «¿Arranco a construir con el
 nombre Cabina y el letrero de la opción A?» contestó «Sí, arranca». **Las fases 1, 2 y 3 quedaron hechas el 5-dic** (ver
 los tres «Estado», abajo) **y se publicaron el vie 25-dic-2026**, cuando Joan contestó «Sí, publica» (ver «Publicado»,
-abajo). Ese mismo 25-dic quedaron hechos, **sin publicar**, el Panel de ganancias (fase 4) y la copia de seguridad (de la
-fase 5): cada uno espera su propio «publica». Faltan los modos Ayudante y Administrador.
+abajo). Ese mismo 25-dic quedaron hechos el Panel de ganancias (fase 4) y la copia de seguridad (de la fase 5), **y se
+publicaron el sáb 26-dic-2026**, cuando Joan contestó «Publica todo» (ver el otro «Publicado»). Faltan los modos Ayudante y
+Administrador.
 
 ## El pedido, en palabras de Joan (5-dic, con la foto de la fachada de un taller)
 
@@ -66,16 +67,15 @@ Administrador (fase 5).
 | 1 | Nombre y diseño: colores, letrero, «nombre del taller», pestañas con sus nombres nuevos, iconos | **hecha el sáb 5-dic** (era para el lun 7) · **publicada el vie 25-dic** |
 | 2 | Taller de demostración completo (5 empleados y 34 carros en ocho semanas, cada pieza con su pintor) y Trabajos en tres grupos | **hecha el sáb 5-dic** (era para el mié 9) · **publicada el vie 25-dic** |
 | 3 | Gastos: insumos con foto del recibo; arriendo de los dos locales con su recibo de cada mes; servicios | **hecha el sáb 5-dic** (era para el vie 11) · **publicada el vie 25-dic** |
-| 4 | Panel del administrador: entró, salió y ganancia; gráfica por semana; en qué se fue la plata; por cobrar y avisos | **hecha el vie 25-dic** (era para el dom 27; antes, el lun 14) · sin publicar · falta cómo se acomoda en un computador |
-| 5 | Copia de seguridad: sacar y volver a meter todo en un archivo | **hecha el vie 25-dic** (era para el mar 29) · sin publicar |
+| 4 | Panel del administrador: entró, salió y ganancia; gráfica por semana; en qué se fue la plata; por cobrar y avisos | **hecha el vie 25-dic** (era para el dom 27; antes, el lun 14) · **publicada el sáb 26-dic** · falta cómo se acomoda en un computador |
+| 5 | Copia de seguridad: sacar y volver a meter todo en un archivo | **hecha el vie 25-dic** (era para el mar 29) · **publicada el sáb 26-dic** |
 | 5 | Ayudante y Administrador con clave | mar 29-dic (era mar 15-dic) |
-| — | Publicar las fases 4 y 5, **solo con el «publica» de Joan**: `npm test`, `npm run sellar`, `git push`, y mirarlo en un iPhone | mié 30-dic (era mié 16-dic) |
+| — | Publicar los modos Ayudante y Administrador, **solo con el «publica» de Joan**: `npm test`, `npm run sellar`, `git push`, y mirarlo en un iPhone | mié 30-dic (era mié 16-dic) |
 
 Cada fase termina con las pruebas en verde, una hoja de pantallazos de la app DE VERDAD para Joan y un commit local.
-Con las fases 1 a 3 (hechas el sáb 5-dic y publicadas el vie 25-dic) ya se le puede mostrar a un taller, en su propio
-teléfono, con los gastos y el arriendo funcionando de verdad; el Panel de ganancias se le puede mostrar cuando se publique.
-Las fechas de las fases 4 y 5 se movieron unas dos semanas: nadie las arrancó mientras las tres primeras esperaban el
-«publica».
+Con lo publicado el vie 25 y el sáb 26-dic (las fases 1 a 4 y la copia de seguridad) ya se le puede mostrar a un taller, en su
+propio teléfono, con los gastos, el arriendo y el Panel de ganancias funcionando de verdad. Las fechas de las fases 4 y 5 se
+movieron unas dos semanas: nadie las arrancó mientras las tres primeras esperaban el «publica».
 
 ## Estado: fase 1 hecha (sáb 5-dic-2026), publicada el vie 25-dic
 
@@ -256,7 +256,7 @@ cómo se comprobó:
 - **La precarga, medida como la sirve GitHub** (finales de línea LF): 4.145.015 bytes, a 49.289 del tope de 4 MiB. En el
   PC, con algunos archivos en CRLF, la prueba mide 4.147.196.
 
-## Estado: fase 4 hecha (vie 25-dic-2026), sin publicar
+## Estado: fase 4 hecha (vie 25-dic-2026), publicada el sáb 26-dic
 
 - **Qué quedó**: la pestaña **Panel** (`tablero.html?p=panel`): entró, salió y quedó de esta semana, de este mes o del mes pasado;
   las últimas ocho semanas en barras, y en una tabla; en qué se fue la plata; los trabajos; y lo que está pendiente de cobrar, de
@@ -276,23 +276,43 @@ cómo se comprobó:
 - **Dos cosas se corrigieron el mismo 25-dic.** (1) Un taller que solo hace mecánica veía «Entró $ 0» y «no hay nada pendiente»: esos
   carros se cobran y se entregan en la página del 3D, y nadie se lo decía. Ahora el Panel avisa los que faltan por entregar y dice dónde.
   (2) Al abrir un carro en el 3D, por cerca de un segundo se podían guardar los datos en el carro que no era, con su cobro; eso venía de
-  antes y **está en la versión publicada** hasta que salga la próxima.
+  antes, estuvo en la versión publicada y **salió corregido el sáb 26-dic**. Un carro que haya quedado con los datos de otro no se
+  arregla solo: se abren sus datos y se le ponen los suyos.
 - **Falta**: cómo se acomoda en un computador. Hoy sale en una columna, de lado a lado; hay dos dibujos hechos
   (`pruebas/datos-externos/panel/`, fuera de git) y Joan escoge.
 - **No comprobado**: un iPhone y un Android de verdad.
-- **Para publicarla** hace falta el «publica» de Joan. Sale con la copia de seguridad o después de ella, nunca antes: va encima.
 
-## Estado: la copia de seguridad (fase 5), hecha el vie 25-dic-2026, sin publicar
+## Estado: la copia de seguridad (fase 5), hecha el vie 25-dic-2026, publicada el sáb 26-dic
 
 - **Qué quedó**: en Trabajos, la fila «Copia de seguridad» (siempre) y una franja cuando ya toca hacer una; `copia.html`, para
   guardarla y para recuperarla. Joan escogió el sitio, «En Trabajos», mirando los bocetos. Qué hace, qué entra y cómo se probó:
   LEEME, «La copia de seguridad».
 - **La base sigue en la versión 3**: la copia no le agregó nada.
-- **Para publicarla** hace falta el «publica» de Joan. Antes de subir, lo de siempre: la suite y el sello sobre una copia limpia del
-  commit.
 - **No comprobado**: un iPhone y un Android de verdad. Lo que hay que mirar en el iPhone: que «Guardarla» abra el menú, que
   «Guardar en Archivos» deje escoger iCloud Drive, que el archivo esté ahí, y que «Buscar el archivo» lo encuentre.
 - **Lo que falta de la fase 5**: los modos Ayudante y Administrador.
+
+## Publicado: el Panel y la copia de seguridad (sáb 26-dic-2026)
+
+A la pregunta «¿Publico ya la copia de seguridad, el Panel de ganancias y el arreglo del 3D?» Joan contestó «Publica todo» el sáb
+26-dic. Esto es lo que salió y cómo se comprobó:
+
+- **Qué se subió**: hasta el commit `7a25f50`, con `git push origin 7a25f50…:refs/heads/master`, a las 9:07 a. m.; a las 9:08 ya se servía.
+  Van la copia de seguridad (`56de6f0` y `644a6bd`), el Panel (`2a733e0`, `c8f328e` y `698a566`) y el arreglo del 3D (`d941f85`). La versión
+  en vivo pasó de `63e75eaee074` a `a62db9031919` (91 archivos en la precarga; el motor y la mecánica no cambiaron).
+- **Antes de subir**, sobre una copia limpia de ese commit: la suite completa, 950 pruebas (949 pasan y 1 se salta, la de siempre); el
+  sello, que ya estaba al día; y dos teléfonos con versiones de antes, la del 25-dic y la del 4-dic (base en la versión 2), que
+  reciben esta de un salto y conservan todo.
+- **Después de subir**: los 132 archivos de la app, iguales byte por byte a los del commit, también pedidos tal como los pide un
+  teléfono. Y en la dirección pública, con un Edge sin ventana: el teléfono que ya tenía la versión del 25-dic avisa, espera el toque, se actualiza y
+  conserva carros, fotos, mecánica, gastos y recibo; el Panel cuenta lo que ya había; la copia se hace, se baja, se vacía el teléfono y se
+  vuelve a meter, igual foto por foto; sin internet abren Trabajos, el Panel y la copia; y los datos de un carro ya no quedan en otro. Los
+  recorridos completos, como teléfono nuevo: Panel (98 comprobaciones), copia de seguridad (46), un taller que solo hace mecánica (23) y de la foto
+  al video (el único aviso es de antes: el nombre largo de un carro sale recortado con «…» en la barra del 3D).
+- **No comprobado**: un iPhone y un Android de verdad. Le toca a Joan: tocar la franja «Hay una versión nueva», mirar el Panel con la
+  demostración cargada y hacer una copia de seguridad hasta verla en Archivos.
+- **La precarga, como la sirve GitHub** (finales de línea LF): 4.143.125 bytes, a 51.179 del tope de 4 MiB. En el PC, con algunos archivos en
+  CRLF, mide 4.145.307.
 
 ## Lo que frena, dicho de una vez
 
@@ -305,7 +325,7 @@ cómo se comprobó:
 2. **La clave del administrador es una cortesía, no seguridad**: los datos están en el teléfono y quien sepa buscar
    los ve. La pantalla lo tiene que decir así.
 3. **Si se pierde el teléfono, se pierde todo lo que no esté en una copia de seguridad guardada en otra parte.** La copia está
-   hecha desde el 25-dic (sin publicar), pero no es automática: una página web no puede guardar sola en iCloud ni en Drive. La app
+   hecha y publicada (26-dic), pero no es automática: una página web no puede guardar sola en iCloud ni en Drive. La app
    la pide cada semana; si nadie la hace, no hay copia. «Todo» incluye los recibos, que para un taller son el soporte de lo que pagó.
 4. **Es control interno, no contabilidad ni factura electrónica** (DIAN). El Panel lo dice en la pantalla.
 5. **Falta la fecha de la cita con un taller.** Este pedido son unas dos semanas de trabajo: vale la pena si hay un
@@ -376,6 +396,6 @@ fases 2 a 4 (gastos, locales, panel).
 ## Lo que este plan NO hace
 
 - No publica nada por su cuenta: el «arranca» de Joan (5-dic) fue para construir; publicar es otro sí, su «publica». Lo
-  dio el vie 25-dic para las fases 1 a 3; las fases 4 y 5 piden el suyo.
+  dio el vie 25-dic para las fases 1 a 3 y el sáb 26-dic para el Panel y la copia de seguridad; los modos piden el suyo.
 - No pone la nube, cuentas ni usuarios. No factura ni lleva contabilidad. No cotiza a clientes.
 - No usa el nombre ni el logo del taller de la foto.
